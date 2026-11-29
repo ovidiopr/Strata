@@ -254,12 +254,13 @@ const
     'TBCTrackbarUpdown', 'TFileOpen', 'TFileSaveAs',
     'TSynEdit');
 
-  AlwaysEnabled: array[0..27] of string = (
+  AlwaysEnabled: array[0..28] of string = (
     'mLog',                { the log is a view, not a control  }
     'sgSummary',           { results table, read only          }
     'sgVoxels',            { dose table, read only             }
     'lbDefinedMaterials',  { what exists already, read only    }
     'actAbout',
+    'actCheckUpdates',     { asks GitHub, not the engine       }
     'actClearLog',         { empties the view                  }
     'btnClearLog',
     'btnSaveLog',          { writes the view to a file         }

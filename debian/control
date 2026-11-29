@@ -3,7 +3,7 @@ Version: @VERSION@
 Section: science
 Priority: optional
 Architecture: @ARCH@
-Depends: libc6, libstdc++6, geant4 (>= @GEANT4_VERSION@), geant4 (<< @GEANT4_VERSION@.0)
+Depends: libc6, libstdc++6, curl, geant4 (>= @GEANT4_VERSION@), geant4 (<< @GEANT4_VERSION@.0)
 Maintainer: Ovidio Peña Rodríguez <ovidio@bytesfall.com>
 Description: Monte Carlo simulation of ion irradiation, on Geant4
  Strata simulates the irradiation of a multilayer target: the energy

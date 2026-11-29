@@ -19,7 +19,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls,
-  ComCtrls, Menus, ActnList, StdActns, Buttons, LCLType, uSciRestorer,
+  ComCtrls, Menus, ActnList, StdActns, Buttons, LCLType, uSciRestorer, uSciUpdater,
   uExtSVGImageList, BCTrackbarUpdown, uStrataApi, uStrataEngine, uStrataApp,
   uOptions, uDatasets, uPanelsFrame, uEditorFrame, LCLIntf, Clipbrd, Grids,
   SynEdit;
@@ -60,6 +60,7 @@ type
     mnuSwitchMode: TMenuItem;
     actAbortRun: TAction;
     actAbout: TAction;
+    actCheckUpdates: TAction;
     actOptions: TAction;
     actNewSession: TAction;
     actDatasets: TAction;
@@ -74,6 +75,9 @@ type
     tbEvents: TBCTrackbarUpdown;
     tbThreads: TBCTrackbarUpdown;
     mnuAbout: TMenuItem;
+    mnuCheckUpdates: TMenuItem;
+    mnuCheckStartup: TMenuItem;
+    mnuHelpSep1: TMenuItem;
     mnuHelp: TMenuItem;
     mnuSaveLog: TMenuItem;
     mnuClearLog: TMenuItem;
@@ -117,6 +121,7 @@ type
     dlgOpenExe: TOpenDialog;
     dlgOutputDir: TSelectDirectoryDialog;
     StrataRestorer: TSciRestorer;
+    Updater: TSciUpdater;
     StrataSVGImageList: TExtSVGImageList;
     mnuExportMacro: TMenuItem;
     mnuFile: TMenuItem;
@@ -161,6 +166,9 @@ type
     procedure actSwitchModeExecute(Sender: TObject);
     procedure actAbortRunExecute(Sender: TObject);
     procedure actAboutExecute(Sender: TObject);
+    procedure actCheckUpdatesExecute(Sender: TObject);
+    procedure mnuCheckStartupClick(Sender: TObject);
+    procedure UpdaterCheckDone(Sender: TObject; Status: TSciUpdateStatus; Manual: Boolean);
     procedure actEditUndoExecute(Sender: TObject);
     procedure actEditRedoExecute(Sender: TObject);
     procedure actEditCutExecute(Sender: TObject);
@@ -275,6 +283,9 @@ begin
 
   FEngine := TStrataEngine.Create;
   FApp := TStrataApp.Create(StrataRestorer.FullIniFileName);
+  // Update settings live in the same ini file
+  Updater.IniFileName := StrataRestorer.FullIniFileName;
+  mnuCheckStartup.Checked := Updater.CheckAtStartup;
   FApp.OnLog := @LogLocal;
   FApp.OnAskExe := @AskForExecutable;
   FEngine.OnLogLine := @HandleLogLine;
@@ -613,6 +624,50 @@ end;
 procedure TMainForm.actAboutExecute(Sender: TObject);
 begin
   AboutBox.ShowModal;
+end;
+
+procedure TMainForm.actCheckUpdatesExecute(Sender: TObject);
+begin
+  Updater.CheckNow(True);
+end;
+
+procedure TMainForm.mnuCheckStartupClick(Sender: TObject);
+begin
+  // AutoCheck has already toggled the item
+  Updater.CheckAtStartup := mnuCheckStartup.Checked;
+end;
+
+procedure TMainForm.UpdaterCheckDone(Sender: TObject; Status: TSciUpdateStatus; Manual: Boolean);
+var
+  msg, notes: String;
+begin
+  case Status of
+    usFailed:
+      // Silent at startup, the menu always answers
+      if Manual and (QuestionDlg('Check for updates',
+        'Could not check for a new version (' + Updater.ErrorText + ').', mtWarning,
+        [mrYes, 'Open download page', mrCancel, 'Close'], 0) = mrYes) then
+        OpenURL(Updater.ReleasesPage);
+    usUpToDate:
+      if Manual then
+        MessageDlg('Check for updates', Format('Strata is up to date (version %s).',
+          [Updater.CurrentVersion]), mtInformation, [mbOK], 0);
+    usNewVersion:
+      begin
+        msg := Format('Strata %s is available (you have %s).',
+          [Updater.LatestVersion, Updater.CurrentVersion]);
+        notes := Updater.ReleaseNotes;
+        if Length(notes) > 800 then
+          notes := Copy(notes, 1, 800) + '...';
+        if notes <> '' then
+          msg := msg + LineEnding + LineEnding + notes;
+        case QuestionDlg('New version', msg, mtInformation,
+          [mrYes, 'Open download page', mrIgnore, 'Skip this version', mrCancel, 'Later'], 0) of
+          mrYes: OpenURL(Updater.ReleaseURL);
+          mrIgnore: Updater.SkippedVersion := Updater.LatestVersion;
+        end;
+      end;
+  end;
 end;
 
 //------------------------------------------------------------------------------

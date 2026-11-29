@@ -71,6 +71,18 @@ jobs:
         echo "STRATA_VER=$VER" >> $GITHUB_ENV
         echo "Packaging Strata $VER"
 
+    # The update check compares the program's own version with the release tag
+    - name: Check the program version
+      shell: bash
+      run: |
+        lpi=pascal/gui/StrataGUI.lpi
+        nr() { v=$(sed -n "s/.*<$1Nr Value=\"\([0-9]*\)\".*/\1/p" "$lpi" | head -1); echo "${v:-0}"; }
+        LPI_VER="$(nr MajorVersion).$(nr MinorVersion).$(nr Revision)"
+        if [ "$LPI_VER" != "$STRATA_VER" ]; then
+          echo "::error::StrataGUI.lpi has version $LPI_VER but the release is $STRATA_VER: set the version in the project options and tag again"
+          exit 1
+        fi
+
     # ==========================================
     # 1. Native Lazarus Installation
     # ==========================================

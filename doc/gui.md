@@ -249,3 +249,13 @@ parameters.
 
 A change of datasets folder while an engine is open takes effect in a new
 session.
+
+## Updates
+
+**Help > Check for updates...** asks GitHub for the latest Strata release and
+offers to open its download page; **Skip this version** stops the reminder
+until a newer one appears. With **Check for updates at startup** ticked (the
+default), Strata checks once a day when it starts and only speaks up when there
+is a new version. The settings are kept in the `[Updates]` section of
+`strata.ini`. The check needs `curl`, which Windows 10, macOS and the Linux
+package already provide.

@@ -16,7 +16,7 @@ object MainForm: TMainForm
   object pnlTop: TPanel
     Left = 0
     Height = 24
-    Top = 645
+    Top = 640
     Width = 1040
     Align = alBottom
     AutoSize = True
@@ -29,9 +29,9 @@ object MainForm: TMainForm
       AnchorSideTop.Control = pbRun
       AnchorSideTop.Side = asrCenter
       Left = 2
-      Height = 16
-      Top = 4
-      Width = 120
+      Height = 15
+      Top = 5
+      Width = 105
       BorderSpacing.Around = 2
       Caption = 'backend not loaded'
       ParentColor = False
@@ -42,10 +42,10 @@ object MainForm: TMainForm
       AnchorSideTop.Control = pnlTop
       AnchorSideRight.Control = pnlTop
       AnchorSideRight.Side = asrBottom
-      Left = 134
+      Left = 119
       Height = 20
       Top = 2
-      Width = 904
+      Width = 919
       Anchors = [akTop, akLeft, akRight]
       BorderSpacing.Left = 10
       BorderSpacing.Around = 2
@@ -56,7 +56,7 @@ object MainForm: TMainForm
   end
   object nbMain: TNotebook
     Left = 0
-    Height = 613
+    Height = 608
     Top = 32
     Width = 1040
     PageIndex = 0
@@ -64,34 +64,196 @@ object MainForm: TMainForm
     TabOrder = 2
     object pgPanels: TPage
       inline fraPanels: TPanelsFrame
+        Height = 608
         Align = alClient
+        ClientHeight = 608
         DesignTop = 200
         inherited pcMain: TPageControl
+          Height = 608
+          inherited tabGeometry: TTabSheet
+            ClientHeight = 580
+            inherited gbVoxels: TGroupBox
+              Height = 580
+              ClientHeight = 560
+              inherited sgVoxelDefs: TStringGrid
+                Height = 525
+              end
+            end
+            inherited pnlGeometry: TPanel
+              Height = 580
+              ClientHeight = 580
+              inherited gbLayers: TGroupBox
+                Height = 465
+                ClientHeight = 445
+                inherited sgLayers: TStringGrid
+                  Height = 419
+                end
+              end
+            end
+            inherited spltGeometry: TSplitter
+              Height = 580
+            end
+          end
+          inherited tabBeamPhysics: TTabSheet
+            ClientHeight = 580
+            inherited pnlBeam: TPanel
+              Height = 580
+              ClientHeight = 580
+            end
+            inherited spltBeamMaterials: TSplitter
+              Height = 580
+            end
+            inherited pnlPhysics: TPanel
+              Height = 580
+              ClientHeight = 580
+              inherited gbOptionalPhysics: TGroupBox
+                Height = 341
+                ClientHeight = 321
+                inherited clbOptionalPhysics: TCheckListBox
+                  Height = 321
+                end
+              end
+              inherited gbDamage: TGroupBox
+                Top = 384
+              end
+            end
+          end
+          inherited tabMaterials: TTabSheet
+            ClientHeight = 580
+            inherited gbDefinedMaterials: TGroupBox
+              Height = 580
+              ClientHeight = 560
+              inherited lbDefinedMaterials: TListBox
+                Height = 517
+              end
+              inherited btnMatRefresh: TSpeedButton
+                Top = 529
+              end
+              inherited btnMatPrint: TSpeedButton
+                Top = 528
+              end
+            end
+            inherited pnlNewMaterial: TPanel
+              Height = 580
+              ClientHeight = 580
+              inherited gbNewMaterial: TGroupBox
+                Height = 580
+                ClientHeight = 560
+                inherited sgConstituents: TStringGrid
+                  Height = 434
+                end
+                inherited btnMatAddRow: TSpeedButton
+                  Top = 529
+                end
+                inherited btnMatDelRow: TSpeedButton
+                  Top = 529
+                end
+                inherited lblMatSum: TLabel
+                  Top = 534
+                end
+                inherited btnMatCreate: TSpeedButton
+                  Top = 529
+                end
+              end
+            end
+            inherited spltMaterials: TSplitter
+              Height = 580
+            end
+          end
+          inherited tabHistograms: TTabSheet
+            ClientHeight = 580
+            inherited chtHistogram: TChart
+              Height = 543
+            end
+            inherited pnlHistograms: TPanel
+              Height = 543
+              ClientHeight = 543
+              inherited lbHistogram: TListBox
+                Height = 475
+              end
+            end
+            inherited spltHistograms: TSplitter
+              Height = 543
+            end
+          end
+          inherited tabOptions: TTabSheet
+            ClientHeight = 580
+            inherited pnlOptions: TPanel
+              Height = 580
+              ClientHeight = 580
+            end
+            inherited spltOptions: TSplitter
+              Height = 580
+            end
+            inherited pnlEditors: TPanel
+              Height = 580
+              ClientHeight = 580
+              inherited gbCmdGeometry: TGroupBox
+                Height = 145
+                ClientHeight = 125
+                inherited memCmdGeometry: TMemo
+                  Height = 125
+                end
+              end
+              inherited gbCmdPreInit: TGroupBox
+                Height = 145
+                Top = 145
+                ClientHeight = 125
+                inherited memCmdPreInit: TMemo
+                  Height = 125
+                end
+              end
+              inherited gbCmdBeam: TGroupBox
+                Height = 145
+                Top = 290
+                ClientHeight = 125
+                inherited memCmdBeam: TMemo
+                  Height = 125
+                end
+              end
+              inherited gbCmdRun: TGroupBox
+                Height = 145
+                Top = 435
+                ClientHeight = 125
+                inherited memCmdRun: TMemo
+                  Height = 125
+                end
+              end
+            end
+          end
           inherited tabResults: TTabSheet
+            ClientHeight = 580
             inherited fraResults: TResultsFrame
-              Height = 579
-              Width = 1030
+              Height = 580
               Align = alClient
-              ClientHeight = 579
-              ClientWidth = 1030
+              ClientHeight = 580
               inherited sgVoxels: TStringGrid
-                Height = 579
-                Width = 574
+                Height = 580
               end
               inherited pnlSummary: TPanel
-                Height = 579
-                ClientHeight = 579
+                Height = 580
+                ClientHeight = 580
                 inherited sgSummary: TStringGrid
-                  Height = 579
+                  Height = 580
                 end
               end
               inherited spltResults: TSplitter
-                Height = 579
+                Height = 580
               end
+            end
+          end
+          inherited tabLog: TTabSheet
+            ClientHeight = 580
+            inherited pnlLogButtons: TPanel
+              Top = 543
+            end
+            inherited mLog: TMemo
+              Height = 506
             end
           end
         end
         inherited PanelsActions: TActionList
+          Images = nil
           Left = 104
           Top = 552
         end
@@ -109,7 +271,53 @@ object MainForm: TMainForm
       inline fraEditor: TEditorFrame
         Align = alClient
         inherited pcEditor: TPageControl
+          inherited tabMacro: TTabSheet
+            ClientHeight = 579
+            ClientWidth = 1030
+            inherited synMacro: TSynEdit
+              Height = 476
+              Width = 1030
+            end
+            inherited spltEdHelp: TSplitter
+              Top = 476
+              Width = 1030
+            end
+            inherited mEdHelp: TMemo
+              Top = 481
+              Width = 1030
+            end
+          end
+          inherited tabEdHistograms: TTabSheet
+            ClientHeight = 579
+            ClientWidth = 1030
+            inherited pnlEdHistograms: TPanel
+              Height = 579
+              ClientHeight = 579
+              inherited btnEdExportHistogram: TSpeedButton
+                Height = 26
+                Width = 79
+              end
+              inherited btnEdExportAllHistograms: TSpeedButton
+                Left = 91
+                Height = 26
+                Width = 67
+              end
+              inherited lbEdHistograms: TListBox
+                Height = 535
+                Top = 38
+              end
+            end
+            inherited spltEdHistograms: TSplitter
+              Height = 579
+            end
+            inherited chtEdHistogram: TChart
+              Height = 579
+              Width = 725
+            end
+          end
           inherited tabEdResults: TTabSheet
+            ClientHeight = 579
+            ClientWidth = 1030
             inherited fraEdResults: TResultsFrame
               Height = 579
               Width = 1030
@@ -132,8 +340,33 @@ object MainForm: TMainForm
               end
             end
           end
+          inherited tabEdLog: TTabSheet
+            ClientHeight = 579
+            ClientWidth = 1030
+            inherited pnlEdLogButtons: TPanel
+              Height = 38
+              Top = 541
+              Width = 1030
+              ClientHeight = 38
+              ClientWidth = 1030
+              inherited btnEdClearLog: TSpeedButton
+                Height = 26
+                Width = 42
+              end
+              inherited btnEdSaveLog: TSpeedButton
+                Left = 54
+                Height = 26
+                Width = 68
+              end
+            end
+            inherited mEdLog: TMemo
+              Height = 541
+              Width = 1030
+            end
+          end
         end
         inherited EditorActions: TActionList
+          Images = nil
           Left = 48
           Top = 560
         end
@@ -146,8 +379,8 @@ object MainForm: TMainForm
   end
   object sbMain: TStatusBar
     Left = 0
-    Height = 18
-    Top = 669
+    Height = 23
+    Top = 664
     Width = 1040
     AutoHint = True
     Panels = <    
@@ -709,6 +942,19 @@ object MainForm: TMainForm
     end
     object mnuHelp: TMenuItem
       Caption = 'Help'
+      object mnuCheckUpdates: TMenuItem
+        Action = actCheckUpdates
+      end
+      object mnuCheckStartup: TMenuItem
+        AutoCheck = True
+        Caption = 'Check for updates at &startup'
+        Checked = True
+        Hint = 'Check for updates at startup|Look for a new version of Strata once a day when it starts'
+        OnClick = mnuCheckStartupClick
+      end
+      object mnuHelpSep1: TMenuItem
+        Caption = '-'
+      end
       object mnuAbout: TMenuItem
         Action = actAbout
       end
@@ -746,7 +992,7 @@ object MainForm: TMainForm
     Top = 584
     Items = {
       3C3F786D6C2076657273696F6E3D22312E302220656E636F64696E673D227574
-      662D38223F3E0A3C434F4E46494720436F756E743D223439223E0A20203C4974
+      662D38223F3E0A3C434F4E46494720436F756E743D223530223E0A20203C4974
       656D30205356473D22266C743B3F786D6C2076657273696F6E3D2671756F743B
       312E302671756F743B20656E636F64696E673D2671756F743B5554462D382671
       756F743B207374616E64616C6F6E653D2671756F743B6E6F2671756F743B3F26
@@ -10324,7 +10570,32 @@ object MainForm: TMainForm
       652671756F743B207374726F6B652D77696474683D2671756F743B312E322671
       756F743B207374726F6B652D6C696E656A6F696E3D2671756F743B726F756E64
       2671756F743B2F2667743B266C743B2F7376672667743B262378413B222F3E0A
-      3C2F434F4E4649473E0A
+      20203C4974656D3439205356473D22266C743B73766720786D6C6E733D267175
+      6F743B687474703A2F2F7777772E77332E6F72672F323030302F737667267175
+      6F743B2077696474683D2671756F743B33322671756F743B206865696768743D
+      2671756F743B33322671756F743B2076696577426F783D2671756F743B302030
+      2032342032342671756F743B2667743B266C743B7265637420783D2671756F74
+      3B312E352671756F743B20793D2671756F743B312E352671756F743B20776964
+      74683D2671756F743B32312671756F743B206865696768743D2671756F743B32
+      312671756F743B2072783D2671756F743B312E352671756F743B2066696C6C3D
+      2671756F743B234646464646462671756F743B207374726F6B653D2671756F74
+      3B233030303030302671756F743B207374726F6B652D77696474683D2671756F
+      743B322671756F743B2F2667743B266C743B7061746820643D2671756F743B4D
+      31372E3220392E32413620362030203120302031382031332E322671756F743B
+      2066696C6C3D2671756F743B6E6F6E652671756F743B207374726F6B653D2671
+      756F743B233245374433322671756F743B207374726F6B652D77696474683D26
+      71756F743B322E322671756F743B207374726F6B652D6C696E656361703D2671
+      756F743B726F756E642671756F743B2F2667743B266C743B7061746820643D26
+      71756F743B4D31382E3820342E364C31382E342031302E344C31322E3820392E
+      325A2671756F743B2066696C6C3D2671756F743B233245374433322671756F74
+      3B2F2667743B266C743B7061746820643D2671756F743B4D313220382E325631
+      342E364D392E342031322E324C31322031342E384C31342E362031322E322671
+      756F743B2066696C6C3D2671756F743B6E6F6E652671756F743B207374726F6B
+      653D2671756F743B233135363543302671756F743B207374726F6B652D776964
+      74683D2671756F743B312E382671756F743B207374726F6B652D6C696E656361
+      703D2671756F743B726F756E642671756F743B207374726F6B652D6C696E656A
+      6F696E3D2671756F743B726F756E642671756F743B2F2667743B266C743B2F73
+      76672667743B262378413B222F3E0A3C2F434F4E4649473E0A
     }
   end
   object StrataRestorer: TSciRestorer
@@ -10332,6 +10603,13 @@ object MainForm: TMainForm
     UserSubDir = '.strata'
     IniLocation = ilUserDir
     Left = 680
+    Top = 584
+  end
+  object Updater: TSciUpdater
+    RepoOwner = 'ovidiopr'
+    Repository = 'Strata'
+    OnCheckDone = UpdaterCheckDone
+    Left = 720
     Top = 584
   end
   object StrataActionList: TActionList
@@ -10452,6 +10730,13 @@ object MainForm: TMainForm
       Hint = 'About...|About Strata GUI...'
       ImageIndex = 27
       OnExecute = actAboutExecute
+    end
+    object actCheckUpdates: TAction
+      Category = 'Help'
+      Caption = 'Check for &updates...'
+      Hint = 'Check for updates|Look for a new version of Strata on GitHub'
+      ImageIndex = 49
+      OnExecute = actCheckUpdatesExecute
     end
     object actOptions: TAction
       Category = 'Edit'
