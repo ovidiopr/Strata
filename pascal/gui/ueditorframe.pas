@@ -16,7 +16,7 @@ uses
   ComCtrls, ActnList, StdActns, Buttons, ImgList, SynEdit, TAGraph, TASeries,
   uStrataApi, uStrataEngine, uStrataApp, uStrataMacro, SynEditMiscClasses,
   SynEditTypes, SynEditKeyCmds, SynCompletion, LCLType, uStrataCommands,
-  uSynStrataMacro, uStrataWidgets, uResultsFrame, uStrataMacroAssist;
+  uSynStrataMacro, uStrataWidgets, uResultsFrame, uStrataMacroAssist, uStrataConfig;
 
 type
   // Starts an engine of its own for a run, False when it could not
@@ -37,6 +37,8 @@ type
     actNewMacro: TAction;
     actSaveMacro: TAction;
     actSaveMacroAs: TFileSaveAs;
+    actImportConfig: TFileOpen;
+    actExportConfig: TFileSaveAs;
     btnEdClearLog: TSpeedButton;
     btnEdExportHistogram: TSpeedButton;
     btnEdExportAllHistograms: TSpeedButton;
@@ -71,10 +73,15 @@ type
     procedure actNewMacroExecute(Sender: TObject);
     procedure actSaveMacroAsAccept(Sender: TObject);
     procedure actSaveMacroAsBeforeExecute(Sender: TObject);
+    procedure actImportConfigBeforeExecute(Sender: TObject);
+    procedure actImportConfigAccept(Sender: TObject);
+    procedure actExportConfigBeforeExecute(Sender: TObject);
+    procedure actExportConfigAccept(Sender: TObject);
     procedure actSaveMacroExecute(Sender: TObject);
     procedure synMacroChange(Sender: TObject);
   private
     FEngine: TStrataEngine;
+    FApp: TStrataApp;                // where the remembered folders are kept
     FFileName: String;               // the file it came from, empty when untitled
     FProposedName: String;           // what Save as offers for an untitled macro
     FSavedText: String;              // its text when it was last read or written
@@ -132,6 +139,8 @@ type
     procedure MacroStatusChange(Sender: TObject; Changes: TSynStatusChanges);
     function AssistNeedCommands: Boolean;
     procedure UpdateHelp;
+    function EditorFolder: String;
+    procedure UseFolderOf(const AFileName: String);
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -161,6 +170,7 @@ type
     function DocumentCaption: String;
     property FileName: String read FFileName;
     property Engine: TStrataEngine read FEngine write FEngine;
+    property App: TStrataApp read FApp write FApp;
     property Images: TCustomImageList write SetImages;
     property OnStatus: TStrataNotify read FOnStatus write FOnStatus;
     property OnLog: TStrataNotify read FOnLog write FOnLog;
@@ -324,6 +334,9 @@ begin
   synMacro.Enabled := not ARunning and ((not FBusy) or FPaused);
   synMacro.ReadOnly := FBusy;
   actNewMacro.Enabled := not (ARunning or FBusy);
+  actImportConfig.Enabled := not (ARunning or FBusy);
+  // Export only reads the text, so it is never in the way
+  actExportConfig.Enabled := True;
   // Every run starts an engine of its own, so only the backend is needed
   actEdRun.Enabled := StrataLibraryLoaded and not ARunning and ((not FBusy) or FPaused);
   actEdStep.Enabled := actEdRun.Enabled;
@@ -395,6 +408,7 @@ begin
   FSavedText := synMacro.Text;
   FStampFile := AFileName;
   FDiskStamp := StrataFileStamp(AFileName);
+  UseFolderOf(AFileName);
   DoDocumentChanged;
   DoStatus('Loaded ' + ExtractFileName(AFileName));
   Result := True;
@@ -472,6 +486,7 @@ begin
   FSavedText := synMacro.Text;
   FStampFile := AFileName;
   FDiskStamp := StrataFileStamp(AFileName);
+  UseFolderOf(AFileName);
   DoDocumentChanged;
   DoStatus('Saved ' + ExtractFileName(AFileName));
   Result := True;
@@ -498,6 +513,7 @@ end;
 
 procedure TEditorFrame.actSaveMacroAsBeforeExecute(Sender: TObject);
 begin
+  actSaveMacroAs.Dialog.InitialDir := EditorFolder;
   // Propose what is being worked on, and a name only when there is none
   if FFileName <> '' then
     actSaveMacroAs.Dialog.FileName := FFileName
@@ -510,6 +526,113 @@ end;
 procedure TEditorFrame.actSaveMacroAsAccept(Sender: TObject);
 begin
   WriteMacro(actSaveMacroAs.Dialog.FileName);
+end;
+
+// The editor's file dialogs open in its last folder
+function TEditorFrame.EditorFolder: String;
+begin
+  if Assigned(FApp) then
+    Result := StrataDialogFolder(FApp.Options.EditorDir)
+  else
+    Result := GetCurrentDir;
+end;
+
+procedure TEditorFrame.UseFolderOf(const AFileName: String);
+begin
+  if Assigned(FApp) and (ExtractFileDir(AFileName) <> '') then
+    FApp.Options.EditorDir := ExtractFileDir(AFileName);
+end;
+
+// A configuration to import is found where the panels keep their files
+procedure TEditorFrame.actImportConfigBeforeExecute(Sender: TObject);
+begin
+  if Assigned(FApp) then
+    actImportConfig.Dialog.InitialDir := StrataDialogFolder(FApp.Options.PanelsDir)
+  else
+    actImportConfig.Dialog.InitialDir := GetCurrentDir;
+end;
+
+// A configuration, written as a macro, becomes a new untitled macro
+procedure TEditorFrame.actImportConfigAccept(Sender: TObject);
+var
+  config: TStrataConfig;
+  macro: TStringList;
+  docName, path: String;
+begin
+  docName := actImportConfig.Dialog.FileName;
+  if not MayReplaceMacro then Exit;
+  config := TStrataConfig.Create;
+  macro := TStringList.Create;
+  path := GetTempFileName(GetTempDir, 'strata');
+  try
+    try
+      config.LoadFromXML(docName);
+      config.SaveToMacro(path);
+      macro.LoadFromFile(path);
+    except
+      on E: Exception do
+      begin
+        MessageDlg('Strata', 'The configuration could not be read:' + LineEnding
+                   + E.Message, mtError, [mbOK], 0);
+        Exit;
+      end;
+    end;
+    LoadText(macro.Text, ChangeFileExt(docName, '.mac'));
+    UseFolderOf(docName);
+    DoStatus('Imported ' + ExtractFileName(docName) + ' as a macro');
+  finally
+    DeleteFile(path);
+    macro.Free;
+    config.Free;
+  end;
+end;
+
+procedure TEditorFrame.actExportConfigBeforeExecute(Sender: TObject);
+begin
+  actExportConfig.Dialog.InitialDir := EditorFolder;
+  if FFileName <> '' then
+    actExportConfig.Dialog.FileName := ChangeFileExt(ExtractFileName(FFileName), '.scf')
+  else if FProposedName <> '' then
+    actExportConfig.Dialog.FileName := ChangeFileExt(ExtractFileName(FProposedName), '.scf')
+  else
+    actExportConfig.Dialog.FileName := 'strata-config.scf';
+end;
+
+// The macro read as the panels would read it, saved as a configuration
+procedure TEditorFrame.actExportConfigAccept(Sender: TObject);
+var
+  config: TStrataConfig;
+  unknown: TStringList;
+  docName, path: String;
+begin
+  docName := actExportConfig.Dialog.FileName;
+  config := TStrataConfig.Create;
+  unknown := TStringList.Create;
+  path := GetTempFileName(GetTempDir, 'strata');
+  try
+    try
+      synMacro.Lines.SaveToFile(path);
+      config.LoadFromMacro(path, unknown);
+      config.SaveToXML(docName);
+    except
+      on E: Exception do
+      begin
+        MessageDlg('Strata', 'The configuration could not be written:' + LineEnding
+                   + E.Message, mtError, [mbOK], 0);
+        Exit;
+      end;
+    end;
+    UseFolderOf(docName);
+    if unknown.Count > 0 then
+      DoStatus(Format('Exported %s; %d line(s) the panels do not show went to the '
+                      + 'command boxes on the Options tab', [ExtractFileName(docName), unknown.Count]))
+    else
+      DoStatus('Exported ' + ExtractFileName(docName));
+  finally
+    DeleteFile(path);
+    unknown.Free;
+    config.Free;
+  end;
 end;
 
 procedure TEditorFrame.actEdClearLogExecute(Sender: TObject);

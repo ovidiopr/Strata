@@ -197,6 +197,12 @@ Opening or saving a file makes its folder the working folder, so results
 are written next to it. When the open file is changed by another program,
 Strata offers to read it again on returning to the window.
 
+The panels and the macro editor each remember the last folder they used,
+also from one session to the next. An import starts in the other one's
+folder: **Import settings from macro...** where the editor keeps its macros,
+and the editor's **Import configuration as macro...** where the panels keep
+their configurations.
+
 The **Edit** menu (Undo, Redo, Cut, Copy, Paste, Select all) and the
 Cut/Copy/Paste buttons act on the field, text or table that has the focus.
 
@@ -216,6 +222,10 @@ tabs.
 * **Step** (F8) sends one command at a time; the next one is marked in
   green. **Run to cursor** (F4) sends everything above the cursor's line.
   While the macro is stopped the text cannot be changed.
+* **Import configuration as macro...** opens a configuration (`.scf`) as a
+  new macro, written as Export settings as macro writes it. **Export macro
+  as configuration...** saves the macro as a configuration; lines that have
+  no place in the panels go to the command boxes on the Options tab.
 
 The editor colors comments, numbers, strings, `{aliases}` and commands, and
 marks in red a command Geant4 does not have. Typing `/` lists the commands

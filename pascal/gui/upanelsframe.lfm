@@ -7,16 +7,16 @@ object PanelsFrame: TPanelsFrame
   ClientWidth = 1040
   LCLVersion = '4.8.0.0'
   TabOrder = 0
-  DesignLeft = 258
-  DesignTop = 168
+  DesignLeft = 278
+  DesignTop = 165
   object pcMain: TPageControl
     Left = 0
     Height = 613
     Top = 0
     Width = 1040
-    ActivePage = tabOptions
+    ActivePage = tabGeometry
     Align = alClient
-    TabIndex = 4
+    TabIndex = 0
     TabOrder = 0
     OnChange = pcMainChange
     object tabGeometry: TTabSheet
@@ -2925,6 +2925,7 @@ object PanelsFrame: TPanelsFrame
       Hint = 'Import|Import settings from  Strata macro'
       ImageIndex = 4
       ShortCut = 16457
+      BeforeExecute = actImportMacroBeforeExecute
       OnAccept = actImportMacroAccept
     end
     object actExportMacro: TFileSaveAs

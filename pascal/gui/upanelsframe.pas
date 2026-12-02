@@ -282,6 +282,7 @@ type
     procedure actExportMacroAccept(Sender: TObject);
     procedure actExportMacroBeforeExecute(Sender: TObject);
     procedure actImportMacroAccept(Sender: TObject);
+    procedure actImportMacroBeforeExecute(Sender: TObject);
     procedure actInitializeExecute(Sender: TObject);
     procedure actPrintMaterialsExecute(Sender: TObject);
     procedure actRefreshMaterialsExecute(Sender: TObject);
@@ -373,6 +374,8 @@ type
     procedure edMatNameChange(Sender: TObject);
     procedure ShowMaterialComposition(const AName: String);
     procedure PickIsotope(ARow: Integer);
+    procedure PointDialogs;
+    procedure ClearMaterialEditor;
     function ConfigText: String;
     function ConfigModified: Boolean;
     procedure ApplyRBS;
@@ -441,7 +444,7 @@ type
     procedure LivePoll;
     function CurrentHistogramId: Integer;
     procedure EngineStarting;
-    procedure EngineStarted;
+    procedure EngineStarted(AReplay: Boolean);
     procedure EngineStopped;
     procedure RunFinished;
     procedure WriteViewerSetup(const AMacro, AFolder, ABase: String);
@@ -702,6 +705,7 @@ begin
   lbHistogram.OnDrawItem := @lbHistogramDrawItem;
 
   PopulateCatalogues;
+  PointDialogs;
 
   FConfigFile := '';
   MarkConfigSaved;
@@ -956,10 +960,21 @@ begin
   FStartSent := False;
 end;
 
-procedure TPanelsFrame.EngineStarted;
+procedure TPanelsFrame.EngineStarted(AReplay: Boolean);
 begin
   FStartSent := False;
   RefreshMaterialCatalogue;
+  // The stored materials exist from the start, so the list and the pickers offer them
+  if AReplay then
+    try
+      ReplayMaterials;
+    except
+      on E: Exception do
+      begin
+        DoLog('The stored materials were not all created: ' + E.Message);
+        DoStatus('A stored material was refused, see the Log tab');
+      end;
+    end;
   PopulateCatalogues;
 end;
 
@@ -969,6 +984,8 @@ begin
   FPhysicsApplied := False;
   FInitializing := False;
   FStartSent := False;
+  // A composition shown read-only came from the engine that is gone
+  ClearMaterialEditor;
   RefreshHistogramList;
 end;
 
@@ -1593,6 +1610,8 @@ begin
   if FConfig.OutputBase <> '' then
     edOutputBase.Text := FConfig.OutputBase;
 
+  // What the material editor held belonged to the previous configuration
+  ClearMaterialEditor;
   DoStateChanged;
 end;
 
@@ -1632,10 +1651,20 @@ begin
   dir := ExcludeTrailingPathDelimiter(dir);
   FApp.Options.OutputDir := dir;
   SetCurrentDir(dir);
-  actSaveConfigAs.Dialog.InitialDir := dir;
-  actImportMacro.Dialog.InitialDir := dir;
-  actExportMacro.Dialog.InitialDir := dir;
+  FApp.Options.PanelsDir := dir;
+  PointDialogs;
   DoStatus('Working in ' + dir);
+end;
+
+// The panels' file dialogs open in the panels' last folder
+procedure TPanelsFrame.PointDialogs;
+var
+  dir: String;
+begin
+  dir := StrataDialogFolder(FApp.Options.PanelsDir);
+  actSaveConfigAs.Dialog.InitialDir := dir;
+  actExportMacro.Dialog.InitialDir := dir;
+  actRunMacro.Dialog.InitialDir := dir;
 end;
 
 const
@@ -1882,6 +1911,8 @@ end;
 
 procedure TPanelsFrame.actRunMacroAccept(Sender: TObject);
 begin
+  FApp.Options.PanelsDir := ExtractFileDir(actRunMacro.Dialog.FileName);
+  PointDialogs;
   DoLog('> /control/execute ' + actRunMacro.Dialog.FileName);
   FEngine.ExecuteMacro(actRunMacro.Dialog.FileName);
   RefreshGeometryGrid;
@@ -1995,6 +2026,12 @@ begin
   DoStatus('Loaded ' + ExtractFileName(AFileName)
          + '; apply the pages, or start a new session, to put it into effect');
   Result := True;
+end;
+
+// A macro to import is found where the macro editor keeps its files
+procedure TPanelsFrame.actImportMacroBeforeExecute(Sender: TObject);
+begin
+  actImportMacro.Dialog.InitialDir := StrataDialogFolder(FApp.Options.EditorDir);
 end;
 
 procedure TPanelsFrame.actImportMacroAccept(Sender: TObject);
@@ -2414,6 +2451,20 @@ begin
     FViewedMaterial := '';
     DoStateChanged;
   end;
+end;
+
+// Empties the material editor, as it is at startup
+procedure TPanelsFrame.ClearMaterialEditor;
+begin
+  FViewedMaterial := '';
+  edMatName.Text := '';
+  SetQuantity(seMatDensity, 1, StrataSciUnitSpelling('g/cm3'), StrataSciUnitSpelling('g/cm3'));
+  sgConstituents.Clean([gzNormal]);
+  sgConstituents.RowCount := 1;
+  rgMatMode.ItemIndex := 0;
+  ResizeConstituentGrid(2);
+  UpdateConstituentSum;
+  DoStateChanged;
 end;
 
 // The element from the periodic table, the mass number typed

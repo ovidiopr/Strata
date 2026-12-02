@@ -306,6 +306,7 @@ begin
   fraPanels.OnDocumentChanged := @PanelsDocumentChanged;
   fraPanels.OnRunStarting := @PanelsRunStarting;
   fraEditor.Engine := FEngine;
+  fraEditor.App := FApp;
   fraEditor.Images := StrataSVGImageList;
   fraEditor.OnStatus := @Status;
   fraEditor.OnDocumentChanged := @PanelsDocumentChanged;
@@ -324,11 +325,7 @@ begin
   mnuEdStep.Action := fraEditor.actEdStep;
   mnuEdRunToCursor.Action := fraEditor.actEdRunToCursor;
   // The panels' commands on the window's toolbar and menus
-  tbImportMacro.Action := fraPanels.actImportMacro;
-  tbExportMacro.Action := fraPanels.actExportMacro;
   tbInitialize.Action := fraPanels.actInitialize;
-  mnuImportMacro.Action := fraPanels.actImportMacro;
-  mnuExportMacro.Action := fraPanels.actExportMacro;
   mnuInitialize.Action := fraPanels.actInitialize;
   mnuApplyGeometry.Action := fraPanels.actApplyGeometry;
   mnuApplyBeam.Action := fraPanels.actApplyBeam;
@@ -909,7 +906,8 @@ begin
     Screen.Cursor := crDefault;
   end;
   tmrPoll.Enabled := True;
-  fraPanels.EngineStarted;
+  // The editor's runs start engines too, and its macro sets its own materials
+  fraPanels.EngineStarted(not FEditing);
   Status(Format('Engine started (%d worker threads)', [FEngine.ThreadCount]));
   UpdateControlState;
   Result := FEngine.IsOpen;
@@ -1250,11 +1248,11 @@ end;
 procedure TMainForm.BindCommands;
 const
   // Shown only with the panels
-  PanelsOnly: array[0..22] of String = (
-    'tbImportMacro', 'tbExportMacro', 'tbSep2', 'tbStartEngine',
+  PanelsOnly: array[0..17] of String = (
+    'tbSep2', 'tbStartEngine',
     'tbInitialize', 'tbEvents',
     'tbNewSession',
-    'mnuSep1', 'mnuImportMacro', 'mnuExportMacro', 'mnuStartEngine',
+    'mnuStartEngine',
     'mnuInitialize', 'mnuSep2',
     'mnuNewSession', 'mnuSep4', 'mnuApplyGeometry',
     'mnuApplyBeam', 'mnuApplyPhysics', 'mnuSep5', 'mnuSendCommand',
@@ -1278,6 +1276,11 @@ begin
     tbBeamOn.Action := fraEditor.actEdRun;
     mnuBeamOn.Action := fraEditor.actEdRun;
     mnuSaveLog.Action := fraEditor.actEdSaveLog;
+    // Import and export go the other way: configurations in and out of the macro
+    tbImportMacro.Action := fraEditor.actImportConfig;
+    tbExportMacro.Action := fraEditor.actExportConfig;
+    mnuImportMacro.Action := fraEditor.actImportConfig;
+    mnuExportMacro.Action := fraEditor.actExportConfig;
   end
   else
   begin
@@ -1291,6 +1294,10 @@ begin
     tbBeamOn.Action := fraPanels.actBeamOn;
     mnuBeamOn.Action := fraPanels.actBeamOn;
     mnuSaveLog.Action := fraPanels.actSaveLog;
+    tbImportMacro.Action := fraPanels.actImportMacro;
+    tbExportMacro.Action := fraPanels.actExportMacro;
+    mnuImportMacro.Action := fraPanels.actImportMacro;
+    mnuExportMacro.Action := fraPanels.actExportMacro;
   end;
   for i := Low(PanelsOnly) to High(PanelsOnly) do
   begin
@@ -1462,7 +1469,11 @@ end;
 
 procedure TMainForm.actOpenDocumentBeforeExecute(Sender: TObject);
 begin
-  actOpenDocument.Dialog.InitialDir := GetCurrentDir;
+  // Each interface opens where it last opened or saved a file
+  if FEditing then
+    actOpenDocument.Dialog.InitialDir := StrataDialogFolder(FApp.Options.EditorDir)
+  else
+    actOpenDocument.Dialog.InitialDir := StrataDialogFolder(FApp.Options.PanelsDir);
 end;
 
 // A macro opens in the editor and anything else in the panels

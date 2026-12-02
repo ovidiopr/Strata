@@ -22,6 +22,8 @@ type
     Terminal: String;
     // The interface shown last: 'panels' or 'editor'
     LastInterface: String;
+    PanelsDir: String;     // last folder used by the panels' file dialogs
+    EditorDir: String;     // last folder used by the macro editor's file dialogs
   end;
 
   TStrataNotify = procedure(const AText: String) of object;
@@ -79,6 +81,9 @@ procedure SplitCommand(const ALine: String; AList: TStrings);
 
 // Modification time and size of a file, empty when it does not exist
 function StrataFileStamp(const AFileName: String): String;
+
+// Where a file dialog opens: the remembered folder while it exists, else the working one
+function StrataDialogFolder(const ARemembered: String): String;
 
 implementation
 
@@ -154,10 +159,20 @@ begin
       Ini.WriteString('StrataOptions', 'LibraryDir', LibraryDir);
       Ini.WriteString('StrataOptions', 'StrataExe', StrataExe);
       Ini.WriteString('StrataOptions', 'Interface', LastInterface);
+      Ini.WriteString('StrataOptions', 'PanelsDir', PanelsDir);
+      Ini.WriteString('StrataOptions', 'EditorDir', EditorDir);
     end;
   finally
     Ini.Free;
   end;
+end;
+
+function StrataDialogFolder(const ARemembered: String): String;
+begin
+  if (ARemembered <> '') and DirectoryExists(ARemembered) then
+    Result := ARemembered
+  else
+    Result := GetCurrentDir;
 end;
 
 procedure TStrataApp.RestorePreferences;
@@ -176,6 +191,8 @@ begin
       LibraryDir := Ini.ReadString('StrataOptions', 'LibraryDir', LibraryDir);
       StrataExe := Ini.ReadString('StrataOptions', 'StrataExe', StrataExe);
       LastInterface := Ini.ReadString('StrataOptions', 'Interface', LastInterface);
+      PanelsDir := Ini.ReadString('StrataOptions', 'PanelsDir', PanelsDir);
+      EditorDir := Ini.ReadString('StrataOptions', 'EditorDir', EditorDir);
     end;
   finally
     Ini.Free;
