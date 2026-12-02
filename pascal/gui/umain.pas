@@ -314,6 +314,7 @@ begin
   fraEditor.OnRunStarting := @PanelsRunStarting;
   fraEditor.OnStartEngine := @FreshEngine;
   fraEditor.OnNeedCommands := @NeedCommands;
+  fraPanels.CommandTree := fraEditor.CommandTree;
   fraEditor.OnKernelBuilt := @KernelBuilt;
   fraPanels.OnKernelBuilt := @KernelBuilt;
   fraPanels.OnNewDocument := @NewSessionForDocument;
@@ -369,6 +370,7 @@ procedure TMainForm.FormDestroy(Sender: TObject);
 begin
   Application.RemoveOnActivateHandler(@AppActivated);
   tmrPoll.Enabled := False;
+  fraPanels.CommandTree := nil;
   FreeAndNil(FEngine);
   FreeAndNil(FApp);
   FreeAndNil(FLogPending);
@@ -1343,6 +1345,8 @@ begin
     actSwitchMode.Hint := 'Macro editor|Switch to the macro editor';
     actSwitchMode.ImageIndex := 37;
   end;
+  // The LCL keeps the menu item's old bitmap when only the index changes
+  mnuSwitchMode.UpdateImage(True);
   BindCommands;
   UpdateCaption;
   UpdateControlState;

@@ -1,8 +1,8 @@
 {==============================================================================
-  uSynStrataMacro.pas: syntax colours for a Geant4 macro.
+  uSynStrataMacro.pas: syntax colors for a Geant4 macro.
 
   A line is a command path and its parameters, or a comment.  The first word
-  is coloured as a command when the command tree knows it, as an error when
+  is colored as a command when the command tree knows it, as an error when
   it does not, and plainly while no tree has been read.  Words are whatever
   lies between spaces, as Geant4 reads them, which is also what completion
   replaces.

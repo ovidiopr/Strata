@@ -40,7 +40,7 @@ type
 
   // One constituent of a user-defined material
   TStrataConstituent = record
-    Kind: String;        // 'material' or 'element'
+    Kind: String;        // 'material', 'element' or 'isotope' (named like U235)
     Name: String;
     Amount: Double;      // mass fraction, or a count when ByAtoms is set
   end;
@@ -73,7 +73,7 @@ type
 
   // Where a block of hand-written commands is sent
   TStrataStage = (
-    stGeometry,   // after the geometry, while the kernel can still be changed
+    stStart,      // first of all, before the materials and the geometry
     stPreInit,    // last thing before /run/initialize: cuts, EM options
     stBeam,       // after initialisation, before the gun is set up
     stRun         // last thing before /run/beamOn
@@ -82,9 +82,9 @@ type
 const
   // What each one is called on the Options tab, and in the saved file
   StrataStageName: array[TStrataStage] of String = (
-    'geometry', 'preinit', 'beam', 'run');
+    'start', 'preinit', 'beam', 'run');
   StrataStageCaption: array[TStrataStage] of String = (
-    'After the geometry', 'Before initialisation',
+    'At the start', 'Before initialisation',
     'Before the beam', 'Before the run');
 
 type
@@ -271,6 +271,12 @@ function StrataProblemUnit(AQuantity: TStrataQuantity; const AValues: array of D
 // The spellings that differ between the two vocabularies
 function StrataG4UnitSpelling(const AUnit: String): String;
 
+// Splits an isotope name such as U235, 235U or U-235 into symbol and mass number
+function StrataSplitIsotope(const AName: String; out ASymbol: String; out AMass: Integer): Boolean;
+
+// The name an isotope constituent is shown and stored with, for instance U235
+function StrataIsotopeName(const ASymbol: String; AMass: Integer): String;
+
 // The other direction, for text going INTO a value-and-unit box
 function StrataSciUnitSpelling(const AText: String): String;
 
@@ -401,6 +407,39 @@ begin
   Result := StringReplace(Trim(AUnit), 'µ', 'u', [rfReplaceAll]);
   Result := StringReplace(Result, 'Å', 'Ang', [rfReplaceAll]);
   Result := StringReplace(Result, '^', '', [rfReplaceAll]);
+end;
+
+function StrataSplitIsotope(const AName: String; out ASymbol: String; out AMass: Integer): Boolean;
+var
+  s, digits, letters: String;
+  i, at: Integer;
+begin
+  Result := False;
+  ASymbol := '';
+  AMass := 0;
+  s := StringReplace(Trim(AName), '-', '', [rfReplaceAll]);
+  if Copy(s, 1, 3) = 'G4_' then Delete(s, 1, 3);
+  digits := '';
+  letters := '';
+  for i := 1 to Length(s) do
+    if s[i] in ['0'..'9'] then
+      digits := digits + s[i]
+    else if s[i] in ['A'..'Z', 'a'..'z'] then
+      letters := letters + s[i]
+    else
+      Exit;
+  if (digits = '') or (letters = '') or (Length(letters) > 2) then Exit;
+  // The mass number comes first or last, never in the middle
+  at := Pos(digits, s);
+  if (at <> 1) and (at <> Length(s) - Length(digits) + 1) then Exit;
+  ASymbol := UpperCase(letters[1]) + LowerCase(Copy(letters, 2, 1));
+  AMass := StrToIntDef(digits, 0);
+  Result := AMass > 0;
+end;
+
+function StrataIsotopeName(const ASymbol: String; AMass: Integer): String;
+begin
+  Result := ASymbol + IntToStr(AMass);
 end;
 
 function StrataSciUnitSpelling(const AText: String): String;
@@ -630,7 +669,8 @@ end;
 
 procedure TStrataConfig.MaterialCommands(ALines: TStrings; ASkip: TStrings);
 var
-  i, p: Integer;
+  i, p, mass: Integer;
+  sym: String;
 begin
   for i := 0 to High(Materials) do
   begin
@@ -643,6 +683,10 @@ begin
       if Materials[i].ByAtoms then
         ALines.Add(Format('/strata/material/addElementByAtoms %s %d',
                           [Materials[i].Parts[p].Name, Round(Materials[i].Parts[p].Amount)]))
+      else if SameText(Materials[i].Parts[p].Kind, 'isotope')
+              and StrataSplitIsotope(Materials[i].Parts[p].Name, sym, mass) then
+        ALines.Add(Format('/strata/material/addIsotope %s %d %s',
+                          [sym, mass, StrataNumToText(Materials[i].Parts[p].Amount)]))
       else if SameText(Materials[i].Parts[p].Kind, 'element') then
         ALines.Add(Format('/strata/material/addElement %s %s',
                           [Materials[i].Parts[p].Name, StrataNumToText(Materials[i].Parts[p].Amount)]))
@@ -1256,7 +1300,8 @@ begin
       begin
         name_ := Get(TDOMElement(child), 'stage', '');
         for stage := Low(TStrataStage) to High(TStrataStage) do
-          if name_ = StrataStageName[stage] then
+          // A file from before the start box calls it 'geometry'
+          if (name_ = StrataStageName[stage]) or ((stage = stStart) and (name_ = 'geometry')) then
             Commands[stage].Text := UTF8Encode(child.TextContent);
       end;
       child := child.NextSibling;
@@ -1353,6 +1398,8 @@ begin
     lines.Add(Format('/run/numberOfThreads %d', [Threads]));
     lines.Add('');
 
+    StageCommands(lines, stStart);
+
     if Length(Materials) > 0 then
     begin
       lines.Add('# --- materials ---');
@@ -1401,8 +1448,6 @@ begin
       end;
       lines.Add('');
     end;
-
-    StageCommands(lines, stGeometry);
 
     if SavePrimaries or SaveCascades then
     begin
@@ -1601,13 +1646,14 @@ var
   i, idx, p, physicsSeen, matIdx, partIdx: Integer;
   factor: Double;
   line, code, cmd: String;
-  openMaterial: Boolean;
+  openMaterial, setupSeen: Boolean;
   stage, lineStage: TStrataStage;
 begin
   Result := 0;
   physicsSeen := 0;
   matIdx := -1;
   openMaterial := False;
+  setupSeen := False;
 
   stage := stPreInit;
 
@@ -1885,6 +1931,19 @@ begin
           Materials[matIdx].DensityUnit := WordAt(w, 3);
       end
 
+      else if (cmd = '/strata/material/addIsotope') and (WordAt(w, 1) <> '') then
+      begin
+        if openMaterial and (matIdx >= 0) then
+        begin
+          partIdx := Length(Materials[matIdx].Parts);
+          SetLength(Materials[matIdx].Parts, partIdx + 1);
+          Materials[matIdx].Parts[partIdx].Kind := 'isotope';
+          Materials[matIdx].Parts[partIdx].Name :=
+            StrataIsotopeName(WordAt(w, 1), StrToIntDef(WordAt(w, 2), 0));
+          Materials[matIdx].Parts[partIdx].Amount := StrataTextToNum(WordAt(w, 3), 0);
+        end;
+      end
+
       else if (cmd = '/strata/material/addMaterial')
            or (cmd = '/strata/material/addElement')
            or (cmd = '/strata/material/addElementByAtoms') then
@@ -1980,12 +2039,19 @@ begin
       else
       begin
         // Not a panel, so it is kept verbatim rather than thrown away
-        Commands[lineStage].Add(line);
+        if setupSeen then
+          Commands[lineStage].Add(line)
+        else
+          Commands[stStart].Add(line);
         if AUnknown <> nil then AUnknown.Add(line);
         Continue;
       end;
 
       Inc(Result);
+      // The set-up begins with the first command past the header lines
+      if (cmd <> '/control/verbose') and (cmd <> '/run/verbose')
+         and (cmd <> '/run/numberOfThreads') then
+        setupSeen := True;
     end;
   finally
     w.Free;

@@ -117,10 +117,18 @@ catalogue for a material. The running total shows whether the mass
 fractions add up. A new material appears at once wherever a material can be
 chosen.
 
+A row of kind **isotope** takes one isotope of an element, written as the
+symbol and the mass number (`U235`); its name cell opens the periodic table
+and then asks for the mass number. Enriched uranium, for example, is `U235`
+0.05 and `U238` 0.95. Geant4 takes isotopes by mass fraction only.
+
 Materials defined this way are shown in green in **Materials currently
 defined**. Double-click one to edit its recipe and press **Create material**
 again to replace it; a running engine keeps the material it already built
-until the next session.
+until the next session. Double-clicking any other material in the list shows
+its composition as Geant4 holds it, elements by mass fraction and the
+density, without changing it. Give it a new name to make a material of your
+own from it.
 
 ### Histograms
 
@@ -150,8 +158,11 @@ went to the underflow and overflow bins. The status line says which. See
   PIXE.
 * **Production cuts** and **Tracking** (maximum step length).
 * Four boxes for extra Geant4 commands, sent at fixed points of the set-up:
-  after the geometry, before initialisation, after initialisation and just
-  before the run.
+  at the start (before the materials and the geometry, once per engine, so
+  it can create materials the layers use), before initialisation, after
+  initialisation and just before the run. They color and complete commands
+  like the macro editor, while an engine is running. A set-up saved before
+  this box existed runs its after-the-geometry commands here.
 
 ### Results and Log
 
@@ -206,7 +217,7 @@ tabs.
   green. **Run to cursor** (F4) sends everything above the cursor's line.
   While the macro is stopped the text cannot be changed.
 
-The editor colours comments, numbers, strings, `{aliases}` and commands, and
+The editor colors comments, numbers, strings, `{aliases}` and commands, and
 marks in red a command Geant4 does not have. Typing `/` lists the commands
 and directories one level down; letters filter the list, another `/` goes
 down a level, and Return takes the selected entry. **Ctrl+Space** lists what

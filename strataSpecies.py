@@ -252,14 +252,14 @@ def plot(rows, past, path, top=6):
     bins = np.logspace(math.log10(lo * 0.8), math.log10(hi * 1.25), 60)
 
     fig, ax = plt.subplots(figsize=(7.0, 4.0))
-    colours = plt.rcParams["axes.prop_cycle"].by_key()["color"]
+    colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
     for i, (name, e, total) in enumerate(live):
         # Say how many of the species are drawn: a log axis cannot show a
         # track that ended at rest, and a count that quietly differs from
         # the table is worse than no count
         tag = f"{name}  {e.size}" + (f" of {total}" if e.size != total else "")
         ax.hist(e, bins=bins, histtype="step", linewidth=1.4,
-                color=colours[i % len(colours)], label=tag)
+                color=colors[i % len(colors)], label=tag)
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlabel("kinetic energy where the track ended (MeV)")

@@ -16,7 +16,7 @@ uses
   ComCtrls, ActnList, StdActns, Buttons, ImgList, SynEdit, TAGraph, TASeries,
   uStrataApi, uStrataEngine, uStrataApp, uStrataMacro, SynEditMiscClasses,
   SynEditTypes, SynEditKeyCmds, SynCompletion, LCLType, uStrataCommands,
-  uSynStrataMacro, uStrataWidgets, uResultsFrame;
+  uSynStrataMacro, uStrataWidgets, uResultsFrame, uStrataMacroAssist;
 
 type
   // Starts an engine of its own for a run, False when it could not
@@ -100,13 +100,8 @@ type
     FOnNeedCommands: TStrataNeedCommands;
     FOnKernelBuilt: TNotifyEvent;
     FTree: TStrataCommandTree;       // what Geant4 accepts, empty until read
-    FHighlighter: TSynStrataMacroSyn;
-    FCompletion: TSynCompletion;
-    FSlashTyped: Boolean;            // the change under way is a typed '/'
-    FSpaceTyped: Boolean;            // the change under way is a typed space
+    FAssist: TStrataMacroAssist;     // colors and completion
     FKnownMaterials: TStringList;    // what the engine offers
-    FMaterials: TStringList;         // those plus the ones the macro creates
-    FReadFailed: Boolean;            // reading the tree failed; '/' stops trying
     FStampFile: String;              // the file FDiskStamp belongs to
     FDiskStamp: String;              // its time and size when last read or written
     FCheckingDisk: Boolean;          // the reload question is showing
@@ -134,15 +129,9 @@ type
     function SaveHistogramAs(const AHistogram: TStrataHistogram): Boolean;
     procedure SetImages(AValue: TCustomImageList);
     function WriteMacro(const AFileName: String): Boolean;
-    procedure MacroKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-    procedure MacroKeyPress(Sender: TObject; var UTF8Key: TUTF8Char);
     procedure MacroStatusChange(Sender: TObject; Changes: TSynStatusChanges);
-    procedure CompletionAccepted(var Value: string; SourceValue: string;
-      var SourceStart, SourceEnd: TPoint; KeyChar: TUTF8Char; Shift: TShiftState);
-    procedure AsyncComplete(Data: PtrInt);
-    procedure ListKeyPress(Sender: TObject; var UTF8Key: TUTF8Char);
+    function AssistNeedCommands: Boolean;
     procedure UpdateHelp;
-    procedure CollectMaterials;
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -193,44 +182,15 @@ implementation
 constructor TEditorFrame.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  // A SynEdit read from a form file gets only the keys the file lists, and
-  // this one lists none, so the editing keys are put in here
-  synMacro.SetDefaultKeystrokes;
-  synMacro.ResetMouseActions;
-  // A fixed-width face that every platform has, smoothed: SynEdit's own
-  // default draws it without anti-aliasing
-  {$IFDEF DARWIN}
-  synMacro.Font.Name := 'Menlo';
-  synMacro.Font.Size := 13;
-  {$ELSE}
-  {$IFDEF WINDOWS}
-  synMacro.Font.Name := 'Consolas';
-  synMacro.Font.Size := 11;
-  {$ELSE}
-  synMacro.Font.Name := 'Monospace';
-  synMacro.Font.Size := 11;
-  {$ENDIF}
-  {$ENDIF}
-  synMacro.Font.Quality := fqCleartypeNatural;
+  StrataMacroEditorSetup(synMacro);
   synMacro.OnSpecialLineMarkup := @MacroLineMarkup;
   FTree := TStrataCommandTree.Create;
   FKnownMaterials := TStringList.Create;
-  FMaterials := TStringList.Create;
-  FMaterials.Sorted := True;
-  FMaterials.Duplicates := dupIgnore;
-  FTree.Materials := FMaterials;
-  FHighlighter := TSynStrataMacroSyn.Create(Self);
-  FHighlighter.Tree := FTree;
-  synMacro.Highlighter := FHighlighter;
-  // The list is shown by the frame, which knows what a word is here
-  FCompletion := TSynCompletion.Create(Self);
-  FCompletion.Editor := synMacro;
-  FCompletion.ShortCut := 0;
-  FCompletion.EndOfTokenChr := '"';
-  FCompletion.OnCodeCompletion := @CompletionAccepted;
-  FCompletion.OnUTF8KeyPress := @ListKeyPress;
-  synMacro.OnKeyDown := @MacroKeyDown;
-  synMacro.OnUTF8KeyPress := @MacroKeyPress;
+  FAssist := TStrataMacroAssist.Create(Self, synMacro);
+  FAssist.Tree := FTree;
+  FAssist.KnownMaterials := FKnownMaterials;
+  FAssist.OnNeedCommands := @AssistNeedCommands;
+  FAssist.OnStatus := @DoStatus;
   synMacro.OnStatusChange := @MacroStatusChange;
   FSavedText := synMacro.Text;
   UpdateHelp;
@@ -239,14 +199,13 @@ end;
 destructor TEditorFrame.Destroy;
 begin
   Application.RemoveAsyncCalls(Self);
-  synMacro.Highlighter := nil;
+  FreeAndNil(FAssist);
   FreeAndNil(FTree);
-  FreeAndNil(FMaterials);
   FreeAndNil(FKnownMaterials);
   inherited Destroy;
 end;
 
-// A new tree: colours, completion and help follow it
+// A new tree: colors, completion and help follow it
 procedure TEditorFrame.SetCommandTree(const AText: String);
 begin
   if not FTree.LoadFromText(AText) then FTree.Clear;
@@ -278,121 +237,21 @@ begin
   if Changes * [scCaretX, scCaretY, scModified] <> [] then UpdateHelp;
 end;
 
-procedure TEditorFrame.MacroKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-begin
-  if (Key = VK_SPACE) and (ssCtrl in Shift) then
-  begin
-    Key := 0;
-    ShowCompletion;
-  end;
-end;
-
-procedure TEditorFrame.MacroKeyPress(Sender: TObject; var UTF8Key: TUTF8Char);
-begin
-  FSlashTyped := UTF8Key = '/';
-  FSpaceTyped := UTF8Key = ' ';
-end;
-
 procedure TEditorFrame.SetMaterialNames(AList: TStrings);
 begin
   FKnownMaterials.Assign(AList);
 end;
 
-// The materials the engine knows, and those the macro creates
-procedure TEditorFrame.CollectMaterials;
-var
-  i: Integer;
-  words: TStringList;
-  starts: TStringArray;
-begin
-  FMaterials.Assign(FKnownMaterials);
-  words := TStringList.Create;
-  try
-    for i := 0 to synMacro.Lines.Count - 1 do
-    begin
-      StrataMacroWords(synMacro.Lines[i], words, starts);
-      if (words.Count > 1) and (words[0] = '/strata/material/create') then
-        FMaterials.Add(words[1]);
-    end;
-  finally
-    words.Free;
-  end;
-end;
-
 // What can be typed where the caret is, in a list under it
 procedure TEditorFrame.ShowCompletion(ASilent: Boolean);
-var
-  line, prefix: String;
-  caret, start: Integer;
-  p: TPoint;
 begin
-  if synMacro.ReadOnly then Exit;
-  if (FTree.Count = 0) and Assigned(FOnNeedCommands) then
-  begin
-    // Typing does not retry what already failed; asking for it does
-    if ASilent and FReadFailed then Exit;
-    DoStatus('Reading the list of Geant4 commands...');
-    FReadFailed := not FOnNeedCommands();
-    if FReadFailed then Exit;
-  end;
-  if FTree.Count = 0 then Exit;
-  if FCompletion.IsActive then FCompletion.Deactivate;
-  line := synMacro.LineText;
-  caret := synMacro.LogicalCaretXY.X;
-  CollectMaterials;
-  FCompletion.ItemList.Clear;
-  FTree.Complete(line, caret, FCompletion.ItemList, start);
-  if FCompletion.ItemList.Count = 0 then
-  begin
-    if not ASilent then DoStatus('Nothing to complete here');
-    Exit;
-  end;
-  prefix := Copy(line, start, caret - start);
-  p := synMacro.ClientToScreen(Point(synMacro.CaretXPix,
-    synMacro.CaretYPix + synMacro.LineHeight + 1));
-  FCompletion.Execute(prefix, p.X, p.Y);
+  FAssist.ShowCompletion(ASilent);
 end;
 
-procedure TEditorFrame.AsyncComplete(Data: PtrInt);
+// The macro editor may start an engine to learn the commands
+function TEditorFrame.AssistNeedCommands: Boolean;
 begin
-  // A space only offers what is known, it does not start an engine
-  if (Data = 2) and (FTree.Count = 0) then Exit;
-  if Visible and synMacro.Focused then ShowCompletion(Data <> 0);
-end;
-
-// With the list open, only letters and digits filter it.  A '/' goes one
-// level down, a space closes it, and anything else is typed, not taken as
-// accepting what is selected
-procedure TEditorFrame.ListKeyPress(Sender: TObject; var UTF8Key: TUTF8Char);
-begin
-  if (Length(UTF8Key) <> 1) or (UTF8Key[1] < ' ') or
-     (UTF8Key[1] in ['a'..'z', 'A'..'Z', '0'..'9', '_']) then Exit;
-  if UTF8Key = '/' then
-  begin
-    FCompletion.Deactivate;
-    FSlashTyped := True;
-    synMacro.CommandProcessor(ecChar, UTF8Key, nil);
-  end
-  else if UTF8Key = ' ' then
-  begin
-    FCompletion.Deactivate;
-    FSpaceTyped := True;
-    synMacro.CommandProcessor(ecChar, UTF8Key, nil);
-  end
-  else
-  begin
-    synMacro.CommandProcessor(ecChar, UTF8Key, nil);
-    FCompletion.CurrentString := FCompletion.CurrentString + UTF8Key;
-  end;
-  UTF8Key := '';
-end;
-
-// A directory chosen from the list opens the next level
-procedure TEditorFrame.CompletionAccepted(var Value: string; SourceValue: string;
-  var SourceStart, SourceEnd: TPoint; KeyChar: TUTF8Char; Shift: TShiftState);
-begin
-  if (Value <> '') and (Value[Length(Value)] = '/') then
-    Application.QueueAsyncCall(@AsyncComplete, 0);
+  Result := Assigned(FOnNeedCommands) and FOnNeedCommands();
 end;
 
 // The macro as the viewer should read it: everything but the runs
@@ -671,9 +530,6 @@ begin
 end;
 
 procedure TEditorFrame.synMacroChange(Sender: TObject);
-var
-  start: Integer;
-  prefix: String;
 begin
   // The mark belongs to the text that was refused, not to the one now
   if FErrorLine > 0 then
@@ -681,20 +537,7 @@ begin
     FErrorLine := 0;
     synMacro.Invalidate;
   end;
-  // A '/' typed in the command word offers the next level
-  if FSlashTyped then
-  begin
-    FSlashTyped := False;
-    if StrataWordAt(synMacro.LineText, synMacro.LogicalCaretXY.X, start, prefix) = 0 then
-      Application.QueueAsyncCall(@AsyncComplete, 1);
-  end;
-  // A space after the command offers the next parameter's choices
-  if FSpaceTyped then
-  begin
-    FSpaceTyped := False;
-    if StrataWordAt(synMacro.LineText, synMacro.LogicalCaretXY.X, start, prefix) > 0 then
-      Application.QueueAsyncCall(@AsyncComplete, 2);
-  end;
+  FAssist.TextChanged;
   DoDocumentChanged;
 end;
 

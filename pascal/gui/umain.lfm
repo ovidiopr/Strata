@@ -1,7 +1,7 @@
 object MainForm: TMainForm
-  Left = 268
+  Left = 325
   Height = 687
-  Top = 137
+  Top = 119
   Width = 1040
   Caption = 'Strata'
   ClientHeight = 687
@@ -70,6 +70,8 @@ object MainForm: TMainForm
         DesignTop = 200
         inherited pcMain: TPageControl
           Height = 608
+          ActivePage = fraPanels.tabGeometry
+          TabIndex = 0
           inherited tabGeometry: TTabSheet
             ClientHeight = 580
             inherited gbVoxels: TGroupBox
@@ -188,10 +190,10 @@ object MainForm: TMainForm
             inherited pnlEditors: TPanel
               Height = 580
               ClientHeight = 580
-              inherited gbCmdGeometry: TGroupBox
+              inherited gbCmdStart: TGroupBox
                 Height = 145
                 ClientHeight = 125
-                inherited memCmdGeometry: TMemo
+                inherited synCmdStart: TSynEdit
                   Height = 125
                 end
               end
@@ -199,7 +201,7 @@ object MainForm: TMainForm
                 Height = 145
                 Top = 145
                 ClientHeight = 125
-                inherited memCmdPreInit: TMemo
+                inherited synCmdPreInit: TSynEdit
                   Height = 125
                 end
               end
@@ -207,7 +209,7 @@ object MainForm: TMainForm
                 Height = 145
                 Top = 290
                 ClientHeight = 125
-                inherited memCmdBeam: TMemo
+                inherited synCmdBeam: TSynEdit
                   Height = 125
                 end
               end
@@ -215,7 +217,7 @@ object MainForm: TMainForm
                 Height = 145
                 Top = 435
                 ClientHeight = 125
-                inherited memCmdRun: TMemo
+                inherited synCmdRun: TSynEdit
                   Height = 125
                 end
               end

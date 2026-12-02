@@ -172,6 +172,11 @@
         <UnitName Value="uStrataWidgets"/>
       </Unit>
       <Unit>
+        <Filename Value="ustratamacroassist.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="uStrataMacroAssist"/>
+      </Unit>
+      <Unit>
         <Filename Value="upanelsframe.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="PanelsFrame"/>

@@ -108,6 +108,20 @@ begin
   c.Materials[i].Parts[1].Name := 'N';
   c.Materials[i].Parts[1].Amount := 4;
 
+  // Isotopes go by mass fraction only
+  i := c.AddMaterial;
+  c.Materials[i].Name := 'EnrichedUranium';
+  c.Materials[i].Density := 19.1;
+  c.Materials[i].DensityUnit := 'g/cm3';
+  c.Materials[i].ByAtoms := False;
+  SetLength(c.Materials[i].Parts, 2);
+  c.Materials[i].Parts[0].Kind := 'isotope';
+  c.Materials[i].Parts[0].Name := 'U235';
+  c.Materials[i].Parts[0].Amount := 0.05;
+  c.Materials[i].Parts[1].Kind := 'isotope';
+  c.Materials[i].Parts[1].Name := 'U238';
+  c.Materials[i].Parts[1].Amount := 0.95;
+
   i := c.AddVoxel;
   c.Voxels[i].SizeX := 0.5;  c.Voxels[i].SizeY := 200;
   c.Voxels[i].SizeZ := 200;  c.Voxels[i].SizeUnit := 'um';
@@ -475,6 +489,47 @@ begin
     finally
       back.Free;
     end;
+
+    { --- the start box, which runs before the materials --------------- }
+    ref.Commands[stStart].Text := '/tracking/verbose 0';
+    ref.SaveToXML(xmlFile);
+    back := TStrataConfig.Create;
+    try
+      back.LoadFromXML(xmlFile);
+      Compare('xml start box', ref, back);
+    finally
+      back.Free;
+    end;
+    // A file written before the start box calls it 'geometry'
+    macro.LoadFromFile(xmlFile);
+    macro.Text := StringReplace(macro.Text, 'stage="start"', 'stage="geometry"', []);
+    macro.SaveToFile(xmlFile);
+    back := TStrataConfig.Create;
+    try
+      back.LoadFromXML(xmlFile);
+      CheckStr('the old geometry box is read as the start box',
+        '/tracking/verbose 0', Trim(back.Commands[stStart].Text));
+    finally
+      back.Free;
+    end;
+    ref.SaveToMacro(macFile);
+    macro.LoadFromFile(macFile);
+    j := -1;
+    for i := macro.Count - 1 downto 0 do
+      if Pos('/strata/material/create', macro[i]) = 1 then j := i;
+    Check('the start box comes before the first material',
+      (macro.IndexOf('/tracking/verbose 0') >= 0)
+      and (macro.IndexOf('/tracking/verbose 0') < j));
+    Check('the isotopes are written by mass fraction',
+      macro.IndexOf('/strata/material/addIsotope U 235 0.05') > 0);
+    back := TStrataConfig.Create;
+    try
+      back.LoadFromMacro(macFile, nil);
+      Compare('macro start box', ref, back);
+    finally
+      back.Free;
+    end;
+    ref.Commands[stStart].Clear;
 
     { --- the electric field, which excludes the magnetic one ----------
 

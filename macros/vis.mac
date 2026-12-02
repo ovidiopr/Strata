@@ -56,7 +56,7 @@
 #/vis/filtering/trajectories/particleFilter-0/invert true
 #
 # Many other options are available with /vis/modeling and /vis/filtering.
-# For example, to select colour by particle ID:
+# For example, to select color by particle ID:
 #/vis/modeling/trajectories/create/drawByParticleID
 #/vis/modeling/trajectories/drawByParticleID-0/set e- blue
 #

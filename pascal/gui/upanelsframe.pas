@@ -18,7 +18,8 @@ uses
   ComCtrls, Grids, Spin, CheckLst, Menus, ActnList, StdActns, Buttons, LCLType,
   ImgList, uSciEdit, uSciPeriodicTableDlg, uStrataConfig, DividerBevel,
   BCTrackbarUpdown, uStrataApi, uStrataEngine, uStrataApp, uUnitParser,
-  uSciGrid, uMaterials, uStrataWidgets, uResultsFrame, TAGraph, TASeries, FileUtil;
+  uSciGrid, uMaterials, uStrataWidgets, uResultsFrame, TAGraph, TASeries, FileUtil,
+  SynEdit, uStrataCommands, uStrataMacroAssist;
 
 type
   // A yes/no question the window answers
@@ -155,13 +156,13 @@ type
     seRBSResolution: TSciEdit;
     seRBSTilt: TSciEdit;
     seEFieldMinStep: TSciEdit;
-    gbCmdGeometry: TGroupBox;
+    gbCmdStart: TGroupBox;
     gbCmdPreInit: TGroupBox;
     gbCmdRun: TGroupBox;
-    memCmdBeam: TMemo;
-    memCmdGeometry: TMemo;
-    memCmdPreInit: TMemo;
-    memCmdRun: TMemo;
+    synCmdBeam: TSynEdit;
+    synCmdStart: TSynEdit;
+    synCmdPreInit: TSynEdit;
+    synCmdRun: TSynEdit;
     edMatName: TEdit;
     actRunMacro: TFileOpen;
     gbBeam: TGroupBox;
@@ -344,6 +345,10 @@ type
     FMaterialNames: TStringList;     // union of defined and NIST, for picking
     FDefinedMaterials: TStringList;  // only what the material table holds
     FElementNames: TStringList;      // NIST element symbols
+    FCmdAssists: array[TStrataStage] of TStrataMacroAssist;
+    FCommandTree: TStrataCommandTree; // the macro editor's, not owned
+    FStartSent: Boolean;             // the start box has run in this engine
+    FViewedMaterial: String;         // shown read-only, it has no recipe here
 
     // One value-and-unit editor per quantity column, created on first use
     FLayerThicknessEditor: TSciGridEditor;
@@ -359,8 +364,15 @@ type
     function MagneticFieldWanted: Boolean;
     function ElectricFieldWanted: Boolean;
     function ReadVoxelTriple(ARow, AColX, AColY, AColZ: Integer; out AX, AY, AZ: Double; out AUnit: String): Boolean;
-    function CommandEditor(AStage: TStrataStage): TMemo;
+    function CommandEditor(AStage: TStrataStage): TSynEdit;
     procedure SendStageCommands(AStage: TStrataStage);
+    procedure SendStartCommands;
+    procedure CommandBoxChange(Sender: TObject);
+    function AssistCanComplete: Boolean;
+    procedure SetCommandTree(AValue: TStrataCommandTree);
+    procedure edMatNameChange(Sender: TObject);
+    procedure ShowMaterialComposition(const AName: String);
+    procedure PickIsotope(ARow: Integer);
     function ConfigText: String;
     function ConfigModified: Boolean;
     procedure ApplyRBS;
@@ -443,6 +455,7 @@ type
     function ConfigAsMacro: String;
     function ConfigFileName: String;
     property Engine: TStrataEngine read FEngine write FEngine;
+    property CommandTree: TStrataCommandTree read FCommandTree write SetCommandTree;
     property App: TStrataApp read FApp write FApp;
     property ThreadsBox: TBCTrackbarUpdown read FThreads write FThreads;
     property EventsBox: TBCTrackbarUpdown read FEvents write FEvents;
@@ -581,6 +594,8 @@ end;
 { TPanelsFrame }
 
 constructor TPanelsFrame.Create(AOwner: TComponent);
+var
+  stage: TStrataStage;
 begin
   inherited Create(AOwner);
   FConfig := TStrataConfig.Create;
@@ -592,10 +607,24 @@ begin
   FH1Units := TStringList.Create;
   FH1Fcns := TStringList.Create;
   FH1Commands := TStringList.Create;
+  edMatName.OnChange := @edMatNameChange;
+  for stage := Low(TStrataStage) to High(TStrataStage) do
+  begin
+    StrataMacroEditorSetup(CommandEditor(stage));
+    FCmdAssists[stage] := TStrataMacroAssist.Create(Self, CommandEditor(stage));
+    FCmdAssists[stage].KnownMaterials := FMaterialNames;
+    FCmdAssists[stage].CanComplete := @AssistCanComplete;
+    FCmdAssists[stage].OnStatus := @DoStatus;
+    CommandEditor(stage).OnChange := @CommandBoxChange;
+  end;
 end;
 
 destructor TPanelsFrame.Destroy;
+var
+  stage: TStrataStage;
 begin
+  for stage := Low(TStrataStage) to High(TStrataStage) do
+    FreeAndNil(FCmdAssists[stage]);
   FreeAndNil(FConfig);
   FreeAndNil(FMaterialNames);
   FreeAndNil(FDefinedMaterials);
@@ -738,7 +767,9 @@ begin
 
   // Materials
   edMatName.Enabled := not running;
-  seMatDensity.Enabled := not running;
+  // A material without a recipe is only shown until it is renamed
+  seMatDensity.Enabled := (not running) and (FViewedMaterial = '');
+  rgMatMode.Enabled := (not running) and (FViewedMaterial = '');
 
   // /strata/BField/ is only available in Idle, because BFieldSetup is created
   // in ConstructSDandField, so there is nothing to send before Initialise
@@ -800,11 +831,11 @@ begin
     gbEField.Caption := 'Electric field (a magnetic field is set)'
   else
     gbEField.Caption := 'Electric field';
-  sgConstituents.Enabled := not running;
-  actAddElement.Enabled := not running;
-  actSelectElement.Enabled := not running;
-  actRemoveElement.Enabled := not running;
-  actCreateMaterial.Enabled := open and (not running);
+  sgConstituents.Enabled := (not running) and (FViewedMaterial = '');
+  actAddElement.Enabled := (not running) and (FViewedMaterial = '');
+  actSelectElement.Enabled := (not running) and (FViewedMaterial = '');
+  actRemoveElement.Enabled := (not running) and (FViewedMaterial = '');
+  actCreateMaterial.Enabled := open and (not running) and (FViewedMaterial = '');
   actPrintMaterials.Enabled := open and (not running);
   actRefreshMaterials.Enabled := open and (not running);
 
@@ -826,10 +857,10 @@ begin
 
   // The hand-written commands are sent when the pages are applied, so they
   // are typed before a run, not during one
-  memCmdGeometry.Enabled := not running;
-  memCmdPreInit.Enabled := not running;
-  memCmdBeam.Enabled := not running;
-  memCmdRun.Enabled := not running;
+  synCmdStart.Enabled := not running;
+  synCmdPreInit.Enabled := not running;
+  synCmdBeam.Enabled := not running;
+  synCmdRun.Enabled := not running;
 
   // Track files: a name is only worth typing for a file that is wanted
   chkSavePrimaries.Enabled := not running;
@@ -922,10 +953,12 @@ end;
 procedure TPanelsFrame.EngineStarting;
 begin
   FPhysicsApplied := False;
+  FStartSent := False;
 end;
 
 procedure TPanelsFrame.EngineStarted;
 begin
+  FStartSent := False;
   RefreshMaterialCatalogue;
   PopulateCatalogues;
 end;
@@ -935,6 +968,7 @@ procedure TPanelsFrame.EngineStopped;
 begin
   FPhysicsApplied := False;
   FInitializing := False;
+  FStartSent := False;
   RefreshHistogramList;
 end;
 
@@ -1200,15 +1234,52 @@ begin
 end;
 
 // The editor each block of hand-written commands is typed into
-function TPanelsFrame.CommandEditor(AStage: TStrataStage): TMemo;
+function TPanelsFrame.CommandEditor(AStage: TStrataStage): TSynEdit;
 begin
   case AStage of
-    stGeometry: Result := memCmdGeometry;
-    stPreInit: Result := memCmdPreInit;
-    stBeam: Result := memCmdBeam;
+    stStart: Result := synCmdStart;
+    stPreInit: Result := synCmdPreInit;
+    stBeam: Result := synCmdBeam;
   else
-    Result := memCmdRun;
+    Result := synCmdRun;
   end;
+end;
+
+// The start box runs once per engine, before the materials and the geometry
+procedure TPanelsFrame.SendStartCommands;
+begin
+  if FStartSent or (FEngine = nil) or (not FEngine.IsOpen) then Exit;
+  FStartSent := True;
+  if Trim(synCmdStart.Text) = '' then Exit;
+  SendStageCommands(stStart);
+  // It may have created materials the pickers should offer
+  RefreshMaterialCatalogue;
+end;
+
+procedure TPanelsFrame.CommandBoxChange(Sender: TObject);
+var
+  stage: TStrataStage;
+begin
+  for stage := Low(TStrataStage) to High(TStrataStage) do
+    if (Sender = CommandEditor(stage)) and Assigned(FCmdAssists[stage]) then
+      FCmdAssists[stage].TextChanged;
+end;
+
+// The boxes complete from a running engine but never start one
+function TPanelsFrame.AssistCanComplete: Boolean;
+begin
+  Result := (FEngine <> nil) and FEngine.IsOpen and (FCommandTree <> nil)
+            and (FCommandTree.Count > 0);
+end;
+
+procedure TPanelsFrame.SetCommandTree(AValue: TStrataCommandTree);
+var
+  stage: TStrataStage;
+begin
+  FCommandTree := AValue;
+  for stage := Low(TStrataStage) to High(TStrataStage) do
+    if Assigned(FCmdAssists[stage]) then
+      FCmdAssists[stage].Tree := AValue;
 end;
 
 procedure TPanelsFrame.ConfigFromWidgets;
@@ -1532,6 +1603,7 @@ var
   i: Integer;
 begin
   if (FEngine = nil) or (not FEngine.IsOpen) then Exit;
+  SendStartCommands;
   if Length(FConfig.Materials) = 0 then Exit;
 
   RefreshMaterialCatalogue;
@@ -1583,7 +1655,7 @@ begin
   if ACount < 1 then ACount := 1;
   sgConstituents.RowCount := ACount + 1;
   sgConstituents.Cells[colPartKind, 0] := 'Kind';
-  sgConstituents.Cells[colPartName, 0] := 'Material or element';
+  sgConstituents.Cells[colPartName, 0] := 'Material, element or isotope';
   if MaterialByAtoms then
     sgConstituents.Cells[colPartAmount, 0] := 'Atoms'
   else
@@ -1622,6 +1694,16 @@ procedure TPanelsFrame.rgMatModeClick(Sender: TObject);
 var
   r: Integer;
 begin
+  // Geant4 takes isotopes by mass fraction only
+  if MaterialByAtoms then
+    for r := 1 to sgConstituents.RowCount - 1 do
+      if SameText(Trim(sgConstituents.Cells[colPartKind, r]), 'isotope') then
+      begin
+        MessageDlg('Materials', 'Isotopes can only be given by mass fraction.  '
+                   + 'Remove the isotope rows first.', mtWarning, [mbOK], 0);
+        rgMatMode.ItemIndex := 0;
+        Exit;
+      end;
   // Atom counts only make sense for elements
   if MaterialByAtoms then
     for r := 1 to sgConstituents.RowCount - 1 do
@@ -1684,6 +1766,7 @@ begin
     combo.Items.Clear;
     if not MaterialByAtoms then combo.Items.Add('material');
     combo.Items.Add('element');
+    if not MaterialByAtoms then combo.Items.Add('isotope');
   end
   else if aCol = colPartName then
     // A button in the cell rather than a list of three hundred
@@ -1696,7 +1779,10 @@ procedure TPanelsFrame.sgConstituentsButtonClick(Sender: TObject; aCol, aRow: In
 begin
   if (aRow < 1) or (aCol <> colPartName) then Exit;
   sgConstituents.Row := aRow;
-  if MaterialByAtoms
+  if (not MaterialByAtoms)
+     and SameText(Trim(sgConstituents.Cells[colPartKind, aRow]), 'isotope') then
+    PickIsotope(aRow)
+  else if MaterialByAtoms
      or SameText(Trim(sgConstituents.Cells[colPartKind, aRow]), 'element') then
     actSelectElementExecute(nil)
   else
@@ -2059,9 +2145,9 @@ end;
 
 procedure TPanelsFrame.actCreateMaterialExecute(Sender: TObject);
 var
-  r, rows, parts, i, editing: Integer;
+  r, rows, parts, i, editing, mass: Integer;
   density: Double;
-  matName, kind, part, amount: String;
+  matName, kind, part, amount, sym: String;
   value, sum: Double;
 begin
   matName := Trim(edMatName.Text);
@@ -2111,6 +2197,17 @@ begin
                  + 'be a whole number.', [r, part]), mtWarning, [mbOK], 0);
       Exit;
     end;
+    if SameText(Trim(sgConstituents.Cells[colPartKind, r]), 'isotope') then
+    begin
+      if not StrataSplitIsotope(part, sym, mass) then
+      begin
+        MessageDlg('Materials', Format('Row %d (%s): write an isotope as its '
+                   + 'symbol and mass number, as in U235.', [r, part]), mtWarning, [mbOK], 0);
+        Exit;
+      end;
+      // One spelling, the one the recipe is saved with
+      sgConstituents.Cells[colPartName, r] := StrataIsotopeName(sym, mass);
+    end;
     Inc(parts);
     sum := sum + value;
   end;
@@ -2154,6 +2251,8 @@ begin
       FEngine.ApplyFmt('/strata/material/addElementByAtoms %s %d', [part, Round(value)])
     else if SameText(kind, 'element') then
       FEngine.ApplyFmt('/strata/material/addElement %s %s', [part, NumToG4(value)])
+    else if SameText(kind, 'isotope') and StrataSplitIsotope(part, sym, mass) then
+      FEngine.ApplyFmt('/strata/material/addIsotope %s %d %s', [sym, mass, NumToG4(value)])
     else
       FEngine.ApplyFmt('/strata/material/addMaterial %s %s', [part, NumToG4(value)]);
   end;
@@ -2186,8 +2285,8 @@ end;
 procedure TPanelsFrame.RecordMaterialRecipe(AIndex: Integer; const AName: String;
   ADensity: Double);
 var
-  r, p: Integer;
-  part, amount: String;
+  r, p, mass: Integer;
+  part, amount, sym: String;
 begin
   FConfig.Materials[AIndex].Name := AName;
   FConfig.Materials[AIndex].Density := ADensity;
@@ -2206,6 +2305,9 @@ begin
     else
       FConfig.Materials[AIndex].Parts[p].Kind :=
         Trim(sgConstituents.Cells[colPartKind, r]);
+    if SameText(FConfig.Materials[AIndex].Parts[p].Kind, 'isotope')
+       and StrataSplitIsotope(part, sym, mass) then
+      part := StrataIsotopeName(sym, mass);
     FConfig.Materials[AIndex].Parts[p].Name := part;
     FConfig.Materials[AIndex].Parts[p].Amount := StrataTextToNum(amount, 0);
   end;
@@ -2219,23 +2321,23 @@ begin
   i := FConfig.IndexOfMaterial(AName);
   if i < 0 then
   begin
-    MessageDlg('Materials', AName + ' has no recipe here, it is one of '
-               + 'Strata''s own or comes from the Geant4 catalogue.',
-               mtInformation, [mbOK], 0);
+    ShowMaterialComposition(AName);
     Exit;
   end;
 
+  FViewedMaterial := '';
   edMatName.Text := FConfig.Materials[i].Name;
   SetQuantity(seMatDensity, FConfig.Materials[i].Density,
               StrataSciUnitSpelling(FConfig.Materials[i].DensityUnit),
               StrataSciUnitSpelling('g/cm3'));
+  // The old rows go first, so the mode does not refuse their isotopes
+  sgConstituents.RowCount := 1;
   // Before the grid, the mode rewrites the Kind column
   if FConfig.Materials[i].ByAtoms then
     rgMatMode.ItemIndex := 1
   else
     rgMatMode.ItemIndex := 0;
 
-  sgConstituents.RowCount := 1;
   ResizeConstituentGrid(Length(FConfig.Materials[i].Parts));
   for p := 0 to High(FConfig.Materials[i].Parts) do
   begin
@@ -2245,7 +2347,101 @@ begin
       StrataNumToText(FConfig.Materials[i].Parts[p].Amount);
   end;
   UpdateConstituentSum;
+  DoStateChanged;
   DoStatus('Editing ' + AName);
+end;
+
+// What a material without a recipe is made of, read from Geant4
+procedure TPanelsFrame.ShowMaterialComposition(const AName: String);
+var
+  parts: TStrataElementArray;
+  p, mass: Integer;
+  density: Double;
+  sym: String;
+begin
+  if (FEngine = nil) or (not FEngine.IsOpen) then
+  begin
+    DoStatus('Start the engine to see what ' + AName + ' is made of');
+    Exit;
+  end;
+  parts := FEngine.MaterialComposition(AName);
+  if Length(parts) = 0 then
+  begin
+    DoStatus('Geant4 did not report the composition of ' + AName);
+    Exit;
+  end;
+
+  // Atoms per cm3 times g/mol over Avogadro's number gives g/cm3
+  density := 0;
+  for p := 0 to High(parts) do
+    density := density + parts[p].AtomDensity * parts[p].A / 6.02214076e23;
+
+  FViewedMaterial := '';
+  edMatName.Text := AName;
+  SetQuantity(seMatDensity, density, StrataSciUnitSpelling('g/cm3'),
+              StrataSciUnitSpelling('g/cm3'));
+  sgConstituents.RowCount := 1;
+  rgMatMode.ItemIndex := 0;
+  ResizeConstituentGrid(Length(parts));
+  for p := 0 to High(parts) do
+  begin
+    // Geant4 names a one-isotope element after it, as in U235 with symbol U
+    if (parts[p].Name <> parts[p].Symbol) and StrataSplitIsotope(parts[p].Name, sym, mass)
+       and (sym = parts[p].Symbol) then
+    begin
+      sgConstituents.Cells[colPartKind, p + 1] := 'isotope';
+      sgConstituents.Cells[colPartName, p + 1] := StrataIsotopeName(sym, mass);
+    end
+    else
+    begin
+      sgConstituents.Cells[colPartKind, p + 1] := 'element';
+      sgConstituents.Cells[colPartName, p + 1] := parts[p].Symbol;
+    end;
+    sgConstituents.Cells[colPartAmount, p + 1] := StrataNumToText(parts[p].MassFraction);
+  end;
+  UpdateConstituentSum;
+  // Set after the name, whose change would clear it
+  FViewedMaterial := AName;
+  DoStateChanged;
+  DoStatus(AName + ' has no recipe here; rename it to make a new material from it');
+end;
+
+// Renaming a shown material makes it a new recipe that can be edited
+procedure TPanelsFrame.edMatNameChange(Sender: TObject);
+begin
+  if (FViewedMaterial <> '') and (Trim(edMatName.Text) <> FViewedMaterial) then
+  begin
+    FViewedMaterial := '';
+    DoStateChanged;
+  end;
+end;
+
+// The element from the periodic table, the mass number typed
+procedure TPanelsFrame.PickIsotope(ARow: Integer);
+var
+  sym, answer: String;
+  mass: Integer;
+begin
+  if not StrataTableDlg.Execute then Exit;
+  sym := StrataTableDlg.Element.Symbol;
+  if (FElementNames.Count > 0) and (FElementNames.IndexOf(sym) < 0) then
+  begin
+    DoStatus(Format('Geant4 has no NIST data for %s', [sym]));
+    Exit;
+  end;
+  // The isotope already in the row, or the nearest to the natural mass
+  if StrataSplitIsotope(sgConstituents.Cells[colPartName, ARow], answer, mass) and (answer = sym) then
+    answer := IntToStr(mass)
+  else
+    answer := IntToStr(Round(StrataTableDlg.Element.Weight));
+  if not InputQuery('Isotope', 'Mass number of the ' + sym + ' isotope', answer) then Exit;
+  mass := StrToIntDef(Trim(answer), 0);
+  if mass < StrataTableDlg.Element.Number then
+  begin
+    DoStatus(Format('%s has no isotope with mass number %s', [sym, Trim(answer)]));
+    Exit;
+  end;
+  sgConstituents.Cells[colPartName, ARow] := StrataIsotopeName(sym, mass);
 end;
 
 // Green for the ones with a recipe, which are the ones that can be edited
@@ -2316,6 +2512,7 @@ var
   layerValue, vx, vy, vz: Double;
   lengthUnit: String;
 begin
+  SendStartCommands;
   // After kernel initialiation, only the materials can be changed
   shapeFixed := FEngine.State <> STRATA_STATE_IDLE;
 
@@ -2374,8 +2571,6 @@ begin
         DoLog(Format('Volume %d: the position is not three lengths; it was not sent', [r - 1]));
     end;
   end;
-
-  SendStageCommands(stGeometry);
 
   if shapeFixed then
   begin
@@ -3135,7 +3330,7 @@ begin
   // Atom counts only make sense for elements, and the row has to say so
   if not MaterialByAtoms then
     sgConstituents.Cells[colPartKind, r] := 'element';
-  sgConstituents.Cells[colPartName, r] := 'G4_' + sym;
+  sgConstituents.Cells[colPartName, r] := sym;
   DoStatus(Format('%s, Z = %d, %.4g u', [StrataTableDlg.Element.Name, StrataTableDlg.Element.Number, StrataTableDlg.Element.Weight]));
 end;
 
@@ -3253,7 +3448,7 @@ begin
       FHistogramIds[High(FHistogramIds)] := i;
       SetLength(FHistogramActive, Length(FHistogramIds));
       FHistogramActive[High(FHistogramActive)] := h.Active;
-      // Active and inactive are told apart by colour, so the text stays clean
+      // Active and inactive are told apart by color, so the text stays clean
       lbHistogram.Items.Add(Format('%d - %s', [i, h.Title]));
     end;
   finally
@@ -3410,7 +3605,7 @@ begin
   end;
 end;
 
-// Green for a spectrum that is being filled, the default colour for others
+// Green for a spectrum that is being filled, the default color for others
 procedure TPanelsFrame.lbHistogramDrawItem(Control: TWinControl; Index: Integer; ARect: TRect; State: TOwnerDrawState);
 var
   box: TListBox;
