@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strata-configuration version="1">
+  <engine threads="4"/>
+  <geometry temperature="293.15" worldMaterial="Vacuum" transverseSize="5" transverseSizeUnit="cm">
+    <layer unit="mm" index="0" material="EnrichedUranium" thickness="10"/>
+  </geometry>
+  <materials>
+    <material name="EnrichedUranium" density="19.1" composition="massFractions" densityUnit="g/cm3">
+      <constituent kind="isotope" name="U235" amount="0.05"/>
+      <constituent kind="isotope" name="U238" amount="0.95"/>
+    </material>
+  </materials>
+  <voxels/>
+  <tracks cascades="no" primaries="no" cascadesFile="cascades.txt" primariesFile="primaries.txt"/>
+  <random seed1="1" seed2="1" engine="ranecu" seeding="perRun"/>
+  <tracking cut="1" cutUnit="um" killSecondaries="0"/>
+  <beam angle="0" energy="0.0253" events="1000000" radius="0" particle="neutron" energyUnit="eV">
+    <ion a="28" z="14" charge="-1"/>
+  </beam>
+  <physics list="neutron_hp"/>
+  <spectra>
+    <spectrum id="17" fcn="" max="8" min="0" bins="150" unit="MeV"/>
+    <spectrum id="18" fcn="log10" max="20" min="0.01" bins="100" unit="MeV"/>
+    <spectrum id="34" fcn="" max="8" min="0" bins="150" unit="MeV"/>
+    <spectrum id="54" fcn="" max="8" min="0" bins="150" unit="MeV"/>
+  </spectra>
+  <output folder="" fileName="strata"/>
+</strata-configuration>
