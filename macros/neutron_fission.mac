@@ -1,0 +1,46 @@
+#
+# Macro file for  Strata.cc
+# (can be run in batch, without graphic)
+#
+# Thermal Neutron-Induced Fission on Enriched Uranium (5% U-235)
+
+# Material Definition (5% Enriched Uranium Metal, 19.1 g/cm3)
+/strata/material/create EnrichedUranium 19.1 g/cm3
+/strata/material/addIsotope U 235 0.05
+/strata/material/addIsotope U 238 0.95
+/strata/material/build
+
+# Target Geometry
+/strata/geometry/setWorldMat Vacuum
+/strata/geometry/setTemperature 293.15 kelvin
+/strata/geometry/setSizeYZ 5 cm
+/strata/geometry/layerNumber 1
+/strata/geometry/layerThickness 0 10 mm
+/strata/geometry/layerMaterial 0 EnrichedUranium
+
+# Physics List (Requires G4NDL dataset installed)
+/strata/physics/addPhysics neutron_hp
+
+# Initialize Run
+/run/initialize
+
+# Ensure secondaries (fission fragments, prompt neutrons/gammas) are tracked (0 = track)
+/strata/stack/killSecondaries 0
+/run/setCut 1 um
+
+# Primary Beam (Thermal Neutrons at 0.0253 eV)
+/gun/particle neutron
+/gun/energy 0.0253 eV
+
+# Histograms: Energy of Neutron Secondaries at Creation
+/analysis/h1/set 17 150 0 8 MeV
+/analysis/h1/set 18 100 0.01 20 MeV log10
+
+# Energy of neutrons escaping the target (transmitted & reflected)
+/analysis/h1/set 34 150 0 8 MeV
+/analysis/h1/set 54 150 0 8 MeV
+
+# Run Simulation
+/run/printProgress 1000
+/run/beamOn 1000000
+
