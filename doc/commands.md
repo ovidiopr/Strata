@@ -312,13 +312,59 @@ spectrum.
 /strata/rbs/angle 165 deg        # scattering angle
 /strata/rbs/solidAngle 1 msr     # solid angle of the detector
 /strata/rbs/resolution 15 keV    # detector resolution, FWHM
+/strata/rbs/resolutionSlope 0    # FWHM = resolution + slope*E
 /strata/rbs/tilt 0 deg           # target tilt; follows the beam angle if not set
+/strata/rbs/geometry IBM         # IBM or Cornell
+/strata/rbs/deadLayer G4_Si 50 nm   # detector window; thickness 0 removes it
 /strata/rbs/screening true       # Andersen screening correction
+/strata/rbs/straggling true      # Bohr straggling on the way out
+/strata/rbs/isotopes true        # each isotope at its own mass
 ```
 
-The cross-section is Rutherford's, with Andersen's screening correction, and
-the energy loss on the way out is Geant4's electronic stopping. A run with
-the detector on takes several times longer.
+**Geometry.** In IBM geometry the beam, the detector and the surface normal
+lie in one plane, and the exit angle is 180° - angle - tilt. In Cornell
+geometry the detector is turned out of that plane, and the exit angle
+follows from cos(exit) = -cos(tilt) cos(angle). A detector in front of the
+sample sees ions leaving by the face the beam came in by; one behind it
+(forward angles, transmission) sees them leaving by the back face.
+
+**What each step adds.** The scattering angle is the angle between the
+direction the projectile is actually travelling in and the detector, so
+multiple scattering and beam divergence enter the kinematic factor and the
+cross-section. Steps already pointing within half the detector angle of the
+detector are not scored: such a projectile has been turned most of the way
+by a hard collision, and scoring it again would give a few steps weights a
+million times the nominal one.
+
+The cross-section is Rutherford's, with Andersen's screening correction.
+With isotopes on, each isotope scatters at its own mass and abundance, so a
+thin Cu film shows separate 63Cu and 65Cu edges; with them off, an element
+scatters at its mean mass.
+
+**Energy at the detector.** The energy after scattering is followed back
+out through every layer between the scattering point and the exit face,
+with at least two sub-steps per layer and twenty over the whole path, and
+then through the dead layer, which is crossed head on. The stopping power is
+Geant4's total for the projectile (the sum of its continuous energy-loss
+processes; with standardNR the nuclear collisions are discrete and not part
+of it), read from a table each thread fills once per run.
+
+**Broadening.** The detected energy is drawn from a Gaussian whose variance
+is the Bohr straggling accumulated on the way out plus the detector's own
+(FWHM/2.355)^2. Straggling picked up early on the way out is scaled by the
+square of the ratio of stopping powers as the ion slows down (Tschalär).
+Straggling on the way in comes from the tracking itself.
+
+**Step size.** Each step is scored once, at its midpoint, so a step that
+spans a large range of detected energies blurs edges and thin layers. At the
+end of a run Strata reports (warning Strata_RBS_0001) when at least 10% of
+the steps spread over more than half the detector FWHM, and suggests a
+`/strata/stepMax` that would avoid it. For 2 MeV He in Si and 15 keV
+resolution, 10 nm is enough.
+
+The spectrum below about 100 keV comes from slow ions at the end of their
+range, where the screened Rutherford cross-section is outside its validity;
+it is noisy and should not be used.
 
 ---
 

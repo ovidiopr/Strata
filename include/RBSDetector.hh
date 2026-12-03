@@ -25,6 +25,7 @@
 // scattering, the slowing down that shapes the spectrum) is Geant4's,
 // not ours.  Only the rare large-angle scatter is replaced by its
 // expectation value.
+// Uses the true scattering angle, per-isotope masses and an analytic, straggled exit path.
 
 #ifndef RBSDetector_h
 #define RBSDetector_h 1
@@ -32,6 +33,7 @@
 #include "globals.hh"
 #include "G4ThreeVector.hh"
 
+#include <mutex>
 #include <vector>
 
 class DetectorConstruction;
@@ -50,8 +52,14 @@ public:
     // Adds what this step contributes to the spectrum
     void AccumulateStep(const G4Step* step);
 
-    // Clears the per-run cache
+    // Run bookkeeping: master resets and reports, workers hand in their step statistics
     void BeginOfRun();
+    void BeginOfRunWorker();
+    void EndOfRunWorker();
+    void EndOfRunMaster();
+
+    // IBM: detector in the plane of beam and normal; Cornell: perpendicular to it
+    enum Geometry { kIBM, kCornell };
 
     // The detector, as /strata/rbs/ sets it
     void SetEnabled(G4bool v)        { fEnabled = v; }
@@ -70,6 +78,13 @@ public:
     void SetBeamAngle(G4double v)    { fBeamAngle = v; fGeometryStale = true; }
     G4double EffectiveTilt() const   { return fTiltSet ? fTilt : fBeamAngle; }
     void SetScreening(G4bool v)      { fScreening = v; }
+    void SetGeometry(Geometry v)     { fGeometry = v; fGeometryStale = true; }
+    // FWHM = resolution + slope*E
+    void SetResolutionSlope(G4double v) { fResolutionSlope = v; }
+    void SetStraggling(G4bool v)     { fStraggling = v; }
+    void SetIsotopes(G4bool v)       { fIsotopes = v; }
+    // An empty material or a zero thickness means no dead layer
+    G4bool SetDeadLayer(const G4String& material, G4double thickness);
 
     G4bool    IsEnabled() const    { return fEnabled; }
     G4double  GetAngle() const     { return fAngle; }
@@ -77,6 +92,10 @@ public:
     G4double  GetResolution() const{ return fResolution; }
     G4double  GetTilt() const      { return fTilt; }
     G4bool    GetScreening() const { return fScreening; }
+    Geometry  GetGeometry() const  { return fGeometry; }
+    G4double  GetResolutionSlope() const { return fResolutionSlope; }
+    G4bool    GetStraggling() const { return fStraggling; }
+    G4bool    GetIsotopes() const  { return fIsotopes; }
 
     // The physics, exposed so it can be tested on its own
 
@@ -97,14 +116,23 @@ public:
                                       G4double aZ2, G4double aM2,
                                       G4double aE, G4double aTheta);
 
-private:
-    // Energy lost by a projectile of energy aEnergy leaving from aDepth
-    // along the exit direction, down to the surface
-    G4double ExitLoss(G4double aDepth, G4double aEnergy,
-                      const G4ParticleDefinition* aProjectile) const;
+    // Bohr straggling variance over aPath through aElectrons electrons per volume
+    static G4double BohrVariance(G4double aZ1, G4double aElectrons, G4double aPath);
 
-    // The layer material at a depth below the entrance face
-    G4Material* MaterialAtDepth(G4double aDepth) const;
+    // Unit vector to the detector for a beam along (cos a, sin a, 0) and normal -x
+    static G4ThreeVector DetectorDirection(G4double aBeamAngle, G4double aTheta,
+                                           Geometry aGeometry);
+
+private:
+    // Exit loss and its variance from aDepth to the detector; false if the ion stops
+    G4bool ExitPath(G4double aDepth, G4double aEnergy,
+                    const G4ParticleDefinition* aProjectile,
+                    G4double& aLoss, G4double& aVariance) const;
+
+    // Carries energy and variance over a straight path through one material
+    void Traverse(const G4Material* aMaterial, G4double aPath, G4int aSteps,
+                  G4double aZ1, const G4ParticleDefinition* aProjectile,
+                  G4double& aEnergy, G4double& aVariance) const;
 
     // Works out the exit direction and path-length factor from the
     // scattering angle and the sample tilt
@@ -121,11 +149,25 @@ private:
     G4bool    fTiltSet = false;    // whether /strata/rbs/tilt was used
     G4double  fBeamAngle = 0.;     // what the gun is set to
     G4bool    fScreening  = true;  // apply Andersen's correction
+    Geometry  fGeometry   = kIBM;
+    G4double  fResolutionSlope = 0.;
+    G4bool    fStraggling = true;  // carry Bohr straggling along the exit path
+    G4bool    fIsotopes   = true;  // each isotope at its own mass
+    const G4Material* fDeadMaterial = nullptr;
+    G4double  fDeadThickness = 0.;
 
-    // Set by UpdateGeometry: the exit path from depth x is x*fPathFactor
+    // Set by UpdateGeometry
     G4bool    fGeometryStale = true;
-    G4double  fPathFactor;
+    G4ThreeVector fDetectorDir;    // unit vector towards the detector
+    G4double  fPathFactor;         // exit path per unit of depth
     G4bool    fBackscatter;        // the detector is on the entrance side
+
+    // Step-width statistics summed over the workers of a run
+    std::mutex fStatsMutex;
+    long      fStepsSeen = 0;
+    long      fStepsWide = 0;
+    G4double  fStepLengthSum = 0.;
+    G4double  fWidthSum = 0.;
 };
 
 #endif

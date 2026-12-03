@@ -49,6 +49,7 @@
 #include "RunActionMessenger.hh"
 
 #include "DetectorConstruction.hh"
+#include "RBSDetector.hh"
 #include "PrimaryGeneratorAction.hh"
 #include "HistoManager.hh"
 #include "StrataResults.hh"
@@ -147,6 +148,13 @@ void RunAction::BeginOfRunAction(const G4Run* aRun) {
     // requested; workers must not reset it underneath each other.
     if (isMaster)
         StrataResultStore::Instance().BeginRun(aRun->GetNumberOfEventToBeProcessed());
+
+    // RBS step statistics: master clears the total, each tracking thread its own
+    if (fDetector != nullptr && fDetector->GetRBS() != nullptr) {
+        if (isMaster) fDetector->GetRBS()->BeginOfRun();
+        if (!isMaster || !G4Threading::IsMultithreadedApplication())
+            fDetector->GetRBS()->BeginOfRunWorker();
+    }
 
     // Keep run condition
     if (fPrimary) {
@@ -307,6 +315,13 @@ void RunAction::EndOfRunAction(const G4Run*) {
     // anything else touches them
     if (!isMaster || !G4Threading::IsMultithreadedApplication())
         StrataPublishLiveH1(true);
+
+    // Workers end before the master, so the master reports the whole run
+    if (fDetector != nullptr && fDetector->GetRBS() != nullptr) {
+        if (!isMaster || !G4Threading::IsMultithreadedApplication())
+            fDetector->GetRBS()->EndOfRunWorker();
+        if (isMaster) fDetector->GetRBS()->EndOfRunMaster();
+    }
 
     // Print Run summary and finish saving to file
     if (isMaster) fRun->EndOfRun();

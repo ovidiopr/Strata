@@ -12,8 +12,14 @@
 #include "RBSDetector.hh"
 
 #include "G4UIcmdWithABool.hh"
+#include "G4UIcmdWithADouble.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
+#include "G4UIcmdWithAString.hh"
+#include "G4UIcommand.hh"
 #include "G4UIdirectory.hh"
+#include "G4UIparameter.hh"
+
+#include <sstream>
 
 //==============================================================================
 
@@ -74,6 +80,54 @@ RBSMessenger::RBSMessenger(RBSDetector* rbs)
     fScreeningCmd->SetDefaultValue(true);
     fScreeningCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
     fScreeningCmd->SetToBeBroadcasted(false);
+
+    fGeometryCmd = new G4UIcmdWithAString("/strata/rbs/geometry", this);
+    fGeometryCmd->SetGuidance("Where the detector sits relative to the sample tilt.");
+    fGeometryCmd->SetGuidance("IBM: beam, detector and surface normal in one plane.");
+    fGeometryCmd->SetGuidance("Cornell: the detector out of the plane of beam and normal.");
+    fGeometryCmd->SetParameterName("geometry", false);
+    fGeometryCmd->SetCandidates("IBM Cornell");
+    fGeometryCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fGeometryCmd->SetToBeBroadcasted(false);
+
+    fDeadLayerCmd = new G4UIcommand("/strata/rbs/deadLayer", this);
+    fDeadLayerCmd->SetGuidance("Dead layer in front of the detector, crossed head on.");
+    fDeadLayerCmd->SetGuidance("A zero thickness removes it.");
+    {
+        auto* material = new G4UIparameter("material", 's', false);
+        fDeadLayerCmd->SetParameter(material);
+        auto* thickness = new G4UIparameter("thickness", 'd', false);
+        thickness->SetParameterRange("thickness>=0.");
+        fDeadLayerCmd->SetParameter(thickness);
+        auto* unit = new G4UIparameter("unit", 's', true);
+        unit->SetDefaultUnit("nm");
+        fDeadLayerCmd->SetParameter(unit);
+    }
+    fDeadLayerCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fDeadLayerCmd->SetToBeBroadcasted(false);
+
+    fResolutionSlopeCmd = new G4UIcmdWithADouble("/strata/rbs/resolutionSlope", this);
+    fResolutionSlopeCmd->SetGuidance("Energy-dependent part of the resolution:");
+    fResolutionSlopeCmd->SetGuidance("FWHM = resolution + slope*E.");
+    fResolutionSlopeCmd->SetParameterName("slope", false);
+    fResolutionSlopeCmd->SetRange("slope>=0.");
+    fResolutionSlopeCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fResolutionSlopeCmd->SetToBeBroadcasted(false);
+
+    fStragglingCmd = new G4UIcmdWithABool("/strata/rbs/straggling", this);
+    fStragglingCmd->SetGuidance("Carry Bohr straggling along the exit path.");
+    fStragglingCmd->SetParameterName("straggling", true);
+    fStragglingCmd->SetDefaultValue(true);
+    fStragglingCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fStragglingCmd->SetToBeBroadcasted(false);
+
+    fIsotopesCmd = new G4UIcmdWithABool("/strata/rbs/isotopes", this);
+    fIsotopesCmd->SetGuidance("Scatter from each isotope at its own mass,");
+    fIsotopesCmd->SetGuidance("rather than from the element's mean mass.");
+    fIsotopesCmd->SetParameterName("isotopes", true);
+    fIsotopesCmd->SetDefaultValue(true);
+    fIsotopesCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fIsotopesCmd->SetToBeBroadcasted(false);
 }
 
 //==============================================================================
@@ -85,6 +139,11 @@ RBSMessenger::~RBSMessenger() {
     delete fResolutionCmd;
     delete fTiltCmd;
     delete fScreeningCmd;
+    delete fGeometryCmd;
+    delete fDeadLayerCmd;
+    delete fResolutionSlopeCmd;
+    delete fStragglingCmd;
+    delete fIsotopesCmd;
     delete fRBSDir;
 }
 
@@ -103,6 +162,26 @@ void RBSMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         fRBS->SetTilt(fTiltCmd->GetNewDoubleValue(newValue));
     else if (command == fScreeningCmd)
         fRBS->SetScreening(fScreeningCmd->GetNewBoolValue(newValue));
+    else if (command == fGeometryCmd)
+        fRBS->SetGeometry(newValue == "Cornell" ? RBSDetector::kCornell : RBSDetector::kIBM);
+    else if (command == fDeadLayerCmd) {
+        G4String material, unit;
+        G4double thickness = 0.;
+        std::istringstream is(newValue);
+        is >> material >> thickness >> unit;
+        thickness *= G4UIcommand::ValueOf(unit);
+        if (!fRBS->SetDeadLayer(material, thickness)) {
+            G4ExceptionDescription ed;
+            ed << "no material " << material << " for the dead layer";
+            command->CommandFailed(ed);
+        }
+    }
+    else if (command == fResolutionSlopeCmd)
+        fRBS->SetResolutionSlope(fResolutionSlopeCmd->GetNewDoubleValue(newValue));
+    else if (command == fStragglingCmd)
+        fRBS->SetStraggling(fStragglingCmd->GetNewBoolValue(newValue));
+    else if (command == fIsotopesCmd)
+        fRBS->SetIsotopes(fIsotopesCmd->GetNewBoolValue(newValue));
 }
 
 //==============================================================================

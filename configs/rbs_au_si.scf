@@ -10,7 +10,7 @@
   <tracks cascades="no" primaries="no" cascadesFile="cascades.txt" primariesFile="primaries.txt"/>
   <random seed1="0" seed2="0" engine="ranecu" seeding="perRun"/>
   <rbs tilt="0" angle="165" screening="yes" resolution="15" solidAngle="1" resolutionUnit="keV" solidAngleUnit="msr"/>
-  <tracking cut="10" cutUnit="nm" killSecondaries="0"/>
+  <tracking cut="10" cutUnit="nm" stepMax="10" stepMaxUnit="nm" killSecondaries="0"/>
   <beam angle="0" energy="2" events="20000" radius="0" particle="ion" energyUnit="MeV">
     <ion a="4" z="2" charge="2"/>
   </beam>

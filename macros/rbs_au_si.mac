@@ -28,6 +28,9 @@
 /gun/energy 2 MeV
 /strata/gun/rndBeam 0 mm
 #
+# limit the step size, so that each step spreads less than half the resolution
+/strata/stepMax 10 nm
+#
 /strata/rbs/enable true
 /strata/rbs/angle 165 deg
 /strata/rbs/solidAngle 1 msr

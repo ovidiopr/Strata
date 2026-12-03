@@ -145,6 +145,25 @@ int main() {
     Check("but still a small correction at 2 MeV", f2 > 0.95,
           std::to_string(f2));
 
+    // Bohr straggling: 0.26 Z1^2 Z2 keV^2 per 1e18 atoms/cm2 (Chu, Mayer, Nicolet 1978)
+    const double areal = 1e18/cm2;
+    const double omega2 = RBSDetector::BohrVariance(2., 14.*areal, 1.);
+    CheckClose("Bohr variance of He in 1e18 Si atoms/cm2, keV^2", omega2/(keV*keV),
+               0.26*4.*14., 0.01);
+
+    // The detector direction reproduces the IBM exit angle pi - theta - tilt
+    const double tilt = 7.*deg;
+    const G4ThreeVector ibm = RBSDetector::DetectorDirection(tilt, theta, RBSDetector::kIBM);
+    CheckClose("IBM exit cosine", -ibm.x(), std::cos(pi - theta - tilt), 1e-12);
+    // and Cornell's cos(beta) = -cos(tilt) cos(theta)
+    const G4ThreeVector cornell = RBSDetector::DetectorDirection(tilt, theta, RBSDetector::kCornell);
+    CheckClose("Cornell exit cosine", -cornell.x(), -std::cos(tilt)*std::cos(theta), 1e-12);
+    const G4ThreeVector beam(std::cos(tilt), std::sin(tilt), 0.);
+    CheckClose("both at the scattering angle from the beam (IBM)",
+               std::acos(ibm.dot(beam)), theta, 1e-12);
+    CheckClose("both at the scattering angle from the beam (Cornell)",
+               std::acos(cornell.dot(beam)), theta, 1e-12);
+
     std::printf("\n%d checks, %d failures\n", gChecks, gFailures);
     std::printf(gFailures == 0 ? "PASSED\n" : "FAILED\n");
     return gFailures == 0 ? 0 : 1;
