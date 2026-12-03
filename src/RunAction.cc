@@ -323,6 +323,18 @@ void RunAction::EndOfRunAction(const G4Run*) {
         if (isMaster) fDetector->GetRBS()->EndOfRunMaster();
     }
 
+    // RBS partial spectra beside the histogram file, as <name>_rbs.txt
+    G4AnalysisManager* manager = G4AnalysisManager::Instance();
+    if (isMaster && fgWriteHistograms && fAnalysisOpen && fDetector != nullptr
+        && fDetector->GetRBS() != nullptr && fDetector->GetRBS()->IsEnabled()) {
+        std::filesystem::path file{std::string(manager->GetFileName())};
+        file.replace_extension();
+        file += "_rbs.txt";
+        if (!fDetector->GetRBS()->WritePartials(file.string()))
+            G4Exception("RunAction::EndOfRunAction", "Strata_FILE_0002", JustWarning,
+                        ("Could not write " + file.string()).c_str());
+    }
+
     // Print Run summary and finish saving to file
     if (isMaster) fRun->EndOfRun();
 

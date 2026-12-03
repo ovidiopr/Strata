@@ -12,6 +12,7 @@
 #include "DetectorConstruction.hh"
 #include "HistoManager.hh"
 #include "RBSMessenger.hh"
+#include "StrataResults.hh"
 
 #include "G4AnalysisManager.hh"
 #include "G4EmCalculator.hh"
@@ -24,11 +25,15 @@
 #include "G4Step.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4Track.hh"
+#include "G4VTouchable.hh"
 #include "G4UnitsTable.hh"
 #include "Randomize.hh"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
+#include <fstream>
+#include <map>
 #include <sstream>
 #include <vector>
 
@@ -64,6 +69,75 @@ G4String Trimmed(const G4BestUnit& aValue) {
     std::string text = os.str();
     while (!text.empty() && text.back() == ' ') text.pop_back();
     return text;
+}
+
+/// One thread's sums for one partial spectrum
+struct PartialBins {
+    std::vector<G4double> w, w2;
+    G4double entries = 0.;
+};
+G4ThreadLocal std::vector<PartialBins>* tPartials = nullptr;
+G4ThreadLocal std::map<std::pair<G4int, G4int>, G4int>* tPartialIndex = nullptr;
+
+/// How h1[80] maps an energy onto its axis: fcn(E/unit)
+struct Binning {
+    G4bool ready = false;
+    G4double unit = 1.;
+    G4int fcn = 0;   // 0 none, 1 log10, 2 log, 3 exp
+};
+G4ThreadLocal Binning* tBinning = nullptr;
+
+/// Bin of h1[80] an energy falls in on this thread, or -1 outside the axis
+G4int RBSBin(G4double aEnergy) {
+    auto* am = G4AnalysisManager::Instance();
+    auto* h = am->GetH1(kStrataH1RBS, false);
+    if (h == nullptr) return -1;
+    if (tBinning == nullptr) tBinning = new Binning();
+    Binning& b = *tBinning;
+    if (!b.ready) {
+        b.unit = am->GetH1Unit(kStrataH1RBS);
+        if (b.unit <= 0.) b.unit = 1.;
+        const G4String title = am->GetH1XAxisTitle(kStrataH1RBS);
+        b.fcn = (title.find("log10(") != std::string::npos) ? 1
+              : (title.find("log(") != std::string::npos) ? 2
+              : (title.find("exp(") != std::string::npos) ? 3 : 0;
+        b.ready = true;
+    }
+    G4double x = aEnergy/b.unit;
+    if (b.fcn == 1 || b.fcn == 2) {
+        if (x <= 0.) return -1;
+        x = (b.fcn == 1) ? std::log10(x) : std::log(x);
+    } else if (b.fcn == 3) {
+        x = std::exp(x);
+    }
+    auto index = h->axis().bins();
+    if (!h->axis().coord_to_absolute_index(x, index)) return -1;
+    if (index == 0 || index > h->axis().bins()) return -1;
+    return G4int(index) - 1;
+}
+
+/// Adds one weighted entry to a partial spectrum of this thread
+void AddToPartial(G4int aIndex, G4int aBin, G4double aWeight) {
+    auto* h = G4AnalysisManager::Instance()->GetH1(kStrataH1RBS, false);
+    if (h == nullptr || aIndex < 0 || aBin < 0) return;
+    if (tPartials == nullptr) tPartials = new std::vector<PartialBins>();
+    if (G4int(tPartials->size()) <= aIndex) tPartials->resize(aIndex + 1);
+    PartialBins& p = (*tPartials)[aIndex];
+    const std::size_t bins = h->axis().bins();
+    if (p.w.size() != bins) {
+        p.w.assign(bins, 0.);
+        p.w2.assign(bins, 0.);
+    }
+    p.w[aBin] += aWeight;
+    p.w2[aBin] += aWeight*aWeight;
+    p.entries += 1.;
+}
+
+/// The RBS detector the live hook publishes for
+std::atomic<const RBSDetector*> gRBS{nullptr};
+
+void PublishHook(int aSlot, long aEvents) {
+    if (const RBSDetector* rbs = gRBS.load()) rbs->PublishPartials(aSlot, aEvents);
 }
 
 StepStats& Stats() {
@@ -137,11 +211,15 @@ RBSDetector::RBSDetector(DetectorConstruction* detector)
           fTilt(0.) {
     fMessenger = new RBSMessenger(this);
     UpdateGeometry();
+    gRBS.store(this);
+    StrataSetLiveHook(&PublishHook);
 }
 
 //==============================================================================
 
 RBSDetector::~RBSDetector() {
+    const RBSDetector* self = this;
+    gRBS.compare_exchange_strong(self, nullptr);
     delete fMessenger;
 }
 
@@ -149,6 +227,17 @@ RBSDetector::~RBSDetector() {
 
 void RBSDetector::BeginOfRun() {
     UpdateGeometry();
+    {
+        // Every element of every layer has a partial spectrum, in layer order
+        std::lock_guard<std::mutex> lock(fPartialMutex);
+        fPartials.clear();
+        for (G4int n = 0; fEnabled && n < fDetector->GetLayerNumber(); ++n) {
+            const G4Material* mat = fDetector->GetLayerMaterial(n);
+            if (mat == nullptr) continue;
+            for (const G4Element* el : *mat->GetElementVector())
+                fPartials.push_back({n, G4int(el->GetZ()), el->GetSymbol()});
+        }
+    }
     std::lock_guard<std::mutex> lock(fStatsMutex);
     fStepsSeen = 0;
     fStepsWide = 0;
@@ -159,6 +248,9 @@ void RBSDetector::BeginOfRun() {
 void RBSDetector::BeginOfRunWorker() {
     Stats() = StepStats();
     ClearStoppingTables();
+    if (tPartials != nullptr) tPartials->clear();
+    if (tPartialIndex != nullptr) tPartialIndex->clear();
+    if (tBinning != nullptr) tBinning->ready = false;
 }
 
 void RBSDetector::EndOfRunWorker() {
@@ -188,6 +280,112 @@ void RBSDetector::EndOfRunMaster() {
        << "/strata/stepMax " << Trimmed(G4BestUnit(advised, "Length"))
        << " or less keeps the blur below half the resolution.";
     G4Exception("RBSDetector::EndOfRunMaster", "Strata_RBS_0001", JustWarning, ed);
+}
+
+//==============================================================================
+
+G4int RBSDetector::PartialIndex(G4int aLayer, const G4Element* aElement) {
+    if (tPartialIndex == nullptr) tPartialIndex = new std::map<std::pair<G4int, G4int>, G4int>();
+    const auto key = std::make_pair(aLayer, G4int(aElement->GetZ()));
+    const auto found = tPartialIndex->find(key);
+    if (found != tPartialIndex->end()) return found->second;
+
+    std::lock_guard<std::mutex> lock(fPartialMutex);
+    G4int index = -1;
+    for (std::size_t i = 0; i < fPartials.size(); ++i)
+        if (fPartials[i].layer == key.first && fPartials[i].z == key.second) index = G4int(i);
+    if (index < 0) {
+        // An element only a voxel brings in
+        fPartials.push_back({aLayer, key.second, aElement->GetSymbol()});
+        index = G4int(fPartials.size()) - 1;
+    }
+    (*tPartialIndex)[key] = index;
+    return index;
+}
+
+G4int RBSDetector::LayerAt(G4double aX) const {
+    for (G4int n = 0; n < fDetector->GetLayerNumber(); ++n)
+        if (aX >= fDetector->GetLayerXmin(n) && aX < fDetector->GetLayerXmax(n)) return n;
+    return -1;
+}
+
+G4int RBSDetector::GetPartialCount() const {
+    std::lock_guard<std::mutex> lock(fPartialMutex);
+    return G4int(fPartials.size());
+}
+
+G4bool RBSDetector::GetPartial(G4int aIndex, Partial& aOut) const {
+    std::lock_guard<std::mutex> lock(fPartialMutex);
+    if (aIndex < 0 || aIndex >= G4int(fPartials.size())) return false;
+    aOut = fPartials[aIndex];
+    return true;
+}
+
+void RBSDetector::PublishPartials(G4int aSlot, long aEvents) const {
+    if (!fEnabled) return;
+    auto* am = G4AnalysisManager::Instance();
+    auto* h = am->GetH1(kStrataH1RBS, false);
+    if (h == nullptr) return;
+
+    const std::size_t bins = h->axis().bins();
+    StrataLiveH1 copy;
+    copy.centres.resize(bins);
+    for (std::size_t i = 0; i < bins; ++i) copy.centres[i] = h->axis().bin_center(G4int(i));
+    copy.width = am->GetH1Width(kStrataH1RBS);
+    copy.events = aEvents;
+    copy.norm = static_cast<int>(StrataH1NormOf(kStrataH1RBS));
+
+    // Every partial is published, empty or not, so all of them can be read
+    const G4int n = GetPartialCount();
+    for (G4int k = 0; k < n; ++k) {
+        copy.heights.assign(bins, 0.);
+        copy.errors.assign(bins, 0.);
+        copy.entries = 0.;
+        if (tPartials != nullptr && k < G4int(tPartials->size())) {
+            const PartialBins& p = (*tPartials)[k];
+            for (std::size_t i = 0; i < p.w.size() && i < bins; ++i) {
+                copy.heights[i] = p.w[i];
+                copy.errors[i] = std::sqrt(p.w2[i]);
+            }
+            copy.entries = p.entries;
+        }
+        StrataResultStore::Instance().PublishH1(aSlot, kStrataRBSPartialBase + k, copy);
+    }
+}
+
+G4bool RBSDetector::WritePartials(const G4String& aPath) const {
+    auto* am = G4AnalysisManager::Instance();
+    auto* h = am->GetH1(kStrataH1RBS, false);
+    const G4int n = GetPartialCount();
+    if (!fEnabled || h == nullptr || n == 0) return false;
+
+    const G4int bins = G4int(h->axis().bins());
+    std::vector<std::vector<G4double>> columns(n, std::vector<G4double>(bins, 0.));
+    std::vector<G4double> centres(bins), total(bins, 0.);
+    for (G4int k = 0; k < n; ++k) {
+        StrataResultStore::Instance().ReadH1(kStrataRBSPartialBase + k, centres.data(),
+                                             columns[k].data(), nullptr, bins, nullptr);
+        for (G4int i = 0; i < bins; ++i) total[i] += columns[k][i];
+    }
+
+    std::ofstream out(aPath, std::ios::out);
+    if (!out) return false;
+    const G4bool logX = StrataH1IsLogX(kStrataH1RBS);
+    out << "# RBS spectrum by layer and element, " << StrataH1YLabel(kStrataH1RBS) << "\n";
+    out << "# energy[" << StrataH1XUnitSymbol(kStrataH1RBS) << "] total";
+    for (G4int k = 0; k < n; ++k) {
+        Partial p;
+        if (GetPartial(k, p)) out << " L" << p.layer << ":" << p.element;
+    }
+    out << "\n";
+    out.precision(10);
+    for (G4int i = 0; i < bins; ++i) {
+        const G4double x = h->axis().bin_center(i);
+        out << (logX ? std::pow(10., x) : x) << " " << total[i];
+        for (G4int k = 0; k < n; ++k) out << " " << columns[k][i];
+        out << "\n";
+    }
+    return bool(out);
 }
 
 //==============================================================================
@@ -415,6 +613,10 @@ void RBSDetector::AccumulateStep(const G4Step* step) {
     const G4double exitSpread = TotalDEDX(e, proj, mat)*dDepth*fPathFactor;
 
     auto* analysisManager = G4AnalysisManager::Instance();
+    // The world around and beside the target scatters nothing
+    if (pre->GetTouchableHandle()->GetHistoryDepth() == 0) return;
+    const G4int layer = LayerAt(0.5*(pre->GetPosition().x() + post->GetPosition().x()));
+    if (layer < 0) return;
     const G4ElementVector* elements = mat->GetElementVector();
     const G4double* nAtoms = mat->GetVecNbOfAtomsPerVolume();
     G4double widest = 0.;
@@ -422,6 +624,7 @@ void RBSDetector::AccumulateStep(const G4Step* step) {
     for (std::size_t j = 0; j < mat->GetNumberOfElements(); ++j) {
         const G4Element* el = (*elements)[j];
         const G4double z2 = el->GetZ();
+        const G4int part = PartialIndex(layer, el);
 
         // The targets this element stands for: its isotopes, or one mean mass
         std::vector<G4double> mass, density;
@@ -481,6 +684,7 @@ void RBSDetector::AccumulateStep(const G4Step* step) {
             if (eDetected <= 0.) continue;
 
             analysisManager->FillH1(kStrataH1RBS, eDetected, yield);
+            AddToPartial(part, RBSBin(eDetected), yield);
             widest = std::max(widest, k*dEin + exitSpread);
         }
     }

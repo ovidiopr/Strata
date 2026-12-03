@@ -695,6 +695,40 @@ extern "C" int strata_get_h1_live(StrataSession* s, int id, double* centres,
 
 //==============================================================================
 
+extern "C" int strata_rbs_partial_count(StrataSession* s) {
+    if (!Valid(s)) return STRATA_ERR_HANDLE;
+    return CallInt(kRBSPartialCount, Writer());
+}
+
+extern "C" int strata_get_rbs_partial_info(StrataSession* s, int index,
+                                           StrataRBSPartialC* out) {
+    if (!Valid(s)) return STRATA_ERR_HANDLE;
+    Writer w;
+    w.I32(index);
+    return CallStruct(kGetRBSPartialInfo, w, out, sizeof(*out));
+}
+
+extern "C" int strata_get_rbs_partial(StrataSession* s, int index, double* centres,
+                                      double* heights, double* errors, int maxBins,
+                                      double* entries) {
+    if (entries != nullptr) *entries = 0.;
+    if (!Valid(s)) return STRATA_ERR_HANDLE;
+
+    Writer w;
+    w.I32(index);
+    w.I32(maxBins);
+    std::vector<unsigned char> reply;
+    if (!Call(kGetRBSPartial, w, reply)) return STRATA_ERR_STATE;
+
+    Reader in(reply.data(), reply.size());
+    const int rc = in.I32();
+    const double n = in.F64();
+    if (entries != nullptr) *entries = n;
+    return ReadBins(in, rc, centres, heights, errors, maxBins);
+}
+
+//==============================================================================
+
 extern "C" const char* strata_last_error(StrataSession* s) {
     static std::string value;
     if (gChild == kNoProcess) {

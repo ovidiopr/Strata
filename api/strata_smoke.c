@@ -206,6 +206,63 @@ int main(int argc, char** argv) {
     free(centres);
     free(heights);
 
+    /* --- RBS partial spectra ----------------------------------------------- */
+    {
+        const char* rbs[] = {
+            "/strata/geometry/layerMaterial 0 G4_SILICON_DIOXIDE",
+            "/gun/particle alpha", "/gun/energy 2 MeV", "/strata/stepMax 5 nm",
+            "/strata/rbs/enable true", "/strata/rbs/angle 165 deg",
+            "/analysis/h1/set 80 200 0 2 MeV"};
+        int ok = 1;
+        for (size_t i = 0; i < sizeof(rbs)/sizeof(rbs[0]); ++i)
+            if (strata_apply(s, rbs[i]) != STRATA_OK) {
+                printf("  %s: %s\n", rbs[i], strata_last_error(s));
+                ok = 0;
+            }
+        check(ok, "RBS set-up commands");
+        check(strata_beam_on(s, 200) == STRATA_OK && strata_wait(s, -1) == STRATA_OK,
+              "RBS run");
+
+        /* SiO2 gives Si and O in layer 0; the Al behind it is out of reach */
+        const int np = strata_rbs_partial_count(s);
+        check(np == 3, "three RBS partial spectra");
+        StrataRBSPartialC p[3];
+        memset(p, 0, sizeof(p));
+        for (int k = 0; k < np && k < 3; ++k) strata_get_rbs_partial_info(s, k, &p[k]);
+        check(p[0].layer == 0 && p[0].z == 14 && strcmp(p[0].element, "Si") == 0,
+              "partial 0 is layer 0 Si");
+        check(p[1].layer == 0 && p[1].z == 8 && strcmp(p[1].element, "O") == 0,
+              "partial 1 is layer 0 O");
+        check(p[2].layer == 1 && p[2].z == 13 && strcmp(p[2].element, "Al") == 0,
+              "partial 2 is layer 1 Al");
+        check(strata_get_rbs_partial_info(s, np, &p[0]) == STRATA_ERR_RANGE,
+              "partial index out of range rejected");
+
+        double c[200], total[200], part[200], sum[200] = {0}, area[3] = {0};
+        const int nt = strata_get_h1_data(s, 80, c, total, NULL, 200);
+        check(nt == 200, "h1[80] has every bin");
+        int same = nt == 200;
+        for (int k = 0; k < np && k < 3 && same; ++k) {
+            same = strata_get_rbs_partial(s, k, c, part, NULL, 200, NULL) == 200;
+            for (int i = 0; i < 200 && same; ++i) {
+                sum[i] += part[i];
+                area[k] += part[i];
+            }
+        }
+        double worst = 0.0, top = 0.0;
+        for (int i = 0; i < 200; ++i) if (total[i] > top) top = total[i];
+        for (int i = 0; i < 200 && same; ++i) {
+            double d = (sum[i] - total[i])/(top > 0.0 ? top : 1.0);
+            if (d < 0.0) d = -d;
+            if (d > worst) worst = d;
+        }
+        printf("  RBS partials: Si %.4g, O %.4g, Al %.4g; |sum - h1[80]|/max = %.2g\n",
+               area[0], area[1], area[2], worst);
+        check(same && area[0] > 0.0 && area[1] > 0.0 && area[2] == 0.0,
+              "Si and O have content, Al none");
+        check(same && worst < 1e-9, "partials add up to h1[80]");
+    }
+
     /* --- teardown -------------------------------------------------------- */
     printf("\n  log lines dropped   : %ld\n", strata_log_dropped(s));
     strata_destroy(s);

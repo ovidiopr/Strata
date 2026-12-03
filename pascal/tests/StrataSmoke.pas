@@ -185,6 +185,30 @@ end;
   elastic scatter continues the same track.  neutron_moderator.mac looked
   broken for exactly this reason, so the window explains it rather than
   reporting nothing. }
+// One Si layer gives one RBS partial spectrum, equal to h1[80]
+procedure CheckRBSPartials(AEngine: TStrataEngine);
+var
+  p: TStrataRBSPartial;
+  total, part: TStrataHistogram;
+  i: Integer;
+  worst, top: Double;
+begin
+  Check(AEngine.RBSPartialCount = 1, Format('%d RBS partial spectra', [AEngine.RBSPartialCount]));
+  p := AEngine.RBSPartial(0);
+  Check((p.Layer = 0) and (p.Z = 14) and (p.Element = 'Si'), 'the partial is layer 0 Si');
+  total := AEngine.Histogram(80, True);
+  part := Default(TStrataHistogram);
+  part.NBins := total.NBins;
+  Check(AEngine.RBSPartialSpectrum(0, part) and (Length(part.Y) = Length(total.Y)),
+        'the partial spectrum has every bin');
+  worst := 0;
+  top := 0;
+  for i := 0 to High(total.Y) do top := Max(top, total.Y[i]);
+  for i := 0 to Min(High(part.Y), High(total.Y)) do
+    worst := Max(worst, Abs(part.Y[i] - total.Y[i]));
+  Check((top > 0) and (worst <= 1e-9*top), Format('and equals h1[80] (%.2g of its peak)', [worst/Max(top, 1e-300)]));
+end;
+
 procedure CheckEmptyReasons;
 var
   none: array[0..0] of Double;
@@ -752,9 +776,12 @@ begin
     Engine.Initialize;
     Engine.Apply('/gun/particle proton');
     Engine.Apply('/gun/energy 2 MeV');
+    Engine.Apply('/strata/rbs/enable true');
+    Engine.Apply('/analysis/h1/set 80 100 0 2 MeV');
     Engine.BeamOn(20);
     Check(Engine.WaitForRun(120000), 'the second engine finishes its run');
     Check(Engine.Stats.edep > 0., 'the second engine deposits energy');
+    CheckRBSPartials(Engine);
     Engine.Close;
     Check(not Engine.IsOpen, 'the second engine closes too');
   finally

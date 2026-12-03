@@ -373,7 +373,14 @@ constexpr long kLivePublishMs = 250;
 /// G4Threading, so the numbering holds whatever run manager is in use
 std::atomic<int> gNextSlot{0};
 
+/// Publishes spectra kept outside the analysis manager
+std::atomic<StrataLiveHook> gLiveHook{nullptr};
+
 }  // namespace
+
+void StrataSetLiveHook(StrataLiveHook aHook) {
+    gLiveHook.store(aHook);
+}
 
 void StrataPublishLiveH1(G4bool aForce) {
     static thread_local int tSlot = -1;
@@ -415,6 +422,7 @@ void StrataPublishLiveH1(G4bool aForce) {
         tCopy.norm = static_cast<int>(StrataH1NormOf(id));
         StrataResultStore::Instance().PublishH1(tSlot, id, tCopy);
     }
+    if (StrataLiveHook hook = gLiveHook.load()) hook(tSlot, tEvents);
 
     if (aForce) tEvents = 0;
 }

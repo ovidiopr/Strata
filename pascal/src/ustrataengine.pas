@@ -107,6 +107,12 @@ type
     Y: array of Double;      // bin heights
   end;
 
+  // One RBS partial spectrum: the part of h1[80] from one element of one layer
+  TStrataRBSPartial = record
+    Index, Layer, Z: Integer;
+    Element: String;
+  end;
+
   { TStrataEngine }
 
   TStrataEngine = class
@@ -198,6 +204,11 @@ type
     function Histogram(AId: Integer; AWithData: Boolean): TStrataHistogram;
     // The points as they stand while a run is still going
     function LiveHistogram(AId: Integer; var AHistogram: TStrataHistogram): Boolean;
+
+    // RBS partial spectra, on the scale of h1[80], during and after a run
+    function RBSPartialCount: Integer;
+    function RBSPartial(AIndex: Integer): TStrataRBSPartial;
+    function RBSPartialSpectrum(AIndex: Integer; var AHistogram: TStrataHistogram): Boolean;
 
     property IsOpen: Boolean read GetOpen;
     property State: Integer read GetState;
@@ -938,6 +949,56 @@ begin
   entries := 0;
   n := strata_get_h1_live(FSession, AId, @AHistogram.X[0], @AHistogram.Y[0],
                           nil, bins, @entries);
+  if n <= 0 then
+  begin
+    SetLength(AHistogram.X, 0);
+    SetLength(AHistogram.Y, 0);
+    Exit;
+  end;
+
+  SetLength(AHistogram.X, n);
+  SetLength(AHistogram.Y, n);
+  AHistogram.NBins := n;
+  AHistogram.Entries := entries;
+  Result := True;
+end;
+
+function TStrataEngine.RBSPartialCount: Integer;
+begin
+  if FSession = nil then Exit(0);
+  Result := strata_rbs_partial_count(FSession);
+  if Result < 0 then Result := 0;
+end;
+
+function TStrataEngine.RBSPartial(AIndex: Integer): TStrataRBSPartial;
+var
+  info: TStrataRBSPartialC;
+begin
+  Result := Default(TStrataRBSPartial);
+  Result.Index := AIndex;
+  if FSession = nil then Exit;
+  Check(strata_get_rbs_partial_info(FSession, AIndex, @info), Format('RBS partial %d', [AIndex]));
+  Result.Layer := info.layer;
+  Result.Z := info.z;
+  Result.Element := BufToStr(info.element);
+end;
+
+function TStrataEngine.RBSPartialSpectrum(AIndex: Integer; var AHistogram: TStrataHistogram): Boolean;
+var
+  n, bins: Integer;
+  entries: Double;
+begin
+  Result := False;
+  if (FSession = nil) or (AIndex < 0) then Exit;
+
+  bins := AHistogram.NBins;
+  if bins <= 0 then bins := 1000;
+  SetLength(AHistogram.X, bins);
+  SetLength(AHistogram.Y, bins);
+
+  entries := 0;
+  n := strata_get_rbs_partial(FSession, AIndex, @AHistogram.X[0], @AHistogram.Y[0],
+                              nil, bins, @entries);
   if n <= 0 then
   begin
     SetLength(AHistogram.X, 0);

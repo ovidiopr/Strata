@@ -355,6 +355,37 @@ void Dispatch(std::uint32_t op, Reader& in, Writer& out) {
         break;
     }
 
+    case kRBSPartialCount: out.I32(strata_rbs_partial_count(gSession)); break;
+
+    case kGetRBSPartialInfo: {
+        const int index = in.I32();
+        const bool want = in.I32() != 0;
+        StrataRBSPartialC p{};
+        const int rc = strata_get_rbs_partial_info(gSession, index, want ? &p : nullptr);
+        out.I32(rc);
+        if (want) out.Raw(&p, sizeof(p));
+        break;
+    }
+
+    case kGetRBSPartial: {
+        const int index = in.I32();
+        const int maxBins = in.I32();
+        const std::size_t cap = maxBins > 0 ? static_cast<std::size_t>(maxBins) : 1;
+        std::vector<double> c(cap), h(cap), e(cap);
+        double entries = 0.;
+        const int rc = strata_get_rbs_partial(gSession, index, c.data(), h.data(),
+                                              e.data(), maxBins, &entries);
+        out.I32(rc);
+        out.F64(entries);
+        if (rc > 0) {
+            const std::size_t n = sizeof(double)*static_cast<std::size_t>(rc);
+            out.Raw(c.data(), n);
+            out.Raw(h.data(), n);
+            out.Raw(e.data(), n);
+        }
+        break;
+    }
+
     case kLastError:       out.Str(strata_last_error(gSession)); break;
 
     case kExitProcess:

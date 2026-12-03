@@ -37,6 +37,7 @@
 #include <vector>
 
 class DetectorConstruction;
+class G4Element;
 class G4Material;
 class G4ParticleDefinition;
 class G4Step;
@@ -57,6 +58,21 @@ public:
     void BeginOfRunWorker();
     void EndOfRunWorker();
     void EndOfRunMaster();
+
+    // One partial spectrum: the part of h1[80] from one element of one layer
+    struct Partial {
+        G4int layer = 0;
+        G4int z = 0;
+        G4String element;
+    };
+    G4int GetPartialCount() const;
+    G4bool GetPartial(G4int aIndex, Partial& aOut) const;
+
+    // Publishes this thread's partial spectra to the live store
+    void PublishPartials(G4int aSlot, long aEvents) const;
+
+    // Writes energy, total and every partial spectrum as text columns
+    G4bool WritePartials(const G4String& aPath) const;
 
     // IBM: detector in the plane of beam and normal; Cornell: perpendicular to it
     enum Geometry { kIBM, kCornell };
@@ -161,6 +177,16 @@ private:
     G4ThreeVector fDetectorDir;    // unit vector towards the detector
     G4double  fPathFactor;         // exit path per unit of depth
     G4bool    fBackscatter;        // the detector is on the entrance side
+
+    // Index of the partial spectrum of an element in a layer, created on first use
+    G4int PartialIndex(G4int aLayer, const G4Element* aElement);
+
+    // Layer holding position aX, or -1 outside the target
+    G4int LayerAt(G4double aX) const;
+
+    // Partial spectra of this run, in order of first registration
+    std::vector<Partial> fPartials;
+    mutable std::mutex fPartialMutex;
 
     // Step-width statistics summed over the workers of a run
     std::mutex fStatsMutex;

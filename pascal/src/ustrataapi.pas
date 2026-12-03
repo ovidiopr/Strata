@@ -56,6 +56,7 @@ const
   STRATA_SIZE_DATASET = 5;
   STRATA_SIZE_MATERIAL_INFO = 6;
   STRATA_SIZE_ELEMENT_FRACTION = 7;
+  STRATA_SIZE_RBS_PARTIAL = 8;
 
 type
   PStrataSession = type Pointer;
@@ -141,6 +142,15 @@ type
     yAxisTitle: array[0..127] of AnsiChar;
   end;
   PStrataH1InfoC = ^TStrataH1InfoC;
+
+  // One RBS partial spectrum: the part of h1[80] from one element of one layer
+  TStrataRBSPartialC = record
+    index: cint;
+    layer: cint;
+    z: cint;
+    element: array[0..15] of AnsiChar;
+  end;
+  PStrataRBSPartialC = ^TStrataRBSPartialC;
 
   // One Geant4 dataset, as Geant4 itself resolves it
   TStrataDatasetC = record
@@ -248,6 +258,11 @@ var
   strata_get_h1_info: function(s: PStrataSession; id: cint; out_: PStrataH1InfoC): cint; cdecl;
   strata_get_h1_data: function(s: PStrataSession; id: cint; centres, heights, errors: pcdouble; maxBins: cint): cint; cdecl;
   strata_get_h1_live: function(s: PStrataSession; id: cint; centres, heights, errors: pcdouble; maxBins: cint; entries: pcdouble): cint; cdecl;
+
+  { RBS partial spectra }
+  strata_rbs_partial_count: function(s: PStrataSession): cint; cdecl;
+  strata_get_rbs_partial_info: function(s: PStrataSession; index: cint; out_: PStrataRBSPartialC): cint; cdecl;
+  strata_get_rbs_partial: function(s: PStrataSession; index: cint; centres, heights, errors: pcdouble; maxBins: cint; entries: pcdouble): cint; cdecl;
 
   { Errors and termination }
   strata_last_error: function(s: PStrataSession): PAnsiChar; cdecl;
@@ -375,6 +390,10 @@ begin
   Bind(Pointer(strata_get_h1_data), 'strata_get_h1_data', AMissing);
   Bind(Pointer(strata_get_h1_live), 'strata_get_h1_live', AMissing);
 
+  Bind(Pointer(strata_rbs_partial_count), 'strata_rbs_partial_count', AMissing);
+  Bind(Pointer(strata_get_rbs_partial_info), 'strata_get_rbs_partial_info', AMissing);
+  Bind(Pointer(strata_get_rbs_partial), 'strata_get_rbs_partial', AMissing);
+
   Bind(Pointer(strata_last_error), 'strata_last_error', AMissing);
   Bind(Pointer(strata_exit_process), 'strata_exit_process', AMissing);
 
@@ -417,7 +436,8 @@ begin
         and One(STRATA_SIZE_H1_INFO, SizeOf(TStrataH1InfoC), 'StrataH1Info')
         and One(STRATA_SIZE_DATASET, SizeOf(TStrataDatasetC), 'StrataDataset')
         and One(STRATA_SIZE_MATERIAL_INFO, SizeOf(TStrataMaterialInfoC), 'StrataMaterialInfo')
-        and One(STRATA_SIZE_ELEMENT_FRACTION, SizeOf(TStrataElementFractionC), 'StrataElementFraction');
+        and One(STRATA_SIZE_ELEMENT_FRACTION, SizeOf(TStrataElementFractionC), 'StrataElementFraction')
+        and One(STRATA_SIZE_RBS_PARTIAL, SizeOf(TStrataRBSPartialC), 'StrataRBSPartial');
 end;
 
 function LoadStrataLibrary(const APath: String; out AError: String): Boolean;

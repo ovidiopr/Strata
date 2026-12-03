@@ -97,6 +97,9 @@ const G4int kStrataH1RBS = 80;
 
 const G4int kStrataH1Count = 81;
 
+// Live-store ids of the RBS partial spectra start here
+const G4int kStrataRBSPartialBase = 1000;
+
 const char* StrataH1TitleOf(G4int id);
 G4bool StrataH1IsReal(G4int id);      // false for a slot that is never shown
 StrataH1Axis StrataH1AxisOf(G4int id);
@@ -130,6 +133,10 @@ G4String StrataH1XUnitSymbol(G4int id);
 /// aForce publishes whatever the interval, which is what the end of a run
 /// wants.  See StrataResultStore::PublishH1 for why this is necessary at all
 void StrataPublishLiveH1(G4bool aForce);
+
+// Extra spectra published with the histograms: called with the thread's slot and events
+using StrataLiveHook = void (*)(int aSlot, long aEvents);
+void StrataSetLiveHook(StrataLiveHook aHook);
 
 class HistoManager
 {

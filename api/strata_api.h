@@ -169,6 +169,14 @@ typedef struct {
     char   yAxisTitle[128];
 } StrataH1InfoC;
 
+// One RBS partial spectrum: the part of h1[80] from one element of one layer
+typedef struct {
+    int  index;
+    int  layer;               // from 0, as /strata/geometry/layerMaterial counts
+    int  z;
+    char element[16];         // symbol, e.g. "Si"
+} StrataRBSPartialC;
+
 // One Geant4 dataset, as Geant4 itself resolves it
 typedef struct {
     char variable[32];        // e.g. "G4LEDATA"
@@ -186,7 +194,8 @@ typedef enum {
     STRATA_SIZE_H1_INFO       = 4,
     STRATA_SIZE_DATASET       = 5,
     STRATA_SIZE_MATERIAL_INFO = 6,
-    STRATA_SIZE_ELEMENT_FRACTION = 7
+    STRATA_SIZE_ELEMENT_FRACTION = 7,
+    STRATA_SIZE_RBS_PARTIAL   = 8
 } StrataStructId;
 
 // sizeof() the struct named by a StrataStructId, or STRATA_ERR_RANGE
@@ -395,6 +404,17 @@ STRATA_API int STRATA_CALL strata_get_h1_live(StrataSession* s, int id,
                                               double* centres, double* heights,
                                               double* errors, int maxBins,
                                               double* entries);
+
+// RBS partial spectra of the current or last run
+STRATA_API int STRATA_CALL strata_rbs_partial_count(StrataSession* s);
+STRATA_API int STRATA_CALL strata_get_rbs_partial_info(StrataSession* s, int index,
+                                                       StrataRBSPartialC* out);
+
+// Points of one partial spectrum, on the scale of strata_get_h1_live()
+STRATA_API int STRATA_CALL strata_get_rbs_partial(StrataSession* s, int index,
+                                                  double* centres, double* heights,
+                                                  double* errors, int maxBins,
+                                                  double* entries);
 
 // Errors
 STRATA_API const char* STRATA_CALL strata_last_error(StrataSession* s);

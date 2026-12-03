@@ -17,6 +17,7 @@
 #include "StrataResults.hh"
 #include "RunAction.hh"
 #include "DamageCalculator.hh"
+#include "RBSDetector.hh"
 
 #include "G4RunManagerFactory.hh"
 #include "G4RunManager.hh"
@@ -390,6 +391,7 @@ extern "C" int strata_struct_size(int which) {
         case STRATA_SIZE_DATASET:      return static_cast<int>(sizeof(StrataDatasetC));
         case STRATA_SIZE_MATERIAL_INFO: return static_cast<int>(sizeof(StrataMaterialInfoC));
         case STRATA_SIZE_ELEMENT_FRACTION: return static_cast<int>(sizeof(StrataElementFractionC));
+        case STRATA_SIZE_RBS_PARTIAL:  return static_cast<int>(sizeof(StrataRBSPartialC));
         default:                       return STRATA_ERR_RANGE;
     }
 }
@@ -1392,6 +1394,52 @@ extern "C" int strata_get_h1_data(StrataSession* s, int id, double* centres,
         rc = nbins;
     }, true);
     return rc;
+}
+
+//==============================================================================
+// RBS partial spectra
+//==============================================================================
+
+namespace {
+
+// The session's RBS detector, or null before the engine has built it
+RBSDetector* RBSOf(StrataSession* s) {
+    return (s->detector != nullptr) ? s->detector->GetRBS() : nullptr;
+}
+
+}  // namespace
+
+// No Post in these: the registry and the live store have their own locks
+extern "C" int strata_rbs_partial_count(StrataSession* s) {
+    if (!Valid(s)) return STRATA_ERR_HANDLE;
+    RBSDetector* rbs = RBSOf(s);
+    return (rbs != nullptr) ? rbs->GetPartialCount() : 0;
+}
+
+extern "C" int strata_get_rbs_partial_info(StrataSession* s, int index,
+                                           StrataRBSPartialC* out) {
+    if (!Valid(s)) return STRATA_ERR_HANDLE;
+    if (out == nullptr) return STRATA_ERR_RANGE;
+    RBSDetector* rbs = RBSOf(s);
+    RBSDetector::Partial p;
+    if (rbs == nullptr || !rbs->GetPartial(index, p)) return STRATA_ERR_RANGE;
+    out->index = index;
+    out->layer = p.layer;
+    out->z = p.z;
+    CopyOut(p.element, out->element, sizeof(out->element));
+    return STRATA_OK;
+}
+
+extern "C" int strata_get_rbs_partial(StrataSession* s, int index, double* centres,
+                                      double* heights, double* errors, int maxBins,
+                                      double* entries) {
+    if (entries != nullptr) *entries = 0.;
+    if (!Valid(s)) return STRATA_ERR_HANDLE;
+    if (centres == nullptr || heights == nullptr || maxBins <= 0 || index < 0)
+        return STRATA_ERR_RANGE;
+    if (index >= strata_rbs_partial_count(s)) return STRATA_ERR_RANGE;
+    return StrataResultStore::Instance().ReadH1(kStrataRBSPartialBase + index, centres,
+                                                heights, errors, maxBins, entries);
 }
 
 //==============================================================================

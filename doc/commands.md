@@ -362,6 +362,16 @@ the steps spread over more than half the detector FWHM, and suggests a
 `/strata/stepMax` that would avoid it. For 2 MeV He in Si and 15 keV
 resolution, 10 nm is enough.
 
+**Partial spectra.** Every element of every layer has its own spectrum, the
+part of h1[80] it scatters, filled with the same energies and weights, so
+the partial spectra add up to h1[80]. A batch run that writes histograms
+also writes them to `<name>_rbs.txt`, beside the histogram file: energy,
+total and one column per partial spectrum, headed `L<layer>:<element>`.
+A front end reads them, during the run and after it, with
+`strata_rbs_partial_count`, `strata_get_rbs_partial_info` and
+`strata_get_rbs_partial`. Steps in the world volume around the target are
+not scored.
+
 The spectrum below about 100 keV comes from slow ions at the end of their
 range, where the screened Rutherford cross-section is outside its validity;
 it is noisy and should not be used.
