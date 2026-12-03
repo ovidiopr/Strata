@@ -62,6 +62,12 @@ type
     PosUnit: String;
   end;
 
+  // A non-Rutherford cross-section file and the target it is for
+  TStrataRBSTable = record
+    FileName: String;
+    Target: String;       // empty: the file's own target
+  end;
+
   // A material's displacement constants, as set in this configuration
   TStrataDamageDef = record
     Material: String;
@@ -149,6 +155,23 @@ type
     RBSResolutionUnit: String;
     RBSTilt: Double;
     RBSScreening: Boolean;
+    RBSGeometry: String;             // IBM or Cornell
+    RBSResolutionSlope: Double;      // FWHM = resolution + slope*E
+    RBSStraggling: Boolean;
+    RBSIsotopes: Boolean;
+    RBSDeadMaterial: String;         // empty: no dead layer
+    RBSDeadThickness: Double;
+    RBSDeadThicknessUnit: String;
+    RBSTables: array of TStrataRBSTable;
+
+    // Comparison with a measured spectrum, kept by the front end only
+    RBSMeasuredFile: String;
+    RBSMeasuredColumn: Integer;      // data column, from 1
+    RBSCalOffset: Double;            // keV at the left edge of channel 0
+    RBSCalGain: Double;              // keV per channel
+    RBSCharge: Double;               // uC
+    RBSChargeState: Integer;
+    RBSFitFrom, RBSFitTo: Integer;   // channels of the chi-square window, 0 0 for all
 
     DamageOn: Boolean;
     Damage: array of TStrataDamageDef;
@@ -235,6 +258,10 @@ function StrataSpectrumCommand(const ASpectrum: TStrataSpectrumDef): String;
 
 // Locale-proof number conversion
 function StrataNumToText(AValue: Double): String;
+// A path as a command argument, quoted when it holds blanks
+function StrataQuotedPath(const APath: String): String;
+// Splits 'path [rest]' or '"path with blanks" [rest]'
+procedure StrataSplitPathArgument(const AText: String; out APath, ARest: String);
 function StrataTextToNum(const AText: String; ADefault: Double): Double;
 
 
@@ -461,6 +488,47 @@ begin
   Result := StringReplace(Result, 'Ang', 'Å', [rfReplaceAll]);
 end;
 
+// A path as a command argument, quoted when it holds blanks
+function StrataQuotedPath(const APath: String): String;
+begin
+  if (Pos(' ', APath) > 0) or (Pos(#9, APath) > 0) then
+    Result := '"' + APath + '"'
+  else
+    Result := APath;
+end;
+
+// Splits 'path [rest]' or '"path with blanks" [rest]'
+procedure StrataSplitPathArgument(const AText: String; out APath, ARest: String);
+var
+  close: Integer;
+begin
+  APath := '';
+  ARest := '';
+  if AText = '' then Exit;
+  if AText[1] = '"' then
+  begin
+    close := Pos('"', Copy(AText, 2, MaxInt));
+    if close = 0 then
+    begin
+      APath := Copy(AText, 2, MaxInt);
+      Exit;
+    end;
+    APath := Copy(AText, 2, close - 1);
+    ARest := Trim(Copy(AText, close + 2, MaxInt));
+  end
+  else
+  begin
+    close := Pos(' ', AText);
+    if close = 0 then
+    begin
+      APath := AText;
+      Exit;
+    end;
+    APath := Copy(AText, 1, close - 1);
+    ARest := Trim(Copy(AText, close + 1, MaxInt));
+  end;
+end;
+
 // Splits a command line into its words
 procedure SplitWords(const ALine: String; AWords: TStrings);
 var
@@ -567,6 +635,22 @@ begin
   RBSResolutionUnit := 'keV';
   RBSTilt := 0;
   RBSScreening := True;
+  RBSGeometry := 'IBM';
+  RBSResolutionSlope := 0;
+  RBSStraggling := True;
+  RBSIsotopes := True;
+  RBSDeadMaterial := '';
+  RBSDeadThickness := 0;
+  RBSDeadThicknessUnit := 'nm';
+  SetLength(RBSTables, 0);
+  RBSMeasuredFile := '';
+  RBSMeasuredColumn := 1;
+  RBSCalOffset := 0;
+  RBSCalGain := 1;
+  RBSCharge := 10;
+  RBSChargeState := 1;
+  RBSFitFrom := 0;
+  RBSFitTo := 0;
 
   DamageOn := False;
   SetLength(Damage, 0);
@@ -857,9 +941,10 @@ begin
       AttrInt(node, 'stepper', EFieldStepper);
     end;
 
-    if RBSOn then
+    if RBSOn or (Length(RBSTables) > 0) or (RBSMeasuredFile <> '') then
     begin
       node := Elem(root, 'rbs');
+      Attr(node, 'enabled', BoolWord(RBSOn));
       AttrNum(node, 'angle', RBSAngle);
       AttrNum(node, 'solidAngle', RBSSolidAngle);
       Attr(node, 'solidAngleUnit', RBSSolidAngleUnit);
@@ -867,6 +952,31 @@ begin
       Attr(node, 'resolutionUnit', RBSResolutionUnit);
       AttrNum(node, 'tilt', RBSTilt);
       Attr(node, 'screening', BoolWord(RBSScreening));
+      Attr(node, 'geometry', RBSGeometry);
+      AttrNum(node, 'resolutionSlope', RBSResolutionSlope);
+      Attr(node, 'straggling', BoolWord(RBSStraggling));
+      Attr(node, 'isotopes', BoolWord(RBSIsotopes));
+      if RBSDeadMaterial <> '' then
+      begin
+        Attr(node, 'deadLayer', RBSDeadMaterial);
+        AttrNum(node, 'deadLayerThickness', RBSDeadThickness);
+        Attr(node, 'deadLayerUnit', RBSDeadThicknessUnit);
+      end;
+      for i := 0 to High(RBSTables) do
+      begin
+        sub := Elem(node, 'crossSection');
+        Attr(sub, 'file', RBSTables[i].FileName);
+        if RBSTables[i].Target <> '' then Attr(sub, 'target', RBSTables[i].Target);
+      end;
+      sub := Elem(node, 'comparison');
+      Attr(sub, 'file', RBSMeasuredFile);
+      AttrInt(sub, 'column', RBSMeasuredColumn);
+      AttrNum(sub, 'offset', RBSCalOffset);
+      AttrNum(sub, 'gain', RBSCalGain);
+      AttrNum(sub, 'charge', RBSCharge);
+      AttrInt(sub, 'chargeState', RBSChargeState);
+      AttrInt(sub, 'from', RBSFitFrom);
+      AttrInt(sub, 'to', RBSFitTo);
     end;
 
     if DamageOn or (Length(Damage) > 0) then
@@ -1193,7 +1303,7 @@ begin
     node := Section('rbs');
     if node <> nil then
     begin
-      RBSOn := True;
+      RBSOn := SameText(Get(TDOMElement(node), 'enabled', 'yes'), 'yes');
       RBSAngle := GetNum(TDOMElement(node), 'angle', RBSAngle);
       RBSSolidAngle := GetNum(TDOMElement(node), 'solidAngle', RBSSolidAngle);
       RBSSolidAngleUnit := Get(TDOMElement(node), 'solidAngleUnit', RBSSolidAngleUnit);
@@ -1201,6 +1311,36 @@ begin
       RBSResolutionUnit := Get(TDOMElement(node), 'resolutionUnit', RBSResolutionUnit);
       RBSTilt := GetNum(TDOMElement(node), 'tilt', RBSTilt);
       RBSScreening := SameText(Get(TDOMElement(node), 'screening', 'yes'), 'yes');
+      RBSGeometry := Get(TDOMElement(node), 'geometry', RBSGeometry);
+      RBSResolutionSlope := GetNum(TDOMElement(node), 'resolutionSlope', RBSResolutionSlope);
+      RBSStraggling := SameText(Get(TDOMElement(node), 'straggling', 'yes'), 'yes');
+      RBSIsotopes := SameText(Get(TDOMElement(node), 'isotopes', 'yes'), 'yes');
+      RBSDeadMaterial := Get(TDOMElement(node), 'deadLayer', '');
+      RBSDeadThickness := GetNum(TDOMElement(node), 'deadLayerThickness', RBSDeadThickness);
+      RBSDeadThicknessUnit := Get(TDOMElement(node), 'deadLayerUnit', RBSDeadThicknessUnit);
+      SetLength(RBSTables, 0);
+      child := node.FirstChild;
+      while child <> nil do
+      begin
+        if (child is TDOMElement) and (child.NodeName = 'crossSection') then
+        begin
+          SetLength(RBSTables, Length(RBSTables) + 1);
+          RBSTables[High(RBSTables)].FileName := Get(TDOMElement(child), 'file', '');
+          RBSTables[High(RBSTables)].Target := Get(TDOMElement(child), 'target', '');
+        end
+        else if (child is TDOMElement) and (child.NodeName = 'comparison') then
+        begin
+          RBSMeasuredFile := Get(TDOMElement(child), 'file', '');
+          RBSMeasuredColumn := GetInt(TDOMElement(child), 'column', RBSMeasuredColumn);
+          RBSCalOffset := GetNum(TDOMElement(child), 'offset', RBSCalOffset);
+          RBSCalGain := GetNum(TDOMElement(child), 'gain', RBSCalGain);
+          RBSCharge := GetNum(TDOMElement(child), 'charge', RBSCharge);
+          RBSChargeState := GetInt(TDOMElement(child), 'chargeState', RBSChargeState);
+          RBSFitFrom := GetInt(TDOMElement(child), 'from', RBSFitFrom);
+          RBSFitTo := GetInt(TDOMElement(child), 'to', RBSFitTo);
+        end;
+        child := child.NextSibling;
+      end;
     end;
 
     node := Section('damage');
@@ -1554,6 +1694,17 @@ begin
       if RBSTilt <> 0 then
         lines.Add(Format('/strata/rbs/tilt %s deg', [StrataNumToText(RBSTilt)]));
       if not RBSScreening then lines.Add('/strata/rbs/screening false');
+      if SameText(RBSGeometry, 'Cornell') then lines.Add('/strata/rbs/geometry Cornell');
+      if RBSResolutionSlope <> 0 then
+        lines.Add('/strata/rbs/resolutionSlope ' + StrataNumToText(RBSResolutionSlope));
+      if not RBSStraggling then lines.Add('/strata/rbs/straggling false');
+      if not RBSIsotopes then lines.Add('/strata/rbs/isotopes false');
+      if (RBSDeadMaterial <> '') and (RBSDeadThickness > 0) then
+        lines.Add(Format('/strata/rbs/deadLayer %s %s %s', [RBSDeadMaterial,
+                  StrataNumToText(RBSDeadThickness), StrataG4UnitSpelling(RBSDeadThicknessUnit)]));
+      for i := 0 to High(RBSTables) do
+        lines.Add(Trim('/strata/rbs/crossSection/load ' + StrataQuotedPath(RBSTables[i].FileName)
+                       + ' ' + RBSTables[i].Target));
       lines.Add('');
     end;
 
@@ -1904,6 +2055,39 @@ begin
 
       else if cmd = '/strata/rbs/screening' then
         RBSScreening := (WordAt(w, 1) = '') or SameText(WordAt(w, 1), 'true') or (WordAt(w, 1) = '1')
+
+      else if cmd = '/strata/rbs/geometry' then
+      begin
+        if SameText(WordAt(w, 1), 'Cornell') then RBSGeometry := 'Cornell' else RBSGeometry := 'IBM';
+      end
+
+      else if cmd = '/strata/rbs/resolutionSlope' then
+        RBSResolutionSlope := StrataTextToNum(WordAt(w, 1), RBSResolutionSlope)
+
+      else if cmd = '/strata/rbs/straggling' then
+        RBSStraggling := (WordAt(w, 1) = '') or SameText(WordAt(w, 1), 'true') or (WordAt(w, 1) = '1')
+
+      else if cmd = '/strata/rbs/isotopes' then
+        RBSIsotopes := (WordAt(w, 1) = '') or SameText(WordAt(w, 1), 'true') or (WordAt(w, 1) = '1')
+
+      else if cmd = '/strata/rbs/deadLayer' then
+      begin
+        RBSDeadMaterial := WordAt(w, 1);
+        RBSDeadThickness := StrataTextToNum(WordAt(w, 2), 0);
+        if WordAt(w, 3) <> '' then RBSDeadThicknessUnit := WordAt(w, 3) else RBSDeadThicknessUnit := 'nm';
+        if RBSDeadThickness <= 0 then RBSDeadMaterial := '';
+      end
+
+      else if cmd = '/strata/rbs/crossSection/load' then
+      begin
+        SetLength(RBSTables, Length(RBSTables) + 1);
+        StrataSplitPathArgument(Trim(Copy(code, Length(cmd) + 1, MaxInt)),
+                                RBSTables[High(RBSTables)].FileName,
+                                RBSTables[High(RBSTables)].Target);
+      end
+
+      else if cmd = '/strata/rbs/crossSection/clear' then
+        SetLength(RBSTables, 0)
 
       else if cmd = '/strata/damage/enable' then
         DamageOn := (WordAt(w, 1) = '') or SameText(WordAt(w, 1), 'true') or (WordAt(w, 1) = '1')

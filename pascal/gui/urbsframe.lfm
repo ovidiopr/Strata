@@ -1,0 +1,527 @@
+object RBSFrame: TRBSFrame
+  Left = 0
+  Height = 585
+  Top = 0
+  Width = 1032
+  ClientHeight = 585
+  ClientWidth = 1032
+  LCLVersion = '4.8.0.0'
+  TabOrder = 0
+  DesignLeft = 300
+  DesignTop = 180
+  object sbRBSSettings: TScrollBox
+    Left = 0
+    Height = 585
+    Top = 0
+    Width = 400
+    HorzScrollBar.Page = 1
+    HorzScrollBar.Visible = False
+    VertScrollBar.Page = 1
+    Align = alLeft
+    BorderStyle = bsNone
+    TabOrder = 0
+    object chkRBS: TCheckBox
+      Left = 4
+      Height = 19
+      Top = 4
+      Width = 380
+      Align = alTop
+      BorderSpacing.Around = 4
+      Caption = 'Record a backscattering spectrum (h1[80])'
+      TabOrder = 0
+      OnChange = chkRBSChange
+    end
+    object gbRBSDetector: TGroupBox
+      Left = 0
+      Top = 30
+      Width = 380
+      Align = alTop
+      AutoSize = True
+      BorderSpacing.Around = 4
+      Caption = 'Detector'
+      ChildSizing.LeftRightSpacing = 6
+      ChildSizing.TopBottomSpacing = 6
+      ChildSizing.HorizontalSpacing = 6
+      ChildSizing.VerticalSpacing = 4
+      ChildSizing.EnlargeHorizontal = crsScaleChilds
+      ChildSizing.Layout = cclLeftToRightThenTopToBottom
+      ChildSizing.ControlsPerLine = 2
+      TabOrder = 1
+        object lblRBSAngle: TLabel
+          Height = 15
+          Caption = 'Scattering angle'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object seRBSAngle: TSciEdit
+          Height = 23
+          Text = '165 deg'
+          UnitFamily = ufAngle
+          Options = [seoKeepTypedUnits]
+          TrackBarFactor = 2
+          ParentFont = False
+          TabOrder = 0
+        end
+        object lblRBSGeometry: TLabel
+          Height = 15
+          Caption = 'Geometry'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object cbRBSGeometry: TComboBox
+          Height = 23
+          ItemHeight = 15
+          Items.Strings = (
+            'IBM'
+            'Cornell'
+          )
+          Style = csDropDownList
+          TabOrder = 1
+        end
+        object lblRBSTilt: TLabel
+          Height = 15
+          Caption = 'Sample tilt'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object seRBSTilt: TSciEdit
+          Height = 23
+          Text = '0 deg'
+          UnitFamily = ufAngle
+          Options = [seoKeepTypedUnits]
+          TrackBarFactor = 2
+          ParentFont = False
+          TabOrder = 2
+        end
+        object lblRBSSolidAngle: TLabel
+          Height = 15
+          Caption = 'Solid angle'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object seRBSSolidAngle: TSciEdit
+          Height = 23
+          Text = '1 msr'
+          UnitFamily = ufCustom
+          CustomUnits = 'sr'
+          Options = [seoScientificNotation, seoKeepTypedUnits]
+          TrackBarFactor = 2
+          ParentFont = False
+          TabOrder = 3
+        end
+        object lblRBSResolution: TLabel
+          Height = 15
+          Caption = 'Resolution (FWHM)'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object seRBSResolution: TSciEdit
+          Height = 23
+          Text = '15 keV'
+          UnitFamily = ufEnergy
+          Options = [seoScientificNotation, seoKeepTypedUnits]
+          TrackBarFactor = 2
+          ParentFont = False
+          TabOrder = 4
+        end
+        object lblRBSSlope: TLabel
+          Height = 15
+          Caption = 'FWHM slope (per energy)'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object fseRBSSlope: TFloatSpinEdit
+          Height = 23
+          DecimalPlaces = 5
+          Increment = 0.001
+          MaxValue = 1
+          TabOrder = 5
+        end
+        object lblRBSDeadMaterial: TLabel
+          Height = 15
+          Caption = 'Dead layer material'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object cbRBSDeadMaterial: TComboBox
+          Height = 23
+          ItemHeight = 15
+          Items.Strings = (
+            'G4_Si'
+            'G4_Au'
+            'G4_Al'
+            'G4_MYLAR'
+          )
+          TabOrder = 6
+        end
+        object lblRBSDeadThickness: TLabel
+          Height = 15
+          Caption = 'Dead layer thickness'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object seRBSDeadThickness: TSciEdit
+          Height = 23
+          Text = '0 nm'
+          UnitFamily = ufLength
+          Options = [seoKeepTypedUnits]
+          TrackBarFactor = 2
+          ParentFont = False
+          TabOrder = 7
+        end
+        object chkRBSScreening: TCheckBox
+          Height = 19
+          Caption = 'Andersen screening'
+          TabOrder = 8
+        end
+        object chkRBSStraggling: TCheckBox
+          Height = 19
+          Caption = 'Exit straggling'
+          TabOrder = 9
+        end
+        object chkRBSIsotopes: TCheckBox
+          Height = 19
+          Caption = 'Isotopes at their own masses'
+          TabOrder = 10
+        end
+        object lblRBSSpacer: TLabel
+          Height = 15
+          Caption = ''
+          Layout = tlCenter
+          ParentColor = False
+        end
+    end
+    object gbRBSTables: TGroupBox
+      Left = 0
+      Height = 160
+      Top = 400
+      Width = 380
+      Align = alTop
+      BorderSpacing.Around = 4
+      Caption = 'Non-Rutherford cross-sections (R33)'
+      TabOrder = 2
+      object sgRBSTables: TStringGrid
+        Left = 0
+        Height = 105
+        Top = 0
+        Width = 376
+        Align = alClient
+        AutoFillColumns = True
+        ColCount = 2
+        FixedCols = 0
+        Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRangeSelect, goEditing, goSmoothScroll]
+        RowCount = 1
+        TabOrder = 0
+      end
+      object pnlRBSTableButtons: TPanel
+        Left = 0
+        Height = 35
+        Top = 105
+        Width = 376
+        Align = alBottom
+        AutoSize = True
+        BevelOuter = bvNone
+        ChildSizing.LeftRightSpacing = 6
+        ChildSizing.TopBottomSpacing = 4
+        ChildSizing.HorizontalSpacing = 6
+        ChildSizing.Layout = cclLeftToRightThenTopToBottom
+        ChildSizing.ControlsPerLine = 2
+        TabOrder = 1
+        object btnRBSAddTable: TButton
+          Height = 25
+          Caption = 'Add...'
+          TabOrder = 0
+          OnClick = btnRBSAddTableClick
+        end
+        object btnRBSRemoveTable: TButton
+          Height = 25
+          Caption = 'Remove'
+          TabOrder = 1
+          OnClick = btnRBSRemoveTableClick
+        end
+      end
+    end
+    object gbRBSCompare: TGroupBox
+      Left = 0
+      Top = 600
+      Width = 380
+      Align = alTop
+      AutoSize = True
+      BorderSpacing.Around = 4
+      Caption = 'Comparison with a measured spectrum'
+      ChildSizing.LeftRightSpacing = 6
+      ChildSizing.TopBottomSpacing = 6
+      ChildSizing.HorizontalSpacing = 6
+      ChildSizing.VerticalSpacing = 4
+      ChildSizing.EnlargeHorizontal = crsScaleChilds
+      ChildSizing.Layout = cclLeftToRightThenTopToBottom
+      ChildSizing.ControlsPerLine = 2
+      TabOrder = 3
+        object btnRBSMeasured: TButton
+          Height = 25
+          Caption = 'Measured spectrum...'
+          TabOrder = 0
+          OnClick = btnRBSMeasuredClick
+        end
+        object edRBSMeasured: TEdit
+          Height = 23
+          ReadOnly = True
+          TabOrder = 1
+        end
+        object lblRBSColumn: TLabel
+          Height = 15
+          Caption = 'Column'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object cbRBSColumn: TComboBox
+          Height = 23
+          ItemHeight = 15
+          Style = csDropDownList
+          TabOrder = 2
+          OnChange = ComparisonChange
+        end
+        object lblRBSOffset: TLabel
+          Height = 15
+          Caption = 'Offset (channel 0)'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object seRBSOffset: TSciEdit
+          Height = 23
+          Text = '0 keV'
+          UnitFamily = ufEnergy
+          Options = [seoKeepTypedUnits]
+          TrackBarFactor = 2
+          ParentFont = False
+          TabOrder = 3
+          OnUserEdit = ComparisonChange
+        end
+        object lblRBSGain: TLabel
+          Height = 15
+          Caption = 'Gain (per channel)'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object seRBSGain: TSciEdit
+          Height = 23
+          Text = '1 keV'
+          UnitFamily = ufEnergy
+          Options = [seoKeepTypedUnits]
+          TrackBarFactor = 2
+          ParentFont = False
+          TabOrder = 4
+          OnUserEdit = ComparisonChange
+        end
+        object lblRBSCharge: TLabel
+          Height = 15
+          Caption = 'Collected charge'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object seRBSCharge: TSciEdit
+          Height = 23
+          Text = '10 uC'
+          UnitFamily = ufCharge
+          Options = [seoScientificNotation, seoKeepTypedUnits]
+          TrackBarFactor = 2
+          ParentFont = False
+          TabOrder = 5
+          OnUserEdit = ComparisonChange
+        end
+        object lblRBSChargeState: TLabel
+          Height = 15
+          Caption = 'Beam charge state'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object spRBSChargeState: TSpinEdit
+          Height = 23
+          MaxValue = 100
+          MinValue = 1
+          TabOrder = 6
+          Value = 1
+          OnChange = ComparisonChange
+        end
+        object lblRBSIons: TLabel
+          Height = 15
+          Caption = 'Incident ions'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object lblRBSIonsValue: TLabel
+          Height = 15
+          Caption = '0'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object lblRBSFrom: TLabel
+          Height = 15
+          Caption = 'Fit from channel'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object spRBSFrom: TSpinEdit
+          Height = 23
+          MaxValue = 100000
+          TabOrder = 7
+          OnChange = ComparisonChange
+        end
+        object lblRBSTo: TLabel
+          Height = 15
+          Caption = 'Fit to channel'
+          Layout = tlCenter
+          ParentColor = False
+        end
+        object spRBSTo: TSpinEdit
+          Height = 23
+          MaxValue = 100000
+          TabOrder = 8
+          OnChange = ComparisonChange
+        end
+        object btnRBSFit: TButton
+          Height = 25
+          Caption = 'Fit the charge'
+          TabOrder = 9
+          OnClick = btnRBSFitClick
+        end
+        object lblRBSChi2: TLabel
+          Height = 15
+          Caption = ''
+          Layout = tlCenter
+          ParentColor = False
+        end
+    end
+  end
+  object spltRBS: TSplitter
+    Left = 400
+    Height = 585
+    Top = 0
+    Width = 5
+  end
+  object pnlRBSPlot: TPanel
+    Left = 405
+    Height = 585
+    Top = 0
+    Width = 627
+    Align = alClient
+    BevelOuter = bvNone
+    ClientHeight = 585
+    ClientWidth = 627
+    TabOrder = 1
+    object pnlRBSPlotTop: TPanel
+      Left = 0
+      Height = 35
+      Top = 0
+      Width = 627
+      Align = alTop
+      AutoSize = True
+      BevelOuter = bvNone
+      ChildSizing.LeftRightSpacing = 6
+      ChildSizing.TopBottomSpacing = 4
+      ChildSizing.HorizontalSpacing = 6
+      ChildSizing.Layout = cclLeftToRightThenTopToBottom
+      ChildSizing.ControlsPerLine = 3
+      TabOrder = 0
+      object lblRBSAxis: TLabel
+        Height = 15
+        Caption = 'Horizontal axis'
+        Layout = tlCenter
+        ParentColor = False
+      end
+      object cbRBSAxis: TComboBox
+        Height = 23
+        Width = 160
+        ItemHeight = 15
+        ItemIndex = 0
+        Items.Strings = (
+          'Energy'
+          'Channel'
+        )
+        Style = csDropDownList
+        TabOrder = 0
+        Text = 'Energy'
+        OnChange = ComparisonChange
+      end
+      object btnRBSRefresh: TButton
+        Height = 25
+        Caption = 'Refresh'
+        TabOrder = 1
+        OnClick = btnRBSRefreshClick
+      end
+    end
+    object clbRBSPartials: TCheckListBox
+      Left = 487
+      Height = 550
+      Top = 35
+      Width = 140
+      Align = alRight
+      ItemHeight = 17
+      TabOrder = 1
+      OnClickCheck = clbRBSPartialsClickCheck
+    end
+    object chtRBS: TChart
+      Left = 0
+      Height = 550
+      Top = 35
+      Width = 487
+        AxisList = <
+          item
+            Grid.Color = clSilver
+            Marks.LabelBrush.Style = bsClear
+            Minors = <>
+            Title.LabelFont.Orientation = 900
+            Title.Visible = True
+            Title.Caption = 'Counts per ion per bin'
+            Title.LabelBrush.Style = bsClear
+          end
+          item
+            Grid.Color = clSilver
+            Alignment = calBottom
+            Marks.LabelBrush.Style = bsClear
+            Minors = <>
+            Title.Visible = True
+            Title.Caption = 'Energy (keV)'
+            Title.LabelBrush.Style = bsClear
+          end>
+        Foot.Brush.Color = clBtnFace
+        Foot.Font.Color = clBlue
+        Legend.Visible = True
+        Title.Brush.Color = clBtnFace
+        Title.Font.Color = clBlue
+        Title.Text.Strings = (
+          'RBS spectrum'
+        )
+        Title.Visible = True
+        Align = alClient
+        object lsRBSTotal: TLineSeries
+          Title = 'Total'
+          LinePen.Color = clNavy
+          LinePen.Width = 2
+        end
+        object lsRBSMeasured: TLineSeries
+          Title = 'Measured'
+          LineType = ltNone
+          Pointer.Brush.Color = clBlack
+          Pointer.HorizSize = 2
+          Pointer.Style = psCircle
+          Pointer.VertSize = 2
+          ShowPoints = True
+        end
+    end
+  end
+  object odRBSTable: TOpenDialog
+    Title = 'Cross-section tables'
+    Filter = 'R33 files (*.r33)|*.r33;*.R33|All files|*'
+    Options = [ofAllowMultiSelect, ofFileMustExist, ofEnableSizing, ofViewDetail]
+    Left = 80
+    Top = 480
+  end
+  object odRBSMeasured: TOpenDialog
+    Title = 'Measured spectrum'
+    Filter = 'Spectra (*.dat;*.txt;*.csv)|*.dat;*.txt;*.csv|All files|*'
+    Options = [ofFileMustExist, ofEnableSizing, ofViewDetail]
+    Left = 200
+    Top = 480
+  end
+end

@@ -16,8 +16,8 @@ responsive while it works.
 2. **Geometry**: the world, the layers and, optionally, test volumes for the
    dose. **Apply geometry**.
 3. **Beam/Physics**: the physics list and its optional components, and,
-   if needed, fields, displacement damage and the backscattering detector.
-   **Apply physics**.
+   if needed, fields and displacement damage. **RBS**: the backscattering
+   detector. **Apply physics**.
 4. **Initialize** builds the geometry and the physics tables from what the
    pages show. Pressing the Apply buttons first is optional. The window
    stays usable meanwhile and the Log tab shows Geant4's progress; **New
@@ -103,9 +103,6 @@ of the beam energy and the dose in gray appear on the Results tab.
   The rows for materials Strata knows come filled in; edit a cell to change
   it, and give Ed for the others. Leave b and c empty for no arc-dpa
   correction.
-* **Backscattering detector**: histogram 80, with the scattering angle,
-  solid angle, resolution and target tilt.
-
 See [commands.md](commands.md) for what each setting means.
 
 ### Materials
@@ -144,6 +141,38 @@ A spectrum that is switched on can still be drawn flat: either the quantity
 is zero for the physics chosen, or every value fell outside the range and
 went to the underflow and overflow bins. The status line says which. See
 *Histograms* in [commands.md](commands.md) for what each spectrum needs.
+
+### RBS
+
+The left side sets up the detector; the right side shows the spectrum.
+
+* **Record a backscattering spectrum** switches on histogram 80.
+* **Detector**: the scattering angle, IBM or Cornell geometry, sample tilt,
+  solid angle, resolution (FWHM, plus a slope in energy), the dead layer in
+  front of the detector (material and thickness; zero for none), Andersen
+  screening, straggling on the way out, and isotopes scattering at their
+  own masses rather than at the element's mean mass.
+* **Non-Rutherford cross-sections (R33)**: one file per row, with the
+  target element or isotope (empty for the file's own). **Add...** takes
+  several files at once.
+* **Comparison with a measured spectrum**: **Measured spectrum...** reads a text file
+  of counts per channel, as one column or as a channel column followed by
+  data columns (blanks, tabs, commas or semicolons; a first line of words
+  names the columns), and **Column** picks one. The calibration
+  E = offset + gain × channel gives the lower edge of each channel. The
+  collected charge and the beam charge state give the number of incident
+  ions. **Fit from channel** and **Fit to channel** set the window for the
+  reduced χ², with the counts as their own variance, and for **Fit the
+  charge**, the least-squares charge over the same window.
+
+The chart shows the simulation per incident ion against energy, or, with a
+measurement and the **Channel** axis, both in counts per channel. The list
+beside it shows or hides the total and each partial spectrum (one per layer
+and element). The chart follows a running simulation and is
+redrawn at the end of the run; **Refresh** reads it again.
+
+The detector settings go to the engine with the physics. The comparison is
+kept only in the configuration file, not in macros.
 
 ### Options
 

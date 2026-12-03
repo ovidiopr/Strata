@@ -365,6 +365,33 @@ begin
       AGot.RBSResolutionUnit);
     CheckNum(AVia + ': RBS tilt', ARef.RBSTilt, AGot.RBSTilt);
     Check(AVia + ': RBS screening', ARef.RBSScreening = AGot.RBSScreening);
+    CheckStr(AVia + ': RBS geometry', ARef.RBSGeometry, AGot.RBSGeometry);
+    CheckNum(AVia + ': RBS resolution slope', ARef.RBSResolutionSlope, AGot.RBSResolutionSlope);
+    Check(AVia + ': RBS straggling', ARef.RBSStraggling = AGot.RBSStraggling);
+    Check(AVia + ': RBS isotopes', ARef.RBSIsotopes = AGot.RBSIsotopes);
+    CheckStr(AVia + ': RBS dead layer', ARef.RBSDeadMaterial, AGot.RBSDeadMaterial);
+    if ARef.RBSDeadMaterial <> '' then
+    begin
+      CheckNum(AVia + ': RBS dead layer thickness', ARef.RBSDeadThickness, AGot.RBSDeadThickness);
+      CheckStr(AVia + ': RBS dead layer unit', ARef.RBSDeadThicknessUnit, AGot.RBSDeadThicknessUnit);
+    end;
+    Check(AVia + ': RBS cross-section tables', Length(ARef.RBSTables) = Length(AGot.RBSTables));
+    for i := 0 to Min(High(ARef.RBSTables), High(AGot.RBSTables)) do
+    begin
+      CheckStr(AVia + ': RBS table file', ARef.RBSTables[i].FileName, AGot.RBSTables[i].FileName);
+      CheckStr(AVia + ': RBS table target', ARef.RBSTables[i].Target, AGot.RBSTables[i].Target);
+    end;
+  end;
+  // The comparison is the front end's own and is not in a macro
+  if (Pos('xml', AVia) = 1) and (ARef.RBSOn or AAll) then
+  begin
+    CheckStr(AVia + ': RBS measured file', ARef.RBSMeasuredFile, AGot.RBSMeasuredFile);
+    Check(AVia + ': RBS measured column', ARef.RBSMeasuredColumn = AGot.RBSMeasuredColumn);
+    CheckNum(AVia + ': RBS calibration offset', ARef.RBSCalOffset, AGot.RBSCalOffset);
+    CheckNum(AVia + ': RBS calibration gain', ARef.RBSCalGain, AGot.RBSCalGain);
+    CheckNum(AVia + ': RBS charge', ARef.RBSCharge, AGot.RBSCharge);
+    Check(AVia + ': RBS charge state', ARef.RBSChargeState = AGot.RBSChargeState);
+    Check(AVia + ': RBS fit window', (ARef.RBSFitFrom = AGot.RBSFitFrom) and (ARef.RBSFitTo = AGot.RBSFitTo));
   end;
 
   Check(AVia + ': damage flag', ARef.DamageOn = AGot.DamageOn);
@@ -599,6 +626,26 @@ begin
     ref.RBSResolutionUnit := 'keV';
     ref.RBSTilt := 7;
     ref.RBSScreening := False;
+    ref.RBSGeometry := 'Cornell';
+    ref.RBSResolutionSlope := 0.004;
+    ref.RBSStraggling := False;
+    ref.RBSIsotopes := False;
+    ref.RBSDeadMaterial := 'G4_Si';
+    ref.RBSDeadThickness := 50;
+    ref.RBSDeadThicknessUnit := 'nm';
+    SetLength(ref.RBSTables, 2);
+    ref.RBSTables[0].FileName := 'my tables/o16.r33';
+    ref.RBSTables[0].Target := 'O';
+    ref.RBSTables[1].FileName := 'c12.r33';
+    ref.RBSTables[1].Target := '';
+    ref.RBSMeasuredFile := 'data/run 7.dat';
+    ref.RBSMeasuredColumn := 3;
+    ref.RBSCalOffset := 76.5;
+    ref.RBSCalGain := 2.255;
+    ref.RBSCharge := 12.5;
+    ref.RBSChargeState := 2;
+    ref.RBSFitFrom := 300;
+    ref.RBSFitTo := 950;
     ref.SaveToXML(xmlFile);
     back := TStrataConfig.Create;
     try
@@ -613,6 +660,8 @@ begin
       macro.IndexOf('/strata/rbs/enable true') > 0);
     Check('and says so when screening is off',
       macro.IndexOf('/strata/rbs/screening false') > 0);
+    Check('a table path with a blank is quoted',
+      macro.IndexOf('/strata/rbs/crossSection/load "my tables/o16.r33" O') > 0);
     back := TStrataConfig.Create;
     try
       recognised := back.LoadFromMacro(macFile, unknown);
@@ -621,6 +670,8 @@ begin
       back.Free;
     end;
     ref.RBSOn := False;
+    SetLength(ref.RBSTables, 0);
+    ref.RBSMeasuredFile := '';
 
     { --- displacement damage: one material with arc constants, one without,
       the second given in keV to check the conversion on the way in --- }

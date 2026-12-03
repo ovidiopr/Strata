@@ -564,11 +564,12 @@ type
   end;
 
 const
-  Checked: array[0..3] of TChecked = (
+  Checked: array[0..4] of TChecked = (
     (UnitName: 'umain';            ClassName: 'TMainForm';        State: 'UpdateControlState'),
     (UnitName: 'upanelsframe';     ClassName: 'TPanelsFrame';     State: 'UpdateState'),
     (UnitName: 'ueditorframe';     ClassName: 'TEditorFrame';     State: 'UpdateState'),
-    (UnitName: 'uresultsframe';    ClassName: 'TResultsFrame';    State: ''));
+    (UnitName: 'uresultsframe';    ClassName: 'TResultsFrame';    State: ''),
+    (UnitName: 'urbsframe';        ClassName: 'TRBSFrame';        State: 'UpdateState'));
 
 function CheckedIndex(const AClass: string): Integer;
 var

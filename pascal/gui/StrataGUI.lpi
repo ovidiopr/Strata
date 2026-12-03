@@ -201,6 +201,14 @@
         <UnitName Value="uResultsFrame"/>
       </Unit>
       <Unit>
+        <Filename Value="urbsframe.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="RBSFrame"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Frame"/>
+        <UnitName Value="uRBSFrame"/>
+      </Unit>
+      <Unit>
         <Filename Value="usynstratamacro.pas"/>
         <IsPartOfProject Value="True"/>
         <UnitName Value="uSynStrataMacro"/>

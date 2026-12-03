@@ -18,7 +18,7 @@ uses
   ComCtrls, Grids, Spin, CheckLst, Menus, ActnList, StdActns, Buttons, LCLType,
   ImgList, uSciEdit, uSciPeriodicTableDlg, uStrataConfig, DividerBevel,
   BCTrackbarUpdown, uStrataApi, uStrataEngine, uStrataApp, uUnitParser,
-  uSciGrid, uMaterials, uStrataWidgets, uResultsFrame, TAGraph, TASeries, FileUtil,
+  uSciGrid, uMaterials, uStrataWidgets, uResultsFrame, uRBSFrame, TAGraph, TASeries, FileUtil,
   SynEdit, uStrataCommands, uStrataMacroAssist;
 
 type
@@ -60,7 +60,6 @@ type
     chkRandomize: TCheckBox;
     chkSaveCascades: TCheckBox;
     chkSavePrimaries: TCheckBox;
-    divRBS: TDividerBevel;
     divRandom: TDividerBevel;
     edCascadesName: TEdit;
     edOutputBase: TEdit;
@@ -144,17 +143,8 @@ type
     lblKillSecondaries: TLabel;
     seCut: TSciEdit;
     seStepMax: TSciEdit;
-    gbRBS: TGroupBox;
-    chkRBS: TCheckBox;
-    chkRBSScreening: TCheckBox;
-    lblRBSAngle: TLabel;
-    lblRBSSolidAngle: TLabel;
-    lblRBSResolution: TLabel;
-    lblRBSTilt: TLabel;
-    seRBSAngle: TSciEdit;
-    seRBSSolidAngle: TSciEdit;
-    seRBSResolution: TSciEdit;
-    seRBSTilt: TSciEdit;
+    tabRBS: TTabSheet;
+    fraRBS: TRBSFrame;
     seEFieldMinStep: TSciEdit;
     gbCmdStart: TGroupBox;
     gbCmdPreInit: TGroupBox;
@@ -379,6 +369,7 @@ type
     function ConfigText: String;
     function ConfigModified: Boolean;
     procedure ApplyRBS;
+    procedure SetEngine(AEngine: TStrataEngine);
     procedure ApplyDamage;
     procedure DamageFromGrid;
     procedure RefreshDamageGrid;
@@ -457,7 +448,7 @@ type
     function ImportMacro(const AFileName, ADocument: String; AAskFirst: Boolean = True): Boolean;
     function ConfigAsMacro: String;
     function ConfigFileName: String;
-    property Engine: TStrataEngine read FEngine write FEngine;
+    property Engine: TStrataEngine read FEngine write SetEngine;
     property CommandTree: TStrataCommandTree read FCommandTree write SetCommandTree;
     property App: TStrataApp read FApp write FApp;
     property ThreadsBox: TBCTrackbarUpdown read FThreads write FThreads;
@@ -601,6 +592,7 @@ var
   stage: TStrataStage;
 begin
   inherited Create(AOwner);
+  fraRBS.OnEnabledChange := @RBSEnabledChange;
   FConfig := TStrataConfig.Create;
   FMaterialNames := TStringList.Create;
   FMaterialNames.Sorted := True;
@@ -804,12 +796,7 @@ begin
   seStepMax.Enabled := chkStepMax.Checked and ready and (not running);
   cbKillSecondaries.Enabled := ready and (not running);
 
-  chkRBS.Enabled := not running;
-  seRBSAngle.Enabled := chkRBS.Checked and (not running);
-  seRBSSolidAngle.Enabled := chkRBS.Checked and (not running);
-  seRBSResolution.Enabled := chkRBS.Checked and (not running);
-  seRBSTilt.Enabled := chkRBS.Checked and (not running);
-  chkRBSScreening.Enabled := chkRBS.Checked and (not running);
+  fraRBS.UpdateState(running);
   chkDamage.Enabled := not running;
   sgDamage.Enabled := chkDamage.Checked and (not running);
 
@@ -945,12 +932,13 @@ end;
 // The spectrum being watched, as far as the run has got
 procedure TPanelsFrame.LivePoll;
 begin
-  if pcMain.ActivePage <> tabHistograms then Exit;
+  if (pcMain.ActivePage <> tabHistograms) and (pcMain.ActivePage <> tabRBS) then Exit;
   Inc(FLivePolls);
   if FLivePolls >= 2 then
   begin
     FLivePolls := 0;
-    ShowHistogram(CurrentHistogramId, True);
+    if pcMain.ActivePage = tabRBS then fraRBS.Refresh(True)
+    else ShowHistogram(CurrentHistogramId, True);
   end;
 end;
 
@@ -987,6 +975,7 @@ begin
   // A composition shown read-only came from the engine that is gone
   ClearMaterialEditor;
   RefreshHistogramList;
+  fraRBS.Clear;
 end;
 
 procedure TPanelsFrame.RunFinished;
@@ -997,6 +986,8 @@ begin
   RefreshHistogramList;
   DoStage('Plotting histogram ' + IntToStr(CurrentHistogramId));
   ShowHistogram(CurrentHistogramId);
+  DoStage('Plotting the RBS spectrum');
+  fraRBS.Refresh(False);
   DoStage('');
 end;
 
@@ -1377,18 +1368,9 @@ begin
   FConfig.EFieldStepper := CurrentEStepper;
 
   // The detector
-  FConfig.RBSOn := chkRBS.Checked;
+  fraRBS.ConfigFromWidgets(FConfig);
   FConfig.DamageOn := chkDamage.Checked;
   DamageFromGrid;
-  FConfig.RBSAngle := ReadRef(seRBSAngle, sqAngle, 165);
-  if not ReadAsTyped(seRBSSolidAngle, sqSolidAngle, FConfig.RBSSolidAngle,
-                     FConfig.RBSSolidAngleUnit) then
-    FConfig.RBSSolidAngle := 1;
-  if not ReadAsTyped(seRBSResolution, sqEnergy, FConfig.RBSResolution,
-                     FConfig.RBSResolutionUnit) then
-    FConfig.RBSResolution := 0;
-  FConfig.RBSTilt := ReadRef(seRBSTilt, sqAngle, 0);
-  FConfig.RBSScreening := chkRBSScreening.Checked;
 
   FConfig.EmFluo := chkEmFluo.Checked;
   FConfig.EmAuger := chkEmAuger.Checked;
@@ -1553,14 +1535,9 @@ begin
   seIonA.Value := FConfig.IonA;
   seIonQ.Value := FConfig.IonQ;
   SetQuantity(seEnergy, FConfig.Energy, FConfig.EnergyUnit, 'MeV');
-  chkRBS.Checked := FConfig.RBSOn;
+  fraRBS.ConfigToWidgets(FConfig);
   chkDamage.Checked := FConfig.DamageOn;
   RefreshDamageGrid;
-  SetQuantity(seRBSAngle, FConfig.RBSAngle, 'deg', 'deg');
-  SetQuantity(seRBSSolidAngle, FConfig.RBSSolidAngle, FConfig.RBSSolidAngleUnit, 'msr');
-  SetQuantity(seRBSResolution, FConfig.RBSResolution, FConfig.RBSResolutionUnit, 'keV');
-  SetQuantity(seRBSTilt, FConfig.RBSTilt, 'deg', 'deg');
-  chkRBSScreening.Checked := FConfig.RBSScreening;
 
   chkEmFluo.Checked := FConfig.EmFluo;
   chkEmAuger.Checked := FConfig.EmAuger;
@@ -2799,21 +2776,16 @@ end;
 // The detector settings, sent whenever they could have changed
 procedure TPanelsFrame.ApplyRBS;
 begin
-  if not FEngine.IsOpen then Exit;
-  FEngine.ApplyFmt('/strata/rbs/enable %s', [G4Bool(chkRBS.Checked)]);
-  if not chkRBS.Checked then Exit;
-  FEngine.ApplyFmt('/strata/rbs/angle %s deg',
-                   [NumToG4(ReadRef(seRBSAngle, sqAngle, 165))]);
-  FEngine.ApplyFmt('/strata/rbs/solidAngle %s msr',
-                   [NumToG4(ReadRef(seRBSSolidAngle, sqSolidAngle, 1))]);
-  FEngine.ApplyFmt('/strata/rbs/resolution %s MeV',
-                   [NumToG4(ReadRef(seRBSResolution, sqEnergy, 0))]);
-  FEngine.ApplyFmt('/strata/rbs/tilt %s deg',
-                   [NumToG4(ReadRef(seRBSTilt, sqAngle, 0))]);
-  FEngine.ApplyFmt('/strata/rbs/screening %s', [G4Bool(chkRBSScreening.Checked)]);
+  fraRBS.Apply;
 end;
 
-// Ticking the box closes or opens the four settings beside it
+procedure TPanelsFrame.SetEngine(AEngine: TStrataEngine);
+begin
+  FEngine := AEngine;
+  fraRBS.SetEngine(AEngine);
+end;
+
+// Ticking the detector on the RBS tab opens or closes its settings
 procedure TPanelsFrame.RBSEnabledChange(Sender: TObject);
 begin
   ApplyRBS;

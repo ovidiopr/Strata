@@ -928,193 +928,6 @@ object PanelsFrame: TPanelsFrame
             end
           end
         end
-        object gbRBS: TGroupBox
-          Left = 0
-          Height = 134
-          Top = 411
-          Width = 515
-          Align = alTop
-          AutoSize = True
-          Caption = 'Backscattering detector'
-          ClientHeight = 114
-          ClientWidth = 511
-          TabOrder = 3
-          object chkRBS: TCheckBox
-            AnchorSideLeft.Control = gbRBS
-            AnchorSideTop.Control = gbRBS
-            Left = 6
-            Height = 19
-            Top = 6
-            Width = 205
-            BorderSpacing.Around = 6
-            Caption = 'Record a spectrum of detected ions'
-            TabOrder = 0
-            OnChange = RBSEnabledChange
-          end
-          object lblRBSAngle: TLabel
-            AnchorSideLeft.Control = gbRBS
-            AnchorSideTop.Control = seRBSAngle
-            AnchorSideTop.Side = asrCenter
-            Left = 6
-            Height = 15
-            Top = 35
-            Width = 53
-            BorderSpacing.Around = 6
-            Caption = 'Scattering'
-            ParentColor = False
-          end
-          object seRBSAngle: TSciEdit
-            AnchorSideLeft.Control = lblRBSAngle
-            AnchorSideLeft.Side = asrBottom
-            AnchorSideTop.Control = chkRBS
-            AnchorSideTop.Side = asrBottom
-            AnchorSideRight.Control = divRBS
-            Left = 65
-            Height = 23
-            Hint = 'Angle [rad] (Equivalents: deg, °)'
-            Top = 31
-            Width = 175
-            Text = '165.00 deg'
-            UnitFamily = ufAngle
-            Options = [seoKeepTypedUnits]
-            TrackBarFactor = 2
-            Anchors = [akTop, akLeft, akRight]
-            BorderSpacing.Around = 6
-            ParentFont = False
-            TabOrder = 1
-          end
-          object lblRBSSolidAngle: TLabel
-            AnchorSideLeft.Control = divRBS
-            AnchorSideLeft.Side = asrBottom
-            AnchorSideTop.Control = seRBSSolidAngle
-            AnchorSideTop.Side = asrCenter
-            Left = 270
-            Height = 15
-            Top = 35
-            Width = 58
-            BorderSpacing.Around = 6
-            Caption = 'Solid angle'
-            ParentColor = False
-          end
-          object seRBSSolidAngle: TSciEdit
-            AnchorSideLeft.Control = lblRBSSolidAngle
-            AnchorSideLeft.Side = asrBottom
-            AnchorSideTop.Control = chkRBS
-            AnchorSideTop.Side = asrBottom
-            AnchorSideRight.Control = gbRBS
-            AnchorSideRight.Side = asrBottom
-            Left = 334
-            Height = 23
-            Top = 31
-            Width = 171
-            Text = '1.0000 msr'
-            UnitFamily = ufCustom
-            CustomUnits = 'sr'
-            Options = [seoScientificNotation, seoKeepTypedUnits]
-            TrackBarFactor = 2
-            Anchors = [akTop, akLeft, akRight]
-            BorderSpacing.Around = 6
-            ParentFont = False
-            TabOrder = 2
-          end
-          object lblRBSResolution: TLabel
-            AnchorSideLeft.Control = gbRBS
-            AnchorSideTop.Control = seRBSResolution
-            AnchorSideTop.Side = asrCenter
-            Left = 6
-            Height = 15
-            Top = 64
-            Width = 56
-            BorderSpacing.Around = 6
-            Caption = 'Resolution'
-            ParentColor = False
-          end
-          object seRBSResolution: TSciEdit
-            AnchorSideLeft.Control = lblRBSResolution
-            AnchorSideLeft.Side = asrBottom
-            AnchorSideTop.Control = seRBSAngle
-            AnchorSideTop.Side = asrBottom
-            AnchorSideRight.Control = divRBS
-            Left = 68
-            Height = 23
-            Hint = 'Energy [J] (Equivalents: N*m, W*s, kg*m^2/s^2, eV, Wh)'
-            Top = 60
-            Width = 172
-            Text = '15.000 keV'
-            UnitFamily = ufEnergy
-            Options = [seoScientificNotation, seoKeepTypedUnits]
-            TrackBarFactor = 2
-            Anchors = [akTop, akLeft, akRight]
-            BorderSpacing.Around = 6
-            ParentFont = False
-            TabOrder = 3
-          end
-          object lblRBSTilt: TLabel
-            AnchorSideLeft.Control = divRBS
-            AnchorSideLeft.Side = asrBottom
-            AnchorSideTop.Control = seRBSTilt
-            AnchorSideTop.Side = asrCenter
-            Left = 270
-            Height = 15
-            Top = 64
-            Width = 50
-            BorderSpacing.Around = 6
-            Caption = 'Target tilt'
-            ParentColor = False
-          end
-          object seRBSTilt: TSciEdit
-            AnchorSideLeft.Control = lblRBSTilt
-            AnchorSideLeft.Side = asrBottom
-            AnchorSideTop.Control = seRBSAngle
-            AnchorSideTop.Side = asrBottom
-            AnchorSideRight.Control = gbRBS
-            AnchorSideRight.Side = asrBottom
-            Left = 326
-            Height = 23
-            Hint = 'Angle [rad] (Equivalents: deg, °)'
-            Top = 60
-            Width = 179
-            Text = '0.0000 deg'
-            UnitFamily = ufAngle
-            Options = [seoKeepTypedUnits]
-            TrackBarFactor = 2
-            Anchors = [akTop, akLeft, akRight]
-            BorderSpacing.Around = 6
-            ParentFont = False
-            TabOrder = 4
-          end
-          object chkRBSScreening: TCheckBox
-            AnchorSideLeft.Control = gbRBS
-            AnchorSideTop.Control = seRBSResolution
-            AnchorSideTop.Side = asrBottom
-            Left = 6
-            Height = 19
-            Top = 89
-            Width = 179
-            BorderSpacing.Around = 6
-            Caption = 'Andersen screening correction'
-            Checked = True
-            State = cbChecked
-            TabOrder = 5
-          end
-          object divRBS: TDividerBevel
-            AnchorSideLeft.Control = gbRBS
-            AnchorSideLeft.Side = asrCenter
-            AnchorSideTop.Control = chkRBS
-            AnchorSideTop.Side = asrBottom
-            AnchorSideBottom.Control = chkRBSScreening
-            Left = 246
-            Height = 52
-            Top = 31
-            Width = 18
-            Anchors = [akTop, akLeft, akBottom]
-            BorderSpacing.Top = 6
-            BorderSpacing.Bottom = 6
-            Font.Style = [fsBold]
-            Orientation = trVertical
-            ParentFont = False
-          end
-        end
       end
       object spltBeamMaterials: TSplitter
         Left = 515
@@ -1679,7 +1492,7 @@ object PanelsFrame: TPanelsFrame
         Height = 548
         Top = 37
         Width = 704
-        AxisList = <        
+        AxisList = <
           item
             Grid.Color = clSilver
             Marks.LabelBrush.Style = bsClear
@@ -1687,7 +1500,7 @@ object PanelsFrame: TPanelsFrame
             Title.LabelFont.Orientation = 900
             Title.Visible = True
             Title.LabelBrush.Style = bsClear
-          end        
+          end
           item
             Grid.Color = clSilver
             Alignment = calBottom
@@ -1800,6 +1613,14 @@ object PanelsFrame: TPanelsFrame
         Height = 548
         Top = 37
         Width = 5
+      end
+    end
+    object tabRBS: TTabSheet
+      Caption = 'RBS'
+      ClientHeight = 585
+      ClientWidth = 1032
+      inline fraRBS: TRBSFrame
+        Align = alClient
       end
     end
     object tabOptions: TTabSheet
