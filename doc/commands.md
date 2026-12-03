@@ -374,7 +374,8 @@ SigmaCalc replace Rutherford for the projectile and target they describe:
 ```
 
 Only elastic scattering of the projectile is accepted (`(a,a)`, `(a,a0)`,
-`(4He,4He)`), as an energy distribution in `mb` (mb/sr) or `rr` (ratio to
+`(4He,4He)`, or EXFOR's `8-O-16(A,EL)8-O-16`, where `14-SI-0` is natural
+silicon), as an energy distribution in `mb` (mb/sr) or `rr` (ratio to
 Rutherford). The table is used as a ratio to Rutherford at the true
 scattering angle of each step, without the screening correction, and
 Rutherford with screening applies outside its energy range. A table for an

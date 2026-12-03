@@ -57,6 +57,18 @@ G4bool Nuclide(std::string aText, G4int& aZ, G4int& aA) {
     if (low == "p") { aZ = 1; aA = 1; return true; }
     if (low == "d") { aZ = 1; aA = 2; return true; }
     if (low == "t") { aZ = 1; aA = 3; return true; }
+    if (low == "he3") { aZ = 2; aA = 3; return true; }
+    // EXFOR form Z-SYM-A, with A = 0 for the natural element
+    const std::size_t d1 = aText.find('-'), d2 = aText.find('-', d1 + 1);
+    if (d1 != std::string::npos && d2 != std::string::npos && d1 > 0
+        && std::isdigit(static_cast<unsigned char>(aText[0]))) {
+        const std::string tail = aText.substr(d2 + 1);
+        std::size_t n = 0;
+        while (n < tail.size() && std::isdigit(static_cast<unsigned char>(tail[n]))) ++n;
+        if (n == 0) return false;
+        aText = (std::stoi(tail.substr(0, n)) > 0 ? tail.substr(0, n) : std::string())
+                + aText.substr(d1 + 1, d2 - d1 - 1);
+    }
     if (low.rfind("nat", 0) == 0) aText = aText.substr(3);
     std::size_t i = 0;
     while (i < aText.size() && std::isdigit(static_cast<unsigned char>(aText[i]))) ++i;
@@ -180,7 +192,11 @@ G4bool RBSCrossSection::Load(const G4String& aPath, const G4String& aTarget,
         out.erase(last + 1);
     }
     G4int z3 = 0, a3 = 0;
-    if (out.empty() || !Nuclide(out, z3, a3) || z3 != z1
+    // EXFOR writes elastic scattering as EL
+    if (Lower(out) == "el") { z3 = z1; a3 = a1; }
+    else if (out.empty() || !Nuclide(out, z3, a3)) z3 = -1;
+    // Same charge is not enough: (d,p) keeps Z = 1
+    if (z3 != z1 || (a1 > 0 && a3 > 0 && a3 != a1)
         || (!level.empty() && std::stoi(level) != 0)) {
         aError = "'" + reaction + "' is not elastic scattering of the projectile";
         return false;
