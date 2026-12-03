@@ -20,6 +20,7 @@ class G4UIcmdWithADouble;
 class G4UIcmdWithADoubleAndUnit;
 class G4UIcmdWithAString;
 class G4UIcommand;
+class G4UIcmdWithoutParameter;
 
 //==============================================================================
 
@@ -45,6 +46,10 @@ private:
     G4UIcmdWithADouble*        fResolutionSlopeCmd;
     G4UIcmdWithABool*          fStragglingCmd;
     G4UIcmdWithABool*          fIsotopesCmd;
+    G4UIdirectory*             fCrossSectionDir;
+    G4UIcommand*               fLoadCmd;
+    G4UIcmdWithoutParameter*   fListCmd;
+    G4UIcmdWithoutParameter*   fClearCmd;
 };
 
 //==============================================================================

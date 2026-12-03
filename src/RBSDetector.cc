@@ -57,6 +57,8 @@ constexpr G4double kMinAngleFraction = 0.5;
 struct StepStats {
     long n = 0;
     long wide = 0;
+    long tabled = 0;       // scatterings a table covered
+    long aboveTable = 0;   // scatterings above a table's top energy
     G4double dx = 0.;
     G4double width = 0.;
 };
@@ -227,6 +229,14 @@ RBSDetector::~RBSDetector() {
 
 void RBSDetector::BeginOfRun() {
     UpdateGeometry();
+    for (const RBSCrossSection& t : fTables) {
+        if (!fEnabled || std::abs(t.GetTheta() - fAngle) <= 2.*deg) continue;
+        G4ExceptionDescription ed;
+        ed << "The cross-section table for " << t.GetReaction() << " is for "
+           << t.GetTheta()/deg << " deg and the detector is at " << fAngle/deg
+           << " deg; its ratio to Rutherford is used at the detector angle.";
+        G4Exception("RBSDetector::BeginOfRun", "Strata_RBS_0002", JustWarning, ed);
+    }
     {
         // Every element of every layer has a partial spectrum, in layer order
         std::lock_guard<std::mutex> lock(fPartialMutex);
@@ -241,6 +251,8 @@ void RBSDetector::BeginOfRun() {
     std::lock_guard<std::mutex> lock(fStatsMutex);
     fStepsSeen = 0;
     fStepsWide = 0;
+    fTabled = 0;
+    fAboveTable = 0;
     fStepLengthSum = 0.;
     fWidthSum = 0.;
 }
@@ -258,12 +270,20 @@ void RBSDetector::EndOfRunWorker() {
     std::lock_guard<std::mutex> lock(fStatsMutex);
     fStepsSeen += s.n;
     fStepsWide += s.wide;
+    fTabled += s.tabled;
+    fAboveTable += s.aboveTable;
     fStepLengthSum += s.dx;
     fWidthSum += s.width;
 }
 
 // Warns when steps are too long for the detector resolution
 void RBSDetector::EndOfRunMaster() {
+    if (fEnabled && fTabled > 0 && fAboveTable > 0.01*fTabled) {
+        G4ExceptionDescription ed;
+        ed << G4int(100.*fAboveTable/fTabled + 0.5) << "% of the scatterings a cross-section "
+           << "table applies to came above its top energy; Rutherford was used for them.";
+        G4Exception("RBSDetector::EndOfRunMaster", "Strata_RBS_0003", JustWarning, ed);
+    }
     if (!fEnabled || fStepsSeen == 0) return;
     const G4double wideFraction = G4double(fStepsWide)/G4double(fStepsSeen);
     if (wideFraction < 0.1) return;
@@ -280,6 +300,45 @@ void RBSDetector::EndOfRunMaster() {
        << "/strata/stepMax " << Trimmed(G4BestUnit(advised, "Length"))
        << " or less keeps the blur below half the resolution.";
     G4Exception("RBSDetector::EndOfRunMaster", "Strata_RBS_0001", JustWarning, ed);
+}
+
+//==============================================================================
+
+G4bool RBSDetector::LoadCrossSection(const G4String& aPath, const G4String& aTarget,
+                                     G4String& aError) {
+    RBSCrossSection table;
+    if (!table.Load(aPath, aTarget, aError)) return false;
+    for (RBSCrossSection& t : fTables)
+        if (t.GetZ1() == table.GetZ1() && t.GetA1() == table.GetA1()
+            && t.GetZ2() == table.GetZ2() && t.GetA2() == table.GetA2()) {
+            t = table;
+            return true;
+        }
+    fTables.push_back(table);
+    return true;
+}
+
+void RBSDetector::ListCrossSections() const {
+    if (fTables.empty()) G4cout << "RBS: no cross-section tables; Rutherford everywhere" << G4endl;
+    for (const RBSCrossSection& t : fTables)
+        G4cout << "RBS: " << t.GetReaction() << " on " << t.TargetName() << ", "
+               << t.GetEmin()/keV << "-" << t.GetEmax()/keV << " keV at "
+               << t.GetTheta()/deg << " deg, from " << t.GetPath() << G4endl;
+}
+
+G4double RBSDetector::CrossSectionFactor(G4int aZ1, G4int aA1, G4double aM1, G4int aZ2,
+                                         G4int aA2, G4double aM2, G4double aEnergy,
+                                         G4double aTheta) const {
+    for (const RBSCrossSection& t : fTables) {
+        if (!t.Matches(aZ1, aA1, aZ2, aA2)) continue;
+        StepStats& st = Stats();
+        ++st.tabled;
+        G4double ratio = 1.;
+        if (t.Ratio(aEnergy, ratio)) return ratio;
+        if (aEnergy > t.GetEmax()) ++st.aboveTable;
+        break;
+    }
+    return fScreening ? AndersenScreening(aZ1, aM1, aZ2, aM2, aEnergy, aTheta) : 1.;
 }
 
 //==============================================================================
@@ -597,6 +656,8 @@ void RBSDetector::AccumulateStep(const G4Step* step) {
     const G4double z1 = proj->GetPDGCharge()/eplus;
     const G4double m1 = proj->GetPDGMass()/amu_c2;
     if (z1 <= 0.) return;
+    const G4int iz1 = G4int(std::lround(z1));
+    const G4int a1 = proj->GetBaryonNumber();
 
     const G4double xFront = fDetector->GetLayerXmin(0);
     const G4double depth = 0.5*(pre->GetPosition().x() + post->GetPosition().x()) - xFront;
@@ -624,21 +685,31 @@ void RBSDetector::AccumulateStep(const G4Step* step) {
     for (std::size_t j = 0; j < mat->GetNumberOfElements(); ++j) {
         const G4Element* el = (*elements)[j];
         const G4double z2 = el->GetZ();
+        const G4int iz2 = G4int(std::lround(z2));
         const G4int part = PartialIndex(layer, el);
 
         // The targets this element stands for: its isotopes, or one mean mass
-        std::vector<G4double> mass, density;
+        std::vector<G4double> mass, density, factor;
         const std::size_t nIso = el->GetNumberOfIsotopes();
+        const G4double* abundance = el->GetRelativeAbundanceVector();
         if (fIsotopes && nIso > 0) {
-            const G4double* abundance = el->GetRelativeAbundanceVector();
             for (std::size_t i = 0; i < nIso; ++i) {
                 if (abundance[i] <= 0.) continue;
-                mass.push_back(el->GetIsotope(i)->GetA()/(g/mole));
+                const G4Isotope* iso = el->GetIsotope(i);
+                mass.push_back(iso->GetA()/(g/mole));
                 density.push_back(nAtoms[j]*abundance[i]);
+                factor.push_back(CrossSectionFactor(iz1, a1, m1, iz2, iso->GetN(), mass.back(), e, theta));
             }
         } else {
             mass.push_back(el->GetA()/(g/mole));
             density.push_back(nAtoms[j]);
+            // Mean mass: the isotopes' factors, weighted by abundance
+            G4double f = 0.;
+            for (std::size_t i = 0; i < nIso; ++i)
+                f += abundance[i]*CrossSectionFactor(iz1, a1, m1, iz2, el->GetIsotope(i)->GetN(),
+                                                     el->GetIsotope(i)->GetA()/(g/mole), e, theta);
+            if (nIso == 0) f = CrossSectionFactor(iz1, a1, m1, iz2, 0, mass.back(), e, theta);
+            factor.push_back(f);
         }
 
         // Exit loss at the extreme kinematic factors, interpolated for the other isotopes
@@ -661,8 +732,7 @@ void RBSDetector::AccumulateStep(const G4Step* step) {
         for (std::size_t i = 0; i < mass.size(); ++i) {
             const G4double k = KinematicFactor(m1, mass[i], theta);
             if (k <= 0.) continue;
-            G4double sigma = RutherfordCrossSection(z1, m1, z2, mass[i], e, theta);
-            if (fScreening) sigma *= AndersenScreening(z1, m1, z2, mass[i], e, theta);
+            const G4double sigma = RutherfordCrossSection(z1, m1, z2, mass[i], e, theta)*factor[i];
             if (sigma <= 0.) continue;
 
             // What reaches the detector, per incident ion

@@ -32,6 +32,7 @@
 
 #include "globals.hh"
 #include "G4ThreeVector.hh"
+#include "RBSCrossSection.hh"
 
 #include <mutex>
 #include <vector>
@@ -73,6 +74,15 @@ public:
 
     // Writes energy, total and every partial spectrum as text columns
     G4bool WritePartials(const G4String& aPath) const;
+
+    // Non-Rutherford cross-sections from R33 files, replacing any for the same pair
+    G4bool LoadCrossSection(const G4String& aPath, const G4String& aTarget, G4String& aError);
+    void ClearCrossSections() { fTables.clear(); }
+    void ListCrossSections() const;
+
+    // Cross-section over unscreened Rutherford: a table's ratio, else the screening factor
+    G4double CrossSectionFactor(G4int aZ1, G4int aA1, G4double aM1, G4int aZ2, G4int aA2,
+                                G4double aM2, G4double aEnergy, G4double aTheta) const;
 
     // IBM: detector in the plane of beam and normal; Cornell: perpendicular to it
     enum Geometry { kIBM, kCornell };
@@ -184,6 +194,9 @@ private:
     // Layer holding position aX, or -1 outside the target
     G4int LayerAt(G4double aX) const;
 
+    // Loaded cross-section tables
+    std::vector<RBSCrossSection> fTables;
+
     // Partial spectra of this run, in order of first registration
     std::vector<Partial> fPartials;
     mutable std::mutex fPartialMutex;
@@ -192,6 +205,8 @@ private:
     std::mutex fStatsMutex;
     long      fStepsSeen = 0;
     long      fStepsWide = 0;
+    long      fTabled = 0;
+    long      fAboveTable = 0;
     G4double  fStepLengthSum = 0.;
     G4double  fWidthSum = 0.;
 };

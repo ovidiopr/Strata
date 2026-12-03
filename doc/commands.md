@@ -336,7 +336,8 @@ detector are not scored: such a projectile has been turned most of the way
 by a hard collision, and scoring it again would give a few steps weights a
 million times the nominal one.
 
-The cross-section is Rutherford's, with Andersen's screening correction.
+The cross-section is Rutherford's, with Andersen's screening correction,
+unless a table replaces it (below).
 With isotopes on, each isotope scatters at its own mass and abundance, so a
 thin Cu film shows separate 63Cu and 65Cu edges; with them off, an element
 scatters at its mean mass.
@@ -361,6 +362,26 @@ end of a run Strata reports (warning Strata_RBS_0001) when at least 10% of
 the steps spread over more than half the detector FWHM, and suggests a
 `/strata/stepMax` that would avoid it. For 2 MeV He in Si and 15 keV
 resolution, 10 nm is enough.
+
+**Non-Rutherford cross-sections.** Tables in the R33 format of IBANDL and
+SigmaCalc replace Rutherford for the projectile and target they describe:
+
+```
+/strata/rbs/crossSection/load o6aa0x.r33       # target from the file, e.g. 16O
+/strata/rbs/crossSection/load "my tables/O.r33" O   # every isotope of O
+/strata/rbs/crossSection/list
+/strata/rbs/crossSection/clear
+```
+
+Only elastic scattering of the projectile is accepted (`(a,a)`, `(a,a0)`,
+`(4He,4He)`), as an energy distribution in `mb` (mb/sr) or `rr` (ratio to
+Rutherford). The table is used as a ratio to Rutherford at the true
+scattering angle of each step, without the screening correction, and
+Rutherford with screening applies outside its energy range. A table for an
+angle more than 2° away from the detector's is used all the same, with a
+warning (Strata_RBS_0002), and so is a run in which more than 1% of the
+scatterings it covers come above its top energy (Strata_RBS_0003). Loading a
+table for a projectile and target already covered replaces the old one.
 
 **Partial spectra.** Every element of every layer has its own spectrum, the
 part of h1[80] it scatters, filled with the same energies and weights, so

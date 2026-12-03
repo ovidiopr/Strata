@@ -25,6 +25,7 @@
 // high because the beam does slow a little and the path through the film
 // is a little longer than its thickness; a per-cent tolerance covers it.
 
+#include "RBSCrossSection.hh"
 #include "RBSDetector.hh"
 
 #include "G4PhysicalConstants.hh"
@@ -32,6 +33,8 @@
 
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
 #include <string>
 
 namespace {
@@ -92,6 +95,14 @@ struct Target { const char* name; double z2; double m2; };
 
 const Target kTargets[] = {{"C",  6., 12.000},  {"Si", 14., 27.977},
                            {"Fe", 26., 55.935}, {"Au", 79., 196.967}};
+
+// Writes an R33 file to the temporary directory and returns its path
+std::string WriteR33(const std::string& aName, const std::string& aHeader, const std::string& aData) {
+    const std::string path = (std::filesystem::temp_directory_path() / aName).string();
+    std::ofstream out(path);
+    out << "Comment: strata_rbs_check\r\nVersion: R33\r\n" << aHeader << "Data:\r\n" << aData << "EndData:\r\n";
+    return path;
+}
 
 }  // namespace
 
@@ -163,6 +174,62 @@ int main() {
                std::acos(ibm.dot(beam)), theta, 1e-12);
     CheckClose("both at the scattering angle from the beam (Cornell)",
                std::acos(cornell.dot(beam)), theta, 1e-12);
+
+    // R33 cross-section tables
+    {
+        const std::string head = "Reaction: 16O(a,a0)16O\r\nDistribution: Energy\r\n"
+            "Masses: 4.0026, 15.9949, 4.0026, 15.9949\r\nZeds: 2, 8, 2, 8\r\nTheta: 170\r\n"
+            "Sigfactors: 1.0, 0.0\r\nEnfactors: 1.0, 0.0, 0.0, 0.0\r\n";
+        RBSCrossSection t;
+        G4String error;
+        const bool ok = t.Load(WriteR33("rr.r33", head + "Units: rr\r\n",
+                               "500, 0, 1.0, 0\r\n1000, 0, 1.2, 0\r\n1000, 0, 1.4, 0\r\n2000, 0, 2.3, 0\r\n"), "", error);
+        Check("rr table loads", ok, error);
+        G4double r = 0.;
+        Check("duplicate energies are averaged", t.Ratio(1.*MeV, r) && std::abs(r - 1.3) < 1e-12);
+        Check("and interpolated linearly", t.Ratio(1.5*MeV, r) && std::abs(r - 1.8) < 1e-12);
+        Check("nothing outside the table", !t.Ratio(0.4*MeV, r) && !t.Ratio(2.1*MeV, r));
+        Check("16O table matches 4He on 16O only", t.Matches(2, 4, 8, 16) && !t.Matches(2, 4, 8, 17)
+              && !t.Matches(1, 1, 8, 16) && t.TargetName() == "16O");
+
+        RBSCrossSection all;
+        Check("a target override covers the element", all.Load(WriteR33("rr.r33", head + "Units: rr\r\n",
+              "500 0 1.0 0\r\n2000 0 2.0 0\r\n"), "O", error) && all.Matches(2, 4, 8, 17) && all.GetA2() == 0);
+
+        // mb at 165 deg, twice Rutherford, with the masses in either order
+        const G4double e1 = 1.*MeV, e2 = 3.*MeV, th = 165.*deg;
+        char data[200];
+        std::snprintf(data, sizeof data, "1000 0 %.10g 0\r\n3000 0 %.10g 0\r\n",
+                      2.*RBSDetector::RutherfordCrossSection(2, 4.0026, 8, 15.9949, e1, th)/millibarn,
+                      2.*RBSDetector::RutherfordCrossSection(2, 4.0026, 8, 15.9949, e2, th)/millibarn);
+        std::string mb = head + "Units: mb\r\n";
+        mb.replace(mb.find("Theta: 170"), 10, "Theta: 165");
+        RBSCrossSection m;
+        Check("mb table loads", m.Load(WriteR33("mb.r33", mb, data), "", error), error);
+        G4double r1 = 0., r2 = 0.;
+        m.Ratio(e1, r1);
+        m.Ratio(e2, r2);
+        CheckClose("mb table becomes a ratio to Rutherford", r1, 2., 1e-9);
+        CheckClose("at every energy", r2, 2., 1e-9);
+        std::string swapped = mb;
+        swapped.replace(swapped.find("4.0026, 15.9949"), 15, "15.9949, 4.0026");
+        RBSCrossSection w;
+        w.Load(WriteR33("mbs.r33", swapped, data), "", error);
+        w.Ratio(e1, r1);
+        CheckClose("masses in either order", r1, 2., 1e-9);
+
+        RBSCrossSection bad;
+        std::string inel = head;
+        inel.replace(inel.find("(a,a0)"), 6, "(a,a1)");
+        Check("inelastic scattering is refused", !bad.Load(WriteR33("x.r33", inel + "Units: rr\r\n", "1 0 1 0\r\n2 0 1 0\r\n"), "", error));
+        Check("unknown units are refused", !bad.Load(WriteR33("x.r33", head + "Units: b\r\n", "1 0 1 0\r\n2 0 1 0\r\n"), "", error));
+        std::string en = head;
+        en.replace(en.find("Enfactors: 1.0, 0.0"), 19, "Enfactors: 1.0, 5.0");
+        Check("energy offsets are refused", !bad.Load(WriteR33("x.r33", en + "Units: rr\r\n", "1 0 1 0\r\n2 0 1 0\r\n"), "", error));
+        std::string ang = head;
+        ang.replace(ang.find("Distribution: Energy"), 20, "Distribution: Angle ");
+        Check("angular distributions are refused", !bad.Load(WriteR33("x.r33", ang + "Units: rr\r\n", "1 0 1 0\r\n2 0 1 0\r\n"), "", error));
+    }
 
     std::printf("\n%d checks, %d failures\n", gChecks, gFailures);
     std::printf(gFailures == 0 ? "PASSED\n" : "FAILED\n");

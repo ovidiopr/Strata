@@ -16,6 +16,7 @@
 #include "G4UIcmdWithADoubleAndUnit.hh"
 #include "G4UIcmdWithAString.hh"
 #include "G4UIcommand.hh"
+#include "G4UIcmdWithoutParameter.hh"
 #include "G4UIdirectory.hh"
 #include "G4UIparameter.hh"
 
@@ -128,6 +129,34 @@ RBSMessenger::RBSMessenger(RBSDetector* rbs)
     fIsotopesCmd->SetDefaultValue(true);
     fIsotopesCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
     fIsotopesCmd->SetToBeBroadcasted(false);
+
+    fCrossSectionDir = new G4UIdirectory("/strata/rbs/crossSection/");
+    fCrossSectionDir->SetGuidance("Non-Rutherford cross-sections from R33 files (IBANDL, SigmaCalc).");
+
+    fLoadCmd = new G4UIcommand("/strata/rbs/crossSection/load", this);
+    fLoadCmd->SetGuidance("Use an R33 table for elastic scattering of its projectile on its target.");
+    fLoadCmd->SetGuidance("The target is the file's unless given, e.g. O (every isotope) or 16O.");
+    fLoadCmd->SetGuidance("Its ratio to Rutherford is used at the true scattering angle.");
+    {
+        auto* file = new G4UIparameter("file", 's', false);
+        file->SetGuidance("R33 file; quote a path with spaces");
+        fLoadCmd->SetParameter(file);
+        auto* target = new G4UIparameter("target", 's', true);
+        target->SetDefaultValue("");
+        fLoadCmd->SetParameter(target);
+    }
+    fLoadCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fLoadCmd->SetToBeBroadcasted(false);
+
+    fListCmd = new G4UIcmdWithoutParameter("/strata/rbs/crossSection/list", this);
+    fListCmd->SetGuidance("Print the loaded cross-section tables.");
+    fListCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fListCmd->SetToBeBroadcasted(false);
+
+    fClearCmd = new G4UIcmdWithoutParameter("/strata/rbs/crossSection/clear", this);
+    fClearCmd->SetGuidance("Discard every table: Rutherford everywhere.");
+    fClearCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fClearCmd->SetToBeBroadcasted(false);
 }
 
 //==============================================================================
@@ -144,6 +173,10 @@ RBSMessenger::~RBSMessenger() {
     delete fResolutionSlopeCmd;
     delete fStragglingCmd;
     delete fIsotopesCmd;
+    delete fLoadCmd;
+    delete fListCmd;
+    delete fClearCmd;
+    delete fCrossSectionDir;
     delete fRBSDir;
 }
 
@@ -182,6 +215,36 @@ void RBSMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         fRBS->SetStraggling(fStragglingCmd->GetNewBoolValue(newValue));
     else if (command == fIsotopesCmd)
         fRBS->SetIsotopes(fIsotopesCmd->GetNewBoolValue(newValue));
+    else if (command == fLoadCmd) {
+        // The file may be quoted, the optional target follows it
+        G4String file, target;
+        std::string rest = newValue;
+        const std::size_t start = rest.find_first_not_of(' ');
+        if (start != std::string::npos && rest[start] == '"') {
+            const std::size_t end = rest.find('"', start + 1);
+            file = rest.substr(start + 1, end == std::string::npos ? std::string::npos : end - start - 1);
+            rest = (end == std::string::npos) ? "" : rest.substr(end + 1);
+        } else {
+            std::istringstream is(rest);
+            is >> file;
+            std::getline(is, rest);
+        }
+        std::istringstream is(rest);
+        is >> target;
+        if (target == "\"\"") target = "";
+        G4String error;
+        if (!fRBS->LoadCrossSection(file, target, error)) {
+            G4ExceptionDescription ed;
+            ed << "could not use the cross-section table " << file << ": " << error;
+            command->CommandFailed(ed);
+        } else {
+            fRBS->ListCrossSections();
+        }
+    }
+    else if (command == fListCmd)
+        fRBS->ListCrossSections();
+    else if (command == fClearCmd)
+        fRBS->ClearCrossSections();
 }
 
 //==============================================================================
