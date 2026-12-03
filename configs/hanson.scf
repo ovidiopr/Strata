@@ -16,7 +16,7 @@
   <spectra>
     <spectrum id="22" fcn="" max="30" min="0" bins="120" unit="deg"/>
   </spectra>
-  <commands stage="preinit">/control/cout/ignoreThreadsExcept 0
+  <commands stage="start">/control/cout/ignoreThreadsExcept 0
 </commands>
   <commands stage="beam">/strata/gun/setDefault
 </commands>

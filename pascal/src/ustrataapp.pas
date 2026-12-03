@@ -105,7 +105,7 @@ begin
   if AFileName = '' then Exit;
   if FindFirst(AFileName, faAnyFile, sr) = 0 then
   try
-    Result := IntToStr(sr.Time) + ':' + IntToStr(sr.Size);
+    Result := FloatToStr(sr.TimeStamp) + ':' + IntToStr(sr.Size);
   finally
     FindClose(sr);
   end;

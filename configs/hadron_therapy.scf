@@ -22,7 +22,7 @@
     <spectrum id="2" fcn="" max="90" min="80" bins="100" unit="mm"/>
     <spectrum id="3" fcn="" max="90" min="80" bins="100" unit="mm"/>
   </spectra>
-  <commands stage="preinit">/tracking/verbose 0
+  <commands stage="start">/tracking/verbose 0
 </commands>
   <commands stage="run">/run/printProgress 100
 </commands>

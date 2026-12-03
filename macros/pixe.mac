@@ -3,6 +3,7 @@
 /control/cout/ignoreThreadsExcept 0
 /control/verbose 2
 /run/verbose 1
+/tracking/verbose 0
 #
 /strata/geometry/setSizeYZ 50 um
 #
@@ -57,6 +58,5 @@
 /analysis/h1/set 66 200 0.01 20 keV log10 #pixe
 /analysis/h1/setAscii 66
 #
-/tracking/verbose 0
 /run/printProgress 10000 
 /run/beamOn 100000

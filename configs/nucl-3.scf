@@ -19,7 +19,7 @@
   </beam>
   <physics list="local"/>
   <spectra/>
-  <commands stage="preinit">/tracking/verbose 0
+  <commands stage="start">/tracking/verbose 0
 </commands>
   <commands stage="run">/run/printProgress 1000
 </commands>

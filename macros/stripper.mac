@@ -4,6 +4,7 @@
 /control/cout/ignoreThreadsExcept 0
 /control/verbose 2
 /run/verbose 2
+/tracking/verbose 0
 #
 /strata/geometry/setSizeYZ 1 m
 #
@@ -25,7 +26,6 @@
 /strata/gun/charge -2
 /gun/energy 100 MeV
 #
-/tracking/verbose 0
 #
 /strata/EField/setValue 5 0 0 megavolt/m
 #

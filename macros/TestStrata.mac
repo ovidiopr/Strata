@@ -5,6 +5,7 @@
 #
 /control/verbose 1
 /run/verbose 1
+/tracking/verbose 0
 #
 /strata/geometry/setSizeYZ 20 um
 #
@@ -77,6 +78,5 @@
 /gun/energy 0.8 MeV
 /strata/stepMax 1 nm
 /run/setCut 1 nm
-/tracking/verbose 0
 /run/beamOn 1000
 #

@@ -6,6 +6,7 @@
 #
 /control/verbose 2
 /run/verbose 2
+/control/saveHistory
 #
 /strata/geometry/setSizeYZ 6 um
 #
@@ -23,7 +24,6 @@
 /strata/physics/addPhysics neutron_tracking
 #
 /control/verbose 2
-/control/saveHistory
 /run/verbose 2
 #
 # Save track information to files

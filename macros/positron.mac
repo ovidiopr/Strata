@@ -4,6 +4,7 @@
 /control/cout/ignoreThreadsExcept 0
 /control/verbose 1
 /run/verbose 1
+/tracking/verbose 0
 #
 /strata/geometry/setSizeYZ 1 m
 #
@@ -30,7 +31,6 @@
 /analysis/h1/setAscii 12
 /analysis/h1/setAscii 14
 #
-/tracking/verbose 0
 #
 /run/beamOn 10000
 #

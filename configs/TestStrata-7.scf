@@ -14,10 +14,11 @@
   </beam>
   <physics list="standard_opt3"/>
   <spectra/>
+  <commands stage="start">/tracking/verbose 0
+</commands>
   <commands stage="beam">/analysis/setActivation false
 </commands>
   <commands stage="run">/run/printProgress 1000
-/tracking/verbose 0
 </commands>
   <output folder="" fileName="strata"/>
 </strata-configuration>

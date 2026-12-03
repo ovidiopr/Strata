@@ -34,7 +34,7 @@
     <spectrum id="2" fcn="" max="1400" min="0" bins="200" unit="nm"/>
     <spectrum id="3" fcn="" max="1400" min="0" bins="200" unit="nm"/>
   </spectra>
-  <commands stage="preinit">/control/saveHistory
+  <commands stage="start">/control/saveHistory
 </commands>
   <commands stage="run">/analysis/h1/setAscii 1
 /analysis/h1/setAscii 2

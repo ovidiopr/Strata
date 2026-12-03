@@ -604,8 +604,20 @@ var
   config: TStrataConfig;
   unknown: TStringList;
   docName, path: String;
+  cmds: TStrataMacroCommands;
+  i, beams: Integer;
 begin
   docName := actExportConfig.Dialog.FileName;
+  // A configuration holds one beam, so the settings at the last run are the ones kept
+  beams := 0;
+  cmds := StrataParseMacro(synMacro.Lines);
+  for i := 0 to High(cmds) do
+    if cmds[i].Kind = mkBeamOn then Inc(beams);
+  if (beams > 1) and (MessageDlg('Strata', Format('The macro runs %d beams (/run/beamOn), '
+      + 'but a configuration holds only one: it will keep the settings in force at the '
+      + 'last run, and the earlier beams are dropped.' + LineEnding + LineEnding
+      + 'Export it anyway?', [beams]), mtWarning, [mbYes, mbCancel], 0) <> mrYes) then
+    Exit;
   config := TStrataConfig.Create;
   unknown := TStringList.Create;
   path := GetTempFileName(GetTempDir, 'strata');

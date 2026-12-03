@@ -531,6 +531,27 @@ begin
     end;
     ref.Commands[stStart].Clear;
 
+    { --- an element stored as G4_Si by an earlier picker is read as Si ---- }
+    macro.Text := '<?xml version="1.0"?>' + LineEnding
+      + '<strata-configuration version="1"><materials>' + LineEnding
+      + '<material name="OldPick" density="2.33" densityUnit="g/cm3" composition="massFractions">' + LineEnding
+      + '<constituent kind="element" name="G4_Si" amount="0.5"/>' + LineEnding
+      + '<constituent kind="material" name="G4_Si" amount="0.5"/>' + LineEnding
+      + '</material></materials></strata-configuration>';
+    macro.SaveToFile(xmlFile);
+    back := TStrataConfig.Create;
+    try
+      back.LoadFromXML(xmlFile);
+      Check('the old element file has its material', Length(back.Materials) = 1);
+      if Length(back.Materials) = 1 then
+      begin
+        CheckStr('an element G4_Si is read as Si', 'Si', back.Materials[0].Parts[0].Name);
+        CheckStr('a material G4_Si is left alone', 'G4_Si', back.Materials[0].Parts[1].Name);
+      end;
+    finally
+      back.Free;
+    end;
+
     { --- the electric field, which excludes the magnetic one ----------
 
       Both setups install themselves on the one global field manager, so a

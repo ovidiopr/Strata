@@ -18,12 +18,12 @@
     <spectrum id="12" fcn="" max="5" min="0" bins="100" unit="MeV"/>
     <spectrum id="14" fcn="" max="1" min="-4" bins="100" unit="MeV"/>
   </spectra>
-  <commands stage="preinit">/control/cout/ignoreThreadsExcept 0
+  <commands stage="start">/control/cout/ignoreThreadsExcept 0
+/tracking/verbose 0
 </commands>
   <commands stage="run">/analysis/h1/setAscii 10
 /analysis/h1/setAscii 12
 /analysis/h1/setAscii 14
-/tracking/verbose 0
 </commands>
   <output folder="" fileName="positron"/>
 </strata-configuration>

@@ -21,7 +21,7 @@
     <optional name="neutron_tracking"/>
   </physics>
   <spectra/>
-  <commands stage="preinit">/control/saveHistory
+  <commands stage="start">/control/saveHistory
 </commands>
   <output folder="" fileName="strata"/>
 </strata-configuration>

@@ -17,7 +17,7 @@
     <spectrum id="24" fcn="" max="5" min="-5" bins="100" unit="mm"/>
     <spectrum id="25" fcn="" max="10" min="0" bins="100" unit="mm"/>
   </spectra>
-  <commands stage="preinit">/control/cout/ignoreThreadsExcept 0
+  <commands stage="start">/control/cout/ignoreThreadsExcept 0
 </commands>
   <commands stage="beam">/strata/gun/setDefault
 </commands>

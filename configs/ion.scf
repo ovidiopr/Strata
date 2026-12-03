@@ -14,9 +14,8 @@
   </beam>
   <physics list="standard_opt0"/>
   <spectra/>
-  <commands stage="preinit">/control/cout/ignoreThreadsExcept 0
-</commands>
-  <commands stage="run">/tracking/verbose 0
+  <commands stage="start">/control/cout/ignoreThreadsExcept 0
+/tracking/verbose 0
 </commands>
   <output folder="" fileName="strata"/>
 </strata-configuration>

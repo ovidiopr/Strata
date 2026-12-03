@@ -1108,6 +1108,11 @@ begin
               Materials[i].Parts[p].Kind :=
                 Get(TDOMElement(part), 'kind', 'material');
               Materials[i].Parts[p].Name := Get(TDOMElement(part), 'name', '');
+              // Earlier versions stored a picked element as G4_Si, which Geant4 refuses
+              if SameText(Materials[i].Parts[p].Kind, 'element')
+                 and (Copy(Materials[i].Parts[p].Name, 1, 3) = 'G4_')
+                 and (Length(Materials[i].Parts[p].Name) <= 5) then
+                Delete(Materials[i].Parts[p].Name, 1, 3);
               Materials[i].Parts[p].Amount :=
                 GetNum(TDOMElement(part), 'amount', 0);
             end;

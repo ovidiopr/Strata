@@ -6,6 +6,7 @@
 #
 /control/verbose 2
 /run/verbose 2
+/control/saveHistory
 #
 /strata/geometry/setSizeYZ 1 um
 #
@@ -45,7 +46,6 @@
 /strata/physics/addPhysics binary_ion
 #
 /control/verbose 2
-/control/saveHistory
 /run/verbose 2
 #
 /run/initialize
