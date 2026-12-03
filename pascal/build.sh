@@ -69,6 +69,12 @@ build_tests() {
         "$HERE/tests/StrataCommandsCheck.pas" > "$OUT/StrataCommandsCheck.buildlog" 2>&1 \
         || { tail -20 "$OUT/StrataCommandsCheck.buildlog"; exit 1; }
     echo "   $OUT/StrataCommandsCheck"
+
+    "$FPC" -MObjFPC -Scghi -O2 \
+        -Fu"$HERE/src" -FU"$OUT" -FE"$OUT" \
+        "$HERE/tests/StrataIbandlCheck.pas" > "$OUT/StrataIbandlCheck.buildlog" 2>&1 \
+        || { tail -20 "$OUT/StrataIbandlCheck.buildlog"; exit 1; }
+    echo "   $OUT/StrataIbandlCheck"
 }
 
 build_gui() {

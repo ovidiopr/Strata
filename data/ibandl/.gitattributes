@@ -1,0 +1,3 @@
+# IBANDL tables are kept byte for byte as released
+*.r33 binary
+*.R33 binary

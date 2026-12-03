@@ -369,6 +369,8 @@ type
     function ConfigText: String;
     function ConfigModified: Boolean;
     procedure ApplyRBS;
+    function RBSSetupQuery(out AParticle: String; out AIonZ, AIonA: Integer;
+      out AEnergy: Double; AElements: TStrings): Boolean;
     procedure SetEngine(AEngine: TStrataEngine);
     procedure ApplyDamage;
     procedure DamageFromGrid;
@@ -593,6 +595,7 @@ var
 begin
   inherited Create(AOwner);
   fraRBS.OnEnabledChange := @RBSEnabledChange;
+  fraRBS.OnSetupQuery := @RBSSetupQuery;
   FConfig := TStrataConfig.Create;
   FMaterialNames := TStringList.Create;
   FMaterialNames.Sorted := True;
@@ -2777,6 +2780,29 @@ end;
 procedure TPanelsFrame.ApplyRBS;
 begin
   fraRBS.Apply;
+end;
+
+// The beam as the pages show it, and the elements of every layer as the engine built them
+function TPanelsFrame.RBSSetupQuery(out AParticle: String; out AIonZ, AIonA: Integer;
+  out AEnergy: Double; AElements: TStrings): Boolean;
+var
+  i, k: Integer;
+  comp: TStrataElementArray;
+begin
+  ConfigFromWidgets;
+  AParticle := FConfig.Particle;
+  AIonZ := FConfig.IonZ;
+  AIonA := FConfig.IonA;
+  AEnergy := FConfig.Energy*StrataUnitFactor(sqEnergy, FConfig.EnergyUnit)
+             /StrataUnitFactor(sqEnergy, 'keV');
+  Result := (FEngine <> nil) and FEngine.IsOpen;
+  if not Result then Exit;
+  for i := 0 to High(FConfig.Layers) do
+  begin
+    comp := FEngine.MaterialComposition(FConfig.Layers[i].Material);
+    for k := 0 to High(comp) do
+      if AElements.IndexOf(IntToStr(comp[k].Z)) < 0 then AElements.Add(IntToStr(comp[k].Z));
+  end;
 end;
 
 procedure TPanelsFrame.SetEngine(AEngine: TStrataEngine);

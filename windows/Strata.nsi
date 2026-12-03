@@ -100,6 +100,8 @@ Section "!${PRODUCT_NAME}" SEC01
   File "${BUILD_DIR}\${ENGINE_NAME}"
   File "${BUILD_DIR}\${DEDX_NAME}"
   File "..\images\strata.ico"
+  ; The IBANDL cross-section tables for RBS
+  File /r "..\data\ibandl"
 
   ; The window looks for the backend next to its own executable first and
   ; the backend looks for the engine next to itself, so the three above are
@@ -199,6 +201,7 @@ Section Uninstall
 
   RMDir "$INSTDIR\macros"
   RMDir "$INSTDIR\configs"
+  RMDir /r "$INSTDIR\ibandl"
   RMDir "$SMPROGRAMS\${PRODUCT_NAME}"
   RMDir "$INSTDIR"
 

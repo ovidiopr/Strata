@@ -154,7 +154,14 @@ The left side sets up the detector; the right side shows the spectrum.
   own masses rather than at the element's mean mass.
 * **Non-Rutherford cross-sections (R33)**: one file per row, with the
   target element or isotope (empty for the file's own). **Add...** takes
-  several files at once.
+  several files at once. **Suggest from IBANDL...** lists the IBANDL tables
+  installed with Strata for the beam particle and the elements of the
+  layers (it needs a running engine), with the angle, the energy range and
+  the source of each. For each isotope it ticks the table closest to the
+  detector angle, within 2°, that covers the beam energy; a table for the
+  natural element only when no isotope has one. The ticked tables replace
+  earlier IBANDL rows for the same target and are kept as
+  `ibandl:<folder>/<file>`.
 * **Comparison with a measured spectrum**: **Measured spectrum...** reads a text file
   of counts per channel, as one column or as a channel column followed by
   data columns (blanks, tabs, commas or semicolons; a first line of words

@@ -369,9 +369,19 @@ SigmaCalc replace Rutherford for the projectile and target they describe:
 ```
 /strata/rbs/crossSection/load o6aa0x.r33       # target from the file, e.g. 16O
 /strata/rbs/crossSection/load "my tables/O.r33" O   # every isotope of O
+/strata/rbs/crossSection/load ibandl:o6a/o6aa0x.r33  # a table installed with Strata
 /strata/rbs/crossSection/list
 /strata/rbs/crossSection/clear
 ```
+
+Strata installs the elastic-scattering tables of IBANDL (CC BY 4.0, see
+[data/ibandl/README.md](../data/ibandl/README.md)); `ibandl:<folder>/<file>`
+names one of them, so a macro works wherever Strata is installed. They are
+in `/usr/share/strata/ibandl` on Linux, `StrataGUI.app/Contents/Resources/ibandl`
+on macOS and the `ibandl` folder of the installation on Windows; the
+environment variable `STRATA_IBANDL` points elsewhere. `index.tsv` there
+lists what each table covers, and `/strata/rbs/crossSection/list` says which
+folder is in use.
 
 Only elastic scattering of the projectile is accepted (`(a,a)`, `(a,a0)`,
 `(4He,4He)`, or EXFOR's `8-O-16(A,EL)8-O-16`, where `14-SI-0` is natural

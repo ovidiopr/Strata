@@ -20,6 +20,10 @@ type
 
   { TRBSFrame }
 
+  // Beam particle, ion Z and A, energy in keV and the Z of every element in the layers
+  TRBSSetupQuery = function(out AParticle: String; out AIonZ, AIonA: Integer;
+    out AEnergy: Double; AElements: TStrings): Boolean of object;
+
   TRBSFrame = class(TFrame)
     sbRBSSettings: TScrollBox;
     chkRBS: TCheckBox;
@@ -49,6 +53,7 @@ type
     pnlRBSTableButtons: TPanel;
     btnRBSAddTable: TButton;
     btnRBSRemoveTable: TButton;
+    btnRBSSuggest: TButton;
     gbRBSCompare: TGroupBox;
     btnRBSMeasured: TButton;
     edRBSMeasured: TEdit;
@@ -85,6 +90,7 @@ type
     procedure chkRBSChange(Sender: TObject);
     procedure btnRBSAddTableClick(Sender: TObject);
     procedure btnRBSRemoveTableClick(Sender: TObject);
+    procedure btnRBSSuggestClick(Sender: TObject);
     procedure btnRBSMeasuredClick(Sender: TObject);
     procedure btnRBSFitClick(Sender: TObject);
     procedure btnRBSRefreshClick(Sender: TObject);
@@ -94,6 +100,7 @@ type
     FEngine: TStrataEngine;
     FRunning: Boolean;
     FOnEnabledChange: TNotifyEvent;
+    FOnSetupQuery: TRBSSetupQuery;
     // The measured file: channel numbers and its data columns
     FMeasChannel: array of Double;
     FMeasColumns: array of array of Double;
@@ -127,9 +134,14 @@ type
     procedure Refresh(ARunning: Boolean);
     procedure Clear;
     property OnEnabledChange: TNotifyEvent read FOnEnabledChange write FOnEnabledChange;
+    // Asked for the beam and the elements of the layers when tables are suggested
+    property OnSetupQuery: TRBSSetupQuery read FOnSetupQuery write FOnSetupQuery;
   end;
 
 implementation
+
+uses
+  ButtonPanel, uStrataIbandl;
 
 {$R *.lfm}
 
@@ -189,6 +201,7 @@ begin
   sgRBSTables.Enabled := on_;
   btnRBSAddTable.Enabled := on_;
   btnRBSRemoveTable.Enabled := on_ and (sgRBSTables.RowCount > 1);
+  btnRBSSuggest.Enabled := on_;
   // The comparison works on what is already there, run or no run
   btnRBSMeasured.Enabled := True;
   edRBSMeasured.Enabled := True;
@@ -373,6 +386,154 @@ procedure TRBSFrame.btnRBSRemoveTableClick(Sender: TObject);
 begin
   if sgRBSTables.Row < 1 then Exit;
   sgRBSTables.DeleteRow(sgRBSTables.Row);
+  UpdateState(FRunning);
+end;
+
+// Lists the IBANDL tables for the beam and the sample, the best one for each isotope ticked
+procedure TRBSFrame.btnRBSSuggestClick(Sender: TObject);
+const
+  colUse = 0; colTarget = 1; colAngle = 2; colRange = 3; colCovers = 4; colPoints = 5;
+  colUnits = 6; colSource = 7; colFile = 8;
+  kTitles: array[0..8] of String = ('Use', 'Target', 'Angle (deg)', 'Energy (keV)',
+    'Covers the beam', 'Points', 'Units', 'Source', 'File');
+var
+  particle, folder, f: String;
+  ionZ, ionA, z1, a1, i, k, r: Integer;
+  energy, theta: Double;
+  elements: TStringList;
+  zs: array of Integer;
+  tables: TStrataIbandlTables;
+  cands: TStrataIbandlCandidates;
+  chosen: array of Integer;
+  dlg: TForm;
+  info: TLabel;
+  grid: TStringGrid;
+  buttons: TButtonPanel;
+  col: TGridColumn;
+  t: TStrataIbandlTable;
+  same: Boolean;
+begin
+  folder := StrataIbandlFolder([ExtractFilePath(ParamStr(0)),
+                                ExtractFilePath(GetEnvironmentVariable('STRATA_ENGINE'))]);
+  if (folder = '') or not StrataLoadIbandlIndex(folder, tables) then
+  begin
+    MessageDlg('Strata', 'The IBANDL tables were not found. They are installed with Strata; '
+               + 'STRATA_IBANDL can point to their folder.', mtError, [mbOK], 0);
+    Exit;
+  end;
+
+  elements := TStringList.Create;
+  try
+    if not (Assigned(FOnSetupQuery) and FOnSetupQuery(particle, ionZ, ionA, energy, elements)) then
+    begin
+      MessageDlg('Strata', 'Start the engine first: it tells which elements the layers contain.',
+                 mtInformation, [mbOK], 0);
+      Exit;
+    end;
+    if not StrataIbandlProjectile(particle, ionZ, ionA, z1, a1) then
+    begin
+      MessageDlg('Strata', 'IBANDL has no elastic-scattering tables for a ' + particle + ' beam.',
+                 mtInformation, [mbOK], 0);
+      Exit;
+    end;
+    SetLength(zs, elements.Count);
+    for i := 0 to elements.Count - 1 do zs[i] := StrToIntDef(elements[i], 0);
+  finally
+    elements.Free;
+  end;
+
+  theta := ReadRef(seRBSAngle, sqAngle, 165);
+  cands := StrataIbandlCandidates(tables, z1, a1, zs, energy, theta);
+  if Length(cands) = 0 then
+  begin
+    MessageDlg('Strata', 'IBANDL has no table for this beam on the elements of the layers.',
+               mtInformation, [mbOK], 0);
+    Exit;
+  end;
+
+  dlg := TForm.CreateNew(nil);
+  try
+    dlg.Caption := 'Cross-sections from IBANDL';
+    dlg.Position := poScreenCenter;
+    dlg.Width := 980;
+    dlg.Height := 480;
+    info := TLabel.Create(dlg);
+    info.Parent := dlg;
+    info.Align := alTop;
+    info.BorderSpacing.Around := 8;
+    info.WordWrap := True;
+    info.Caption := Format('%s, %s keV, detector at %s deg. Ticked: for each isotope, the table '
+      + 'closest in angle, within %s deg, that covers the beam energy. A table for the natural '
+      + 'element is only ticked when no isotope of it has one.',
+      [particle, StrataNumToText(energy), StrataNumToText(theta), StrataNumToText(kStrataIbandlMaxAngle)]);
+    buttons := TButtonPanel.Create(dlg);
+    buttons.Parent := dlg;
+    buttons.ShowButtons := [pbOK, pbCancel];
+    grid := TStringGrid.Create(dlg);
+    grid.Parent := dlg;
+    grid.Align := alClient;
+    grid.BorderSpacing.Around := 8;
+    grid.FixedCols := 0;
+    grid.Options := grid.Options + [goEditing, goColSizing];
+    for k := 0 to High(kTitles) do
+    begin
+      col := grid.Columns.Add;
+      col.Title.Caption := kTitles[k];
+      col.ReadOnly := k <> colUse;
+      if k = colUse then col.ButtonStyle := cbsCheckboxColumn;
+    end;
+    grid.RowCount := Length(cands) + 1;
+    for i := 0 to High(cands) do
+    begin
+      t := tables[cands[i].Index];
+      r := i + 1;
+      if cands[i].Suggested then grid.Cells[colUse, r] := '1' else grid.Cells[colUse, r] := '0';
+      grid.Cells[colTarget, r] := StrataIbandlTargetName(t);
+      grid.Cells[colAngle, r] := StrataNumToText(t.Theta);
+      grid.Cells[colRange, r] := StrataNumToText(t.EMin) + ' - ' + StrataNumToText(t.EMax);
+      if cands[i].Covers then grid.Cells[colCovers, r] := 'yes' else grid.Cells[colCovers, r] := 'no';
+      grid.Cells[colPoints, r] := IntToStr(t.Points);
+      grid.Cells[colUnits, r] := t.Units;
+      grid.Cells[colSource, r] := t.Source;
+      grid.Cells[colFile, r] := t.Path;
+    end;
+    grid.AutoSizeColumns;
+    if grid.Columns[colSource].Width > 320 then grid.Columns[colSource].Width := 320;
+    if dlg.ShowModal <> mrOK then Exit;
+
+    chosen := nil;
+    for i := 0 to High(cands) do
+      if grid.Cells[colUse, i + 1] = '1' then
+      begin
+        SetLength(chosen, Length(chosen) + 1);
+        chosen[High(chosen)] := cands[i].Index;
+      end;
+  finally
+    dlg.Free;
+  end;
+  if Length(chosen) = 0 then Exit;
+
+  // An earlier IBANDL table for the same target gives way
+  for r := sgRBSTables.RowCount - 1 downto 1 do
+  begin
+    f := Trim(sgRBSTables.Cells[colTableFile, r]);
+    if Copy(f, 1, Length(kStrataIbandlPrefix)) <> kStrataIbandlPrefix then Continue;
+    Delete(f, 1, Length(kStrataIbandlPrefix));
+    same := False;
+    for i := 0 to High(tables) do
+      if tables[i].Path = f then
+        for k := 0 to High(chosen) do
+          if (tables[chosen[k]].Z1 = tables[i].Z1) and (tables[chosen[k]].A1 = tables[i].A1)
+             and (tables[chosen[k]].Z2 = tables[i].Z2) and (tables[chosen[k]].A2 = tables[i].A2) then
+            same := True;
+    if same then sgRBSTables.DeleteRow(r);
+  end;
+  for k := 0 to High(chosen) do
+  begin
+    sgRBSTables.RowCount := sgRBSTables.RowCount + 1;
+    sgRBSTables.Cells[colTableFile, sgRBSTables.RowCount - 1] := kStrataIbandlPrefix + tables[chosen[k]].Path;
+    sgRBSTables.Cells[colTableTarget, sgRBSTables.RowCount - 1] := '';
+  end;
   UpdateState(FRunning);
 end;
 

@@ -92,6 +92,7 @@ build/StrataConfigCheck
 build/StrataAppCheck ../build
 build/StrataMacroCheck
 build/StrataCommandsCheck
+build/StrataIbandlCheck
 build/StrataSmoke ../build/libstrata.dylib 300 2
 build/StrataH1Probe ../build/libstrata.dylib 2
 ```

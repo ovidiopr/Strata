@@ -139,7 +139,7 @@ RBSMessenger::RBSMessenger(RBSDetector* rbs)
     fLoadCmd->SetGuidance("Its ratio to Rutherford is used at the true scattering angle.");
     {
         auto* file = new G4UIparameter("file", 's', false);
-        file->SetGuidance("R33 file; quote a path with spaces");
+        file->SetGuidance("R33 file, or ibandl:<folder>/<file> for a table installed with Strata; quote a path with spaces");
         fLoadCmd->SetParameter(file);
         auto* target = new G4UIparameter("target", 's', true);
         target->SetDefaultValue("");

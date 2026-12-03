@@ -192,6 +192,11 @@ foreach (_script ${Strata_SCRIPTS})
 endforeach ()
 
 #----------------------------------------------------------------------------
+# The IBANDL cross-section tables, beside the programs in the build directory
+#
+file(COPY ${PROJECT_SOURCE_DIR}/data/ibandl DESTINATION ${PROJECT_BINARY_DIR})
+
+#----------------------------------------------------------------------------
 # Copy python script to the build directory
 #
 configure_file(plotHisto.py ${PROJECT_BINARY_DIR}/plotHisto.py COPYONLY)
@@ -224,4 +229,5 @@ set_target_properties(${_strata_installed} PROPERTIES
 # Install the executable to 'bin' directory under CMAKE_INSTALL_PREFIX
 #
 install(TARGETS Strata DESTINATION bin)
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/data/ibandl DESTINATION share/strata)
 

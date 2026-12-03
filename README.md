@@ -93,4 +93,7 @@ Strata -g setup.mac          # run setup.mac, then open the viewer
 
 Strata is distributed under the GNU General Public License, version 3; see
 [LICENSE](LICENSE). The parts taken from Geant4 keep the Geant4 Software
-Licence stated in their headers.
+Licence stated in their headers. The cross-section tables in `data/ibandl`
+are from IBANDL, (c) 2005-2023 International Atomic Energy Agency, under the
+Creative Commons Attribution 4.0 International licence; see
+[data/ibandl/README.md](data/ibandl/README.md).

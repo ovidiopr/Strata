@@ -147,6 +147,7 @@ package_deb:
 
 	cp macros/*.mac $(PKGROOT)/usr/share/strata/macros/
 	cp configs/*.scf $(PKGROOT)/usr/share/strata/configs/
+	cp -R data/ibandl $(PKGROOT)/usr/share/strata/
 	cp README.md LICENSE BUILDING.md $(PKGROOT)/usr/share/doc/strata/
 	mkdir -p $(PKGROOT)/usr/share/doc/strata/doc
 	cp doc/*.md $(PKGROOT)/usr/share/doc/strata/doc/
@@ -211,6 +212,7 @@ package_dmg:
 	cp macros/*.mac "$(DMG_APP_BUNDLE)/Contents/Resources/macros/"
 	mkdir -p "$(DMG_APP_BUNDLE)/Contents/Resources/configs"
 	cp configs/*.scf "$(DMG_APP_BUNDLE)/Contents/Resources/configs/"
+	cp -R data/ibandl "$(DMG_APP_BUNDLE)/Contents/Resources/"
 
 	# Strip any quarantine flag
 	xattr -cr "$(DMG_APP_BUNDLE)"

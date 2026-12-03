@@ -12,6 +12,7 @@
 #include "DetectorConstruction.hh"
 #include "HistoManager.hh"
 #include "RBSMessenger.hh"
+#include "StrataPaths.hh"
 #include "StrataResults.hh"
 
 #include "G4AnalysisManager.hh"
@@ -307,7 +308,9 @@ void RBSDetector::EndOfRunMaster() {
 G4bool RBSDetector::LoadCrossSection(const G4String& aPath, const G4String& aTarget,
                                      G4String& aError) {
     RBSCrossSection table;
-    if (!table.Load(aPath, aTarget, aError)) return false;
+    G4String path;
+    if (!StrataResolveDataPath(aPath, path, aError)) return false;
+    if (!table.Load(path, aTarget, aError)) return false;
     for (RBSCrossSection& t : fTables)
         if (t.GetZ1() == table.GetZ1() && t.GetA1() == table.GetA1()
             && t.GetZ2() == table.GetZ2() && t.GetA2() == table.GetA2()) {
@@ -319,6 +322,8 @@ G4bool RBSDetector::LoadCrossSection(const G4String& aPath, const G4String& aTar
 }
 
 void RBSDetector::ListCrossSections() const {
+    const G4String ibandl = StrataSharedFolder("ibandl");
+    G4cout << "RBS: IBANDL tables " << (ibandl.empty() ? G4String("not found") : "in " + ibandl) << G4endl;
     if (fTables.empty()) G4cout << "RBS: no cross-section tables; Rutherford everywhere" << G4endl;
     for (const RBSCrossSection& t : fTables)
         G4cout << "RBS: " << t.GetReaction() << " on " << t.TargetName() << ", "

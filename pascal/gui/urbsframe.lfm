@@ -225,7 +225,7 @@ object RBSFrame: TRBSFrame
         ChildSizing.TopBottomSpacing = 4
         ChildSizing.HorizontalSpacing = 6
         ChildSizing.Layout = cclLeftToRightThenTopToBottom
-        ChildSizing.ControlsPerLine = 2
+        ChildSizing.ControlsPerLine = 3
         TabOrder = 1
         object btnRBSAddTable: TButton
           Height = 25
@@ -238,6 +238,15 @@ object RBSFrame: TRBSFrame
           Caption = 'Remove'
           TabOrder = 1
           OnClick = btnRBSRemoveTableClick
+        end
+        object btnRBSSuggest: TButton
+          Height = 25
+          Hint = 'Tables from IBANDL for the beam, the detector angle and the elements of the layers'
+          Caption = 'Suggest from IBANDL...'
+          ParentShowHint = False
+          ShowHint = True
+          TabOrder = 2
+          OnClick = btnRBSSuggestClick
         end
       end
     end

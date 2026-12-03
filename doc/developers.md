@@ -109,8 +109,8 @@ produces the checks:
   `strata_dpa_check`, `strata_rbs_check`.
 * Pascal (`pascal/build.sh`): `StrataLfmCheck` (every `.lfm` against its
   unit, no display needed), `StrataConfigCheck`, `StrataMacroCheck`,
-  `StrataCommandsCheck`, `StrataAppCheck`, `StrataSmoke` and
-  `StrataH1Probe`.
+  `StrataCommandsCheck`, `StrataAppCheck`, `StrataIbandlCheck` (the IBANDL
+  index and the table suggestions), `StrataSmoke` and `StrataH1Probe`.
 
 Run `StrataLfmCheck` after editing a form: an `.lfm` is only read when the
 form is created, so a mismatch compiles cleanly and fails at start-up.

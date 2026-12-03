@@ -1,0 +1,1461 @@
+# file	z1	a1	z2	a2	theta_deg	emin_keV	emax_keV	points	units	source
+ag9p/ag9pp0$1.r33	1	1	47	109	165	3009	6259	17	mb	R.L.Hershberger+(1980), Jour. Physical Review, Part C, Nuclear Physics, Vol.21, p.896
+ag9p/ag9pp0$2.r33	1	1	47	109	135	3009	6259	17	mb	R.L.Hershberger+(1980), Jour. Physical Review, Part C, Nuclear Physics, Vol.21, p.896
+ag9p/ag9pp0a.r33	1	1	47	109	165	3200	6100	14	rr	A.I.Baryshnikov, A.F.Gurbich, N.N.Titarenko Sov.J.Nucl.Phys.(Engl. Transl.) v.37(3) (1983) p.315
+al7a/al7aa0$1.r33	2	4	13	27	165	2058	6090	137	rr	Cheng Huan-Sheng+(1991), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.56, p.749
+al7a/al7aa0a.r33	2	4	13	27	170	2058	8966	259	rr	Cheng Huan-Sheng+(1994), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.85, p.47
+al7a/al7aa0b.r33	2	4	13	27	165	3525	3652	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+al7i/al7ii0$1.r33	3	6	13	27	165	1585	5794	28	rr	M.Mayer+(2003), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.207, p.263
+al7i/al7ii0a.r33	3	6	13	27	140	4000	8000	34	rr	A.Nurmela+(1999), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.155, p.211
+al7i/al7ii0b.r33	3	6	13	27	170	4000	8000	34	rr	A.Nurmela+(1999), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.155, p.211
+al7l/al7ll0$1.r33	3	7	13	27	170	6870	10900	15	rr	D.Abriola+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.1793
+al7l/al7ll0$2.r33	3	7	13	27	165	2475	5987	19	rr	M.Mayer+(2003), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.207, p.263
+al7l/al7ll0$3.r33	3	7	13	27	160	6870	10900	15	rr	D.Abriola+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.1793
+al7l/al7ll0$4.r33	3	7	13	27	155	6870	10900	15	rr	D.Abriola+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.1793
+al7l/al7ll0$5.r33	3	7	13	27	150	6870	10900	15	rr	D.Abriola+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.1793
+al7l/al7ll0$6.r33	3	7	13	27	145	6870	10900	15	rr	D.Abriola+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.1793
+al7l/al7ll0$7.r33	3	7	13	27	140	6870	10390	14	rr	D.Abriola+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.1793
+al7l/al7ll0$8.r33	3	7	13	27	135	6870	10900	15	rr	D.Abriola+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.1793
+al7l/al7ll0$9.r33	3	7	13	27	165	6870	10900	15	rr	D.Abriola+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.1793
+al7l/al7ll0a.r33	3	7	13	27	140	4000	7900	38	rr	A.Nurmela+(1999), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.155, p.211
+al7l/al7ll0b.r33	3	7	13	27	170	3460	7960	27	mb	J.Raisanen+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.73, p.439
+al7p/al7pp0$1.r33	1	1	13	27	140	3513	11320	973	mb	R.V.Elliott+(1966), Jour. Nuclear Physics, Vol.84, p.209
+al7p/al7pp0$10.r33	1	1	13	27	155	783	3031	169	mb	M.Chiari+(2001), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.174, p.259
+al7p/al7pp0$11.r33	1	1	13	27	145	783	3031	147	mb	M.Chiari+(2001), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.174, p.259
+al7p/al7pp0$12.r33	1	1	13	27	135	783	3031	169	mb	M.Chiari+(2001), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.174, p.259
+al7p/al7pp0$13.r33	1	1	13	27	130	783	3031	169	mb	M.Chiari+(2001), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.174, p.259
+al7p/al7pp0$14.r33	1	1	13	27	125	783	3031	169	mb	M.Chiari+(2001), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.174, p.259
+al7p/al7pp0$15.r33	1	1	13	27	120	783	3031	169	mb	M.Chiari+(2001), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.174, p.259
+al7p/al7pp0$2.r33	1	1	13	27	160	924.8	3049.8	5232	mb	R.O.Nelson+(1984), Jour. Physical Review, Part C, Nuclear Physics, Vol.29, p.1656
+al7p/al7pp0$3.r33	1	1	13	27	135	924.8	3049.8	5232	mb	R.O.Nelson+(1984), Jour. Physical Review, Part C, Nuclear Physics, Vol.29, p.1656
+al7p/al7pp0$4.r33	1	1	13	27	105	924.8	3049.8	5231	mb	R.O.Nelson+(1984), Jour. Physical Review, Part C, Nuclear Physics, Vol.29, p.1656
+al7p/al7pp0$5.r33	1	1	13	27	90	924.8	3049.8	5232	mb	R.O.Nelson+(1984), Jour. Physical Review, Part C, Nuclear Physics, Vol.29, p.1656
+al7p/al7pp0$7.r33	1	1	13	27	90	3502	11310	876	mb	R.V.Elliott+(1966), Jour. Nuclear Physics, Vol.84, p.209
+al7p/al7pp0a.r33	1	1	13	27	170	1000	2450	59	mb	E.Rauhala(1989), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.40/41, p.790
+al7p/al7pp0b.r33	1	1	13	27	140	783	3031	169	mb	M. Chiari et al., Nucl. Instr. Meth. B174 (2001) 259
+al7p/al7pp0c.r33	1	1	13	27	150	783	3031	168	mb	M. Chiari et al., Nucl. Instr. Meth. B174 (2001) 259
+al7p/al7pp0d.r33	1	1	13	27	160	783	3031	169	mb	M. Chiari et al., Nucl. Instr. Meth. B174 (2001) 259
+al7p/al7pp0e.r33	1	1	13	27	165	783	3031	169	mb	M. Chiari et al., Nucl. Instr. Meth. B174 (2001) 259
+al7p/al7pp0f.r33	1	1	13	27	170	783	3031	169	mb	M. Chiari et al., Nucl. Instr. Meth. B174 (2001) 259
+al7p/al7pp0g.r33	1	1	13	27	140	498	2500	162	mb	A.R.Ramos+(2002), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.190, p.95
+al7p/al7pp0h.r33	1	1	13	27	178	499	2500	159	mb	A.R.Ramos+(2002), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.190, p.95
+al7p/al7pp0i.r33	1	1	13	27	160	956	2736	142	mb	Li Gong-ping et al., J. of Radioanal. and Nucl. Chem. 250 (2001) 555
+al7p/al7pp0j.r33	1	1	13	27	150	2430	5067	204	mb	Z.Siketic et al. Nucl.Instm.&Meth. 261 (2007) 414
+al7p/al7pp0k.r33	1	1	13	27	165	2430	5067	204	mb	Z.Siketic et al. Nucl.Instm.&Meth. 261 (2007) 414
+al7p/al7pp0l.r33	1	1	13	27	120	2430	5067	204	mb	Z.Siketic et al. Nucl.Instm.&Meth. 261 (2007) 414
+al7p/al7pp0o.r33	1	1	13	27	140	4489	7082.6	59	mb	M.Cenja et al. Nuclear Physics A v.307 (1978) 65
+al7p/al7pp0p.r33	1	1	13	27	87.59	3534.3	5502.9	382	mb	M.K.Mehta et al. Nuclear Physics v.89 (1966) 22
+al7p/al7pp0q.r33	1	1	13	27	148.71	3986.5	5502.2	278	mb	M.K.Mehta et al. Nuclear Physics v.89 (1966) 22
+al7p/al7pp0r.r33	1	1	13	27	165	2449	3998	188	mb	K.Shahzad+(2016), Jour. Nuclear Science and Techniques (Shanghai)., Vol.27, p.33
+ar0a/ar0aa0a.r33	2	4	18	40	170	1853	4700	60	rr	Leavitt, J.A., Stoss, P., Cooper, D.B., Seerveld, J.L., McIntyre Jr., L.C., Davis, R.E., Gutierrez, S. and Reith, T.M. Nucl. Instr. and Meth. B15 (1986) 296.
+ar0p/ar0pp0$1.r33	1	1	18	40	159.5	1805	3549	224	rr	A.C.L.Barnard+(1961), Nuclear Physics, Vol.28, p.428
+ar0p/ar0pp0a.r33	1	1	18	40	159.5	1805	3549	224	rr	A.C.L.Barnard+(1961), Nuclear Physics, Vol.28, p.428
+ar0p/ar0pp0b.r33	1	1	18	40	165.6	1023	1937	221	rr	Cohen-Ganouna, J., Lambert, M. and Schmouker, J. Nucl. Phys. 40 (1963) 82.
+ar0p/ar0pp0c.r33	1	1	18	40	165.6	1831	1941	47	rr	Cohen-Ganouna, J., Lambert, M. and Schmouker, J. Nucl. Phys. 40 (1963) 82.
+ar0p/ar0pp0d.r33	1	1	18	40	155	1723	2746	142	rr	Frier, G.D., Famularo, K.F., Zipoy, D.M. and Leigh, J. Phys. Rev. 110 (1958) 446.
+ar0p/ar0pp0e.r33	1	1	18	40	88.57	1796.4	2582.8	64	mb	A.K. Valter et al. Izvestiya Academii Nauk v.23 (1959) 846
+ar0p/ar0pp0f.r33	1	1	18	40	123.8	1815.3	2580.8	84	mb	A.K. Valter et al. Izvestiya Academii Nauk v.23 (1959) 846
+ar0p/ar0pp0g.r33	1	1	18	40	149.27	1762.1	2720.4	106	mb	A.K. Valter et al. Izvestiya Academii Nauk v.23 (1959) 846
+ar6p/ar6pp0$1.r33	1	1	18	36	122.4	3276.7	3289.9	33	mb	J.F.Wilkerson+(1992), Jour. Nuclear Physics, Section A, Vol.549, p.223
+ar6p/ar6pp0$2.r33	1	1	18	36	141	3276.8	3290	33	mb	J.F.Wilkerson+(1992), Jour. Nuclear Physics, Section A, Vol.549, p.223
+ar6p/ar6pp0$3.r33	1	1	18	36	163.5	3276.9	3290.1	33	mb	J.F.Wilkerson+(1992), Jour. Nuclear Physics, Section A, Vol.549, p.223
+ar6p/ar6pp0$4.r33	1	1	18	36	110	3215	5980	198	mb	N.I.Kaloskamis+(1997), Jour. Physical Review, Part C, Nuclear Physics, Vol.55, p.640
+ar6p/ar6pp0$5.r33	1	1	18	36	130	3215	5980	198	mb	N.I.Kaloskamis+(1997), Jour. Physical Review, Part C, Nuclear Physics, Vol.55, p.640
+ar6p/ar6pp0$6.r33	1	1	18	36	150	3215	5980	198	mb	N.I.Kaloskamis+(1997), Jour. Physical Review, Part C, Nuclear Physics, Vol.55, p.640
+ar6p/ar6pp0e.r33	1	1	18	36	139.97	1430.9	3643.3	515	mb	V.E.Storizhko+(1964), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.28, p.1145
+ar6p/ar6pp0f.r33	1	1	18	36	139.97	1481	3575.6	137	rr	V.E.Storizhko+(1964), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.28, p.1145
+ar6p/ar6pp0g.r33	1	1	18	36	88.41	1483	3571.3	138	rr	V.E.Storizhko+(1964), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.28, p.1145
+ar6p/ar6pp0h.r33	1	1	18	36	123.67	1483	3572.9	140	rr	V.E.Storizhko+(1964), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.28, p.1145
+b0a/b0aa0a.r33	2	4	5	10	170.5	976.5	3275	53	rr	McIntyre Jr., L.C., Leavitt, J.A., Ashbaugh, M.D., Lin, Z. and Stoner Jr., J.O. Nucl. Instr. and Meth. B64 (1992) 457.
+b0a/b0aa0b.r33	2	4	5	10	49.98	2023	4290	112	mb	T.Mo+(1973), Jour. Physical Review, Part C, Nuclear Physics, Vol.8, p.972
+b0a/b0aa0c.r33	2	4	5	10	67.95	2026	4309	113	mb	T.Mo+(1973), Jour. Physical Review, Part C, Nuclear Physics, Vol.8, p.972
+b0a/b0aa0d.r33	2	4	5	10	90.06	2022	4305	92	mb	T.Mo+(1973), Jour. Physical Review, Part C, Nuclear Physics, Vol.8, p.972
+b0a/b0aa0e.r33	2	4	5	10	121.98	2021	4300	102	mb	T.Mo+(1973), Jour. Physical Review, Part C, Nuclear Physics, Vol.8, p.972
+b0a/b0aa0f.r33	2	4	5	10	140.02	2089	4286	102	mb	T.Mo+(1973), Jour. Physical Review, Part C, Nuclear Physics, Vol.8, p.972
+b0a/b0aa0g.r33	2	4	5	10	162.01	2026	4307	113	mb	T.Mo+(1973), Jour. Physical Review, Part C, Nuclear Physics, Vol.8, p.972
+b0d/b0dd0$1.r33	1	2	5	10	90	1725	2556	38	mb	R.V.Poore+(1967), Jour. Nuclear Physics, Section A, Vol.92, p.97
+b0h/b0hh0$1.r33	2	3	5	10	130	1498	3322	96	mb	S.Barhoumi+(1987), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.24, p.477
+b0h/b0hh0$2.r33	2	3	5	10	90	1523	3325	96	mb	S.Barhoumi+(1987), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.24, p.477
+b0p/b0pp0a.r33	1	1	5	10	84.3	593.2	2973	201	rr	J.C.Overley+(1962), Jour. Physical Review, Vol.128, p.315
+b0p/b0pp0b.r33	1	1	5	10	120.3	627.2	2978	216	rr	J.C.Overley+(1962), Jour. Physical Review, Vol.128, p.315
+b0p/b0pp0c.r33	1	1	5	10	154	598.3	2978	251	rr	J.C.Overley+(1962), Jour. Physical Review, Vol.128, p.315
+b0p/b0pp0d.r33	1	1	5	10	100	800	3300	98	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0e.r33	1	1	5	10	105	825	3300	97	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0f.r33	1	1	5	10	110	725	3300	101	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0g.r33	1	1	5	10	115	625	3300	105	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0h.r33	1	1	5	10	120	650	3300	104	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0i.r33	1	1	5	10	125	600	3300	106	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0j.r33	1	1	5	10	130	500	3300	109	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0k.r33	1	1	5	10	135	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0l.r33	1	1	5	10	140	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0m.r33	1	1	5	10	145	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0n.r33	1	1	5	10	150	500	3300	107	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0o.r33	1	1	5	10	155	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0p.r33	1	1	5	10	160	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0q.r33	1	1	5	10	165	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0r.r33	1	1	5	10	170	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b0p/b0pp0s.r33	1	1	5	10	137.8	847.9	1596	62	mb	A.B. Brown et al., Phys. Rev. 82 (1951) 159
+b0p/b0pp0t.r33	1	1	5	10	137.09	1030.3	3501.1	32	mb	G.B. Andreev et al. Izvestiya Akademii Nauk v.26 (1962) 1134
+b0p/b0pp0u.r33	1	1	5	10	168.9	1134.49	3884.93	125	mb	G.Kaur+(2022), Physical Review, Part C, Nuclear Physics, Vol.105, p.024609
+b0p/b0pp0v.r33	1	1	5	10	157.7	1162.2	3635.73	112	mb	G.Kaur+(2022), Physical Review, Part C, Nuclear Physics, Vol.105, p.024609
+b0p/b0pp0w.r33	1	1	5	10	146.7	1171.49	3664.3	112	mb	G.Kaur+(2022), Physical Review, Part C, Nuclear Physics, Vol.105, p.024609
+b0p/b0pp0x.r33	1	1	5	10	135.8	1260.12	3803.06	113	mb	G.Kaur+(2022), Physical Review, Part C, Nuclear Physics, Vol.105, p.024609
+b0p/b0pp0y.r33	1	1	5	10	150	5395	7495	71	mb	J.Hoehn+(1981), Jour. of Physics, Part G (Nucl.and Part.Phys.), Vol.7, p.803
+b0p/b0pp0z.r33	1	1	5	10	150	5412	12952	88	mb	B.A.Watson+(1969), Physical Review, Vol.182, p.977
+b1a/b1aa0a.r33	2	4	5	11	170.5	978.7	3300	70	rr	McIntyre Jr., L.C., Leavitt, J.A., Ashbaugh, M.D., Lin, Z. and Stoner Jr., J.O. Nucl. Instr. and Meth. B64 (1992) 457.
+b1a/b1aa0b.r33	2	4	5	11	135.1	4022	7838	131	rr	W.R.Ott+(1972), Jour. Nuclear Physics, Section A, Vol.198, p.505
+b1a/b1aa0c.r33	2	4	5	11	150.8	2114	3908	87	rr	J.J.Ramirez+(1972), Physical Review, Part C, Nuclear Physics, Vol.5, p.17
+b1a/b1aa0e.r33	2	4	5	11	90.48	2120	3890	87	mb	J.J.Ramirez+(1972), Physical Review, Part C, Nuclear Physics, Vol.5, p.17
+b1a/b1aa0f.r33	2	4	5	11	150.78	2120	3910	94	mb	J.J.Ramirez+(1972), Physical Review, Part C, Nuclear Physics, Vol.5, p.17
+b1a/b1aa0g.r33	2	4	5	11	165	979	5270	187	rr	J.R.Liu+(1996), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.108, p.1
+b1a/b1aa0h.r33	2	4	5	11	172	3850.4	7502.3	83	mb	N. Moncoffre et al. Nuclear Instruments and Methods in Physics Research B v.45 (1990) 81
+b1a/b1aa0i.r33	2	4	5	11	135.1	4000	7880	191	mb	W.R.Ott+(1972), Jour. Nuclear Physics, Section A, Vol.198, p.505
+b1a/b1aa0j.r33	2	4	5	11	122	3960	4940	49	mb	W.R.Ott+(1972), Jour. Nuclear Physics, Section A, Vol.198, p.505
+b1a/b1aa0k.r33	2	4	5	11	110	4000	8000	189	mb	W.R.Ott+(1972), Jour. Nuclear Physics, Section A, Vol.198, p.505
+b1p/b1pp0$1.r33	1	1	5	11	119.5	1854	2993	83	mb	A.S.Deineko+(1974), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.8, p.1694
+b1p/b1pp0_a.r33	1	1	5	11	155	2177	4185	41	mb	M. Kokkoris+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.3539
+b1p/b1pp0_b.r33	1	1	5	11	150	2177	4185	41	mb	M. Kokkoris+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.3539
+b1p/b1pp0_c.r33	1	1	5	11	145	2177	4185	41	mb	M. Kokkoris+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.3539
+b1p/b1pp0_d.r33	1	1	5	11	140	2177	4185	41	mb	M. Kokkoris+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.3539
+b1p/b1pp0_e.r33	1	1	5	11	135	2177	4185	41	mb	M. Kokkoris+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.3539
+b1p/b1pp0b.r33	1	1	5	11	161.4	1000	3800	70	mb	R.E.Segel+(1965), Jour. Physical Review, Vol.139, p.B818
+b1p/b1pp0c.r33	1	1	5	11	150	564	1991	148	rr	G.W.Tautfest+(1956), Physical Review, Vol.103, p.196
+b1p/b1pp0d.r33	1	1	5	11	155	2223.95	3273.63	12	mb	G.D. Symons and P.B. Treacy, Nucl. Phys. 46 (1963) 93
+b1p/b1pp0e.r33	1	1	5	11	165	1692	2694	15	mb	M. Mayer et. al. Nucl. Instr. Meth. B143 (1998) 244
+b1p/b1pp0f.r33	1	1	5	11	100	800	3300	98	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0g.r33	1	1	5	11	105	825	3300	97	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0h.r33	1	1	5	11	110	725	3300	101	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0i.r33	1	1	5	11	115	625	3300	105	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0j.r33	1	1	5	11	120	650	3300	104	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0k.r33	1	1	5	11	125	600	3300	106	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0l.r33	1	1	5	11	130	500	3300	109	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0m.r33	1	1	5	11	135	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0n.r33	1	1	5	11	140	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0o.r33	1	1	5	11	145	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0p.r33	1	1	5	11	150	500	3300	107	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0q.r33	1	1	5	11	155	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0r.r33	1	1	5	11	160	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0s.r33	1	1	5	11	165	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0t.r33	1	1	5	11	170	500	3300	110	mb	M. Chiari et al. Nucl. Instr. Meth. B 184 (2001) 309
+b1p/b1pp0u.r33	1	1	5	11	89.45	1341	3811	61	mb	R.E.Segel+(1965), Jour. Physical Review, Vol.139, p.B818
+b1p/b1pp0v.r33	1	1	5	11	120	1858	2999	69	mb	Ju.G.Mashkarov+(1975), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.39, p.1736
+b1p/b1pp0w.r33	1	1	5	11	89.9	3019.9	5007.5	64	mb	Y. Rihet et al. Le Jurnal De Fhysique v.38 (1977) 17
+b1p/b1pp0x.r33	1	1	5	11	139.84	3025.9	5005.8	87	mb	Y. Rihet et al. Le Jurnal De Fhysique v.38 (1977) 17
+b1p/b1pp0y.r33	1	1	5	11	169.6	3007.3	4999.6	95	mb	Y. Rihet et al. Le Jurnal De Fhysique v.38 (1977) 17
+b1p/b1pp0z.r33	1	1	5	11	160	2177	4185	41	mb	M. Kokkoris+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.3539
+be9a/be9aa0$1.r33	2	4	4	9	165	880	5289	102	rr	J.Liu+(1996), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.108, p.247
+be9a/be9aa0$2.r33	2	4	4	9	160	1400.4	2491.8	52	rr	Z.A.Saleh+(1974), Jour. Annalen der Physik, Vol.31, p.76
+be9a/be9aa0$3.r33	2	4	4	9	150	1413	2499.5	54	rr	Z.A.Saleh+(1974), Jour. Annalen der Physik, Vol.31, p.76
+be9a/be9aa0$4.r33	2	4	4	9	140	1396.7	2488.8	54	rr	Z.A.Saleh+(1974), Jour. Annalen der Physik, Vol.31, p.76
+be9a/be9aa0$5.r33	2	4	4	9	132	1393.8	2483.7	60	rr	Z.A.Saleh+(1974), Jour. Annalen der Physik, Vol.31, p.76
+be9a/be9aa0$6.r33	2	4	4	9	125	1391.9	2493.9	55	rr	Z.A.Saleh+(1974), Jour. Annalen der Physik, Vol.31, p.76
+be9a/be9aa0$7.r33	2	4	4	9	90	1401.7	2497.7	55	rr	Z.A.Saleh+(1974), Jour. Annalen der Physik, Vol.31, p.76
+be9a/be9aa0a.r33	2	4	4	9	157.3	1704	5623	80	mb	J.D.Goss+(1973), Jour. Physical Review, Part C, Nuclear Physics, Vol.7, p.1837
+be9a/be9aa0b.r33	2	4	4	9	136	6501	19940	124	mb	R.B.Taylor+(1965), Jour. Nuclear Physics, Vol.65, p.318
+be9a/be9aa0c.r33	2	4	4	9	170.5	577	4188.1	102	rr	J.A.Leavitt+(1994), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.85, p.37
+be9a/be9aa0d.r33	2	4	4	9	110	4380	9940	93	mb	I.Lombardo+(2013), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.302, p.19
+be9a/be9aa0e.r33	2	4	4	9	135	3840	9940	102	mb	I.Lombardo+(2013), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.302, p.19
+be9a/be9aa0f.r33	2	4	4	9	150	3480	9940	108	mb	I.Lombardo+(2013), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.302, p.19
+be9a/be9aa0g.r33	2	4	4	9	160	3480	9940	108	mb	I.Lombardo+(2013), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.302, p.19
+be9a/be9aa0h.r33	2	4	4	9	139.1	1704	6271	92	mb	J.D.Goss+(1973), Jour. Physical Review, Part C, Nuclear Physics, Vol.7, p.1837
+be9a/be9aa0i.r33	2	4	4	9	129.6	1711	5419	75	mb	J.D.Goss+(1973), Jour. Physical Review, Part C, Nuclear Physics, Vol.7, p.1837
+be9a/be9aa0j.r33	2	4	4	9	90.1	1698	5404	96	mb	J.D.Goss+(1973), Jour. Physical Review, Part C, Nuclear Physics, Vol.7, p.1837
+be9a/be9aa0k.r33	2	4	4	9	117.6	7001	20260	119	mb	R.B.Taylor+(1965), Jour. Nuclear Physics, Vol.65, p.318
+be9a/be9aa0l.r33	2	4	4	9	99.3	4138	20110	141	mb	R.B.Taylor+(1965), Jour. Nuclear Physics, Vol.65, p.318
+be9d/be9dd0$1.r33	1	2	4	9	158.8	1000	2200	7	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$10.r33	1	2	4	9	114.3	1000	2200	7	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$11.r33	1	2	4	9	109.4	1000	2200	7	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$12.r33	1	2	4	9	105.1	1000	2000	4	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$14.r33	1	2	4	9	98.5	1000	2200	7	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$15.r33	1	2	4	9	94	1000	2200	6	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$16.r33	1	2	4	9	156	1025	2503	67	rr	F.Machali+(1968), Jour. Atomkernenergie, Vol.13, p.29
+be9d/be9dd0$17.r33	1	2	4	9	131	1112	2503	62	rr	F.Machali+(1968), Jour. Atomkernenergie, Vol.13, p.29
+be9d/be9dd0$18.r33	1	2	4	9	122	1066	2469	58	rr	F.Machali+(1968), Jour. Atomkernenergie, Vol.13, p.29
+be9d/be9dd0$19.r33	1	2	4	9	103	1083	2507	58	rr	F.Machali+(1968), Jour. Atomkernenergie, Vol.13, p.29
+be9d/be9dd0$2.r33	1	2	4	9	153.4	1000	2200	7	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$20.r33	1	2	4	9	92.5	1020	2501	60	rr	F.Machali+(1968), Jour. Atomkernenergie, Vol.13, p.29
+be9d/be9dd0$21.r33	1	2	4	9	158.9	473.9	1787	68	rr	J.H.Renken(1963), Jour. Physical Review, Vol.132, p.2627
+be9d/be9dd0$22.r33	1	2	4	9	113.5	392.9	1614	62	rr	J.H.Renken(1963), Jour. Physical Review, Vol.132, p.2627
+be9d/be9dd0$23.r33	1	2	4	9	120	1937.3	2197.5	14	mb	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.459, p.90
+be9d/be9dd0$24.r33	1	2	4	9	140	1737.2	2197.5	24	mb	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.459, p.90
+be9d/be9dd0$25.r33	1	2	4	9	150	1637.1	2197.5	29	mb	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.459, p.90
+be9d/be9dd0$26.r33	1	2	4	9	160	1657.2	2197.5	28	mb	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.459, p.90
+be9d/be9dd0$27.r33	1	2	4	9	170	1577.1	2197.5	32	mb	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.459, p.90
+be9d/be9dd0$3.r33	1	2	4	9	148.8	1000	2200	7	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$4.r33	1	2	4	9	143.6	1000	2200	7	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$5.r33	1	2	4	9	139.1	1000	2200	7	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$6.r33	1	2	4	9	134.4	1000	2200	7	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$7.r33	1	2	4	9	129.7	1000	2200	7	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$8.r33	1	2	4	9	124	1000	2200	7	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9d/be9dd0$9.r33	1	2	4	9	119.7	1000	2200	7	rr	J.M.Lombaard+(1972), Jour. Zeitschrift fuer Physik, Vol.249, p.349
+be9h/be9hh0$1.r33	2	3	4	9	145	1231	2460	58	rr	I.Bondouk+(1974), Jour. Revue Roumaine de Physique, Vol.19, p.653
+be9h/be9hh0$2.r33	2	3	4	9	137	1258	2425	56	rr	I.Bondouk+(1974), Jour. Revue Roumaine de Physique, Vol.19, p.653
+be9h/be9hh0$3.r33	2	3	4	9	122	1268	2484	58	rr	I.Bondouk+(1974), Jour. Revue Roumaine de Physique, Vol.19, p.653
+be9h/be9hh0$4.r33	2	3	4	9	98	1231	2481	58	rr	I.Bondouk+(1974), Jour. Revue Roumaine de Physique, Vol.19, p.653
+be9h/be9hh0a.r33	2	3	4	9	120	5358	5956	7	mb	V.Foteinou+(2023), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.542, p.158
+be9h/be9hh0b.r33	2	3	4	9	130	2466	5956	22	mb	V.Foteinou+(2023), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.542, p.158
+be9h/be9hh0c.r33	2	3	4	9	140	2266	5956	23	mb	V.Foteinou+(2023), Nucl. Instrum. Methods in Physics Name: V. Foteinou
+be9h/be9hh0d.r33	2	3	4	9	150	2116	5956	31	mb	V.Foteinou+(2023), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.542, p.158
+be9h/be9hh0e.r33	2	3	4	9	160	2116	5956	30	mb	V.Foteinou+(2023), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.542, p.158
+be9h/be9hh0f.r33	2	3	4	9	170	1916	5956	34	mb	V.Foteinou+(2023), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.542, p.158
+be9p/be9pp0$1.r33	1	1	4	9	145	2310	2697	64	mb	A.Kiss+(1977), Jour. Nuclear Physics, Section A, Vol.282, p.44
+be9p/be9pp0$10.r33	1	1	4	9	150	4000	5910	29	mb	M.Yasue+(1972), Jour. Journal of the Physical Society of Japan, Vol.33, p.265
+be9p/be9pp0$11.r33	1	1	4	9	115	4003	6021	30	mb	M.Yasue+(1972), Jour. Journal of the Physical Society of Japan, Vol.33, p.265
+be9p/be9pp0$12.r33	1	1	4	9	158.7	801.6	1786	77	mb	Tsan Mo+(1969), Jour. Physical Review, Vol.187, p.1220
+be9p/be9pp0$13.r33	1	1	4	9	119.8	800.9	1801	81	mb	Tsan Mo+(1969), Jour. Physical Review, Vol.187, p.1220
+be9p/be9pp0$14.r33	1	1	4	9	120	3562	5995	27	mb	F.H.Read+(1961), Jour. Proceedings of the Physical Society (London),, Vol.77, p.65
+be9p/be9pp0$15.r33	1	1	4	9	150	511.5	2328.5	50	mb	N. Catarino et al., Nucl. Instr. Meth. B371(2016)50
+be9p/be9pp0$2.r33	1	1	4	9	135	2311	2701	62	mb	A.Kiss+(1977), Jour. Nuclear Physics, Section A, Vol.282, p.44
+be9p/be9pp0$3.r33	1	1	4	9	120	2313	2691	60	mb	A.Kiss+(1977), Jour. Nuclear Physics, Section A, Vol.282, p.44
+be9p/be9pp0$4.r33	1	1	4	9	158.4	2012	3785	55	mb	M.Allab+(1983), Jour. Journal de Physique, Vol.44, p.579
+be9p/be9pp0$5.r33	1	1	4	9	145.6	2023	3786	53	mb	M.Allab+(1983), Jour. Journal de Physique, Vol.44, p.579
+be9p/be9pp0$6.r33	1	1	4	9	120	2025	3810	57	mb	M.Allab+(1983), Jour. Journal de Physique, Vol.44, p.579
+be9p/be9pp0$7.r33	1	1	4	9	92.3	2016	3784	98	mb	M.Allab+(1983), Jour. Journal de Physique, Vol.44, p.579
+be9p/be9pp0$8.r33	1	1	4	9	160.9	2183	2792	56	mb	Ju.G.Mashkarov+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, p.1218
+be9p/be9pp0$9.r33	1	1	4	9	119.4	2218	2806	54	mb	Ju.G.Mashkarov+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, p.1218
+be9p/be9pp0a.r33	1	1	4	9	170.5	2400	2700	11	rr	Leavitt, J.A., McIntyre Jr., L.C., Champlin, R.S., Stoner Jr., J.O., Lin, Z., Ashbaugh, M.D., Cox, R.P. and Frank, J.D. Nucl. Instr. and Meth. B85 (1994) 37.
+be9p/be9pp0b.r33	1	1	4	9	142.4	1629	3006	226	rr	Mozer, F.S. Phys. Rev. 104 (1956) 1386.
+be9p/be9pp0c.r33	1	1	4	9	158.66	208	1703	170	rr	Mozer, F.S. Phys. Rev. 104 (1956) 1386.
+be9p/be9pp0d.r33	1	1	4	9	170	143	3000	127	mb	Z. Liu et al., Nucl. Instr. Meth. B93 (1994) 404
+be9p/be9pp0e.r33	1	1	4	9	135	2002.8	2110.1	188	mb	V.S.Siksin+(1970), Yadernaya Fizika, Vol.12, p.15
+be9p/be9pp0f.r33	1	1	4	9	45	2003.6	2109.3	156	mb	V.S.Siksin+(1970), Yadernaya Fizika, Vol.12, p.15
+be9p/be9pp0g.r33	1	1	4	9	83.5	2003.3	2110.3	175	mb	V.S.Siksin+(1970), Yadernaya Fizika, Vol.12, p.15
+be9p/be9pp0j.r33	1	1	4	9	90	5724	7951	21	mb	H.R.Blieden+(1963), Jour. Nuclear Physics, Vol.49, p.209
+be9p/be9pp0k.r33	1	1	4	9	165	490	4148	71	mb	S.Krat+(2015), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.358, p.72
+bna/bnaa0a.r33	2	4	5	0	167	5038	5991	28	rr	C.J.Wetteland et al. LA-UR-98-4867 (1998).
+brnp/brnpp0a.r33	1	1	35	0	150	3300	4800	16	rr	I.Bogdanovic+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.79, p.524
+c2a/c2aa0$1.r33	2	4	6	12	169	6397.7	7895.2	128	mb	H.Yonezawa+(1994), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.88, p.207
+c2a/c2aa0$10.r33	2	4	6	12	111.9	1466	6558	50	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$100.r33	2	4	6	12	120.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$101.r33	2	4	6	12	125.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$102.r33	2	4	6	12	130.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$103.r33	2	4	6	12	140.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$104.r33	2	4	6	12	150.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$105.r33	2	4	6	12	160.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$106.r33	2	4	6	12	165.9	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$11.r33	2	4	6	12	107.9	1466	6558	50	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$12.r33	2	4	6	12	102.9	1466	6558	51	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$13.r33	2	4	6	12	97.9	1466	6558	51	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$14.r33	2	4	6	12	91.4	1466	6558	50	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$15.r33	2	4	6	12	143.6	3995.4	13265	209	mb	T.P.Marvin+(1972), Jour. Nuclear Physics, Section A, Vol.180, p.282
+c2a/c2aa0$16.r33	2	4	6	12	136	3990.9	13187	219	mb	T.P.Marvin+(1972), Jour. Nuclear Physics, Section A, Vol.180, p.282
+c2a/c2aa0$17.r33	2	4	6	12	124.9	4021	13162	206	mb	T.P.Marvin+(1972), Jour. Nuclear Physics, Section A, Vol.180, p.282
+c2a/c2aa0$18.r33	2	4	6	12	113.6	4000.9	13246	208	mb	T.P.Marvin+(1972), Jour. Nuclear Physics, Section A, Vol.180, p.282
+c2a/c2aa0$19.r33	2	4	6	12	105.2	3999.2	13323	415	mb	T.P.Marvin+(1972), Jour. Nuclear Physics, Section A, Vol.180, p.282
+c2a/c2aa0$2.r33	2	4	6	12	157	1466	6558	51	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$20.r33	2	4	6	12	90.4	4006.4	13333	235	mb	T.P.Marvin+(1972), Jour. Nuclear Physics, Section A, Vol.180, p.282
+c2a/c2aa0$21.r33	2	4	6	12	169.1	6600	8247	14	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$22.r33	2	4	6	12	166.7	6885	8500	13	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$23.r33	2	4	6	12	162.7	6600	8500	18	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$24.r33	2	4	6	12	159.8	7400	8247	11	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$25.r33	2	4	6	12	156.7	6600	8500	16	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$26.r33	2	4	6	12	153	6600	8300	16	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$27.r33	2	4	6	12	150.1	7167	8500	10	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$28.r33	2	4	6	12	146.8	6600	8500	19	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$29.r33	2	4	6	12	142.7	6600	8300	17	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$3.r33	2	4	6	12	147.9	1466	6558	49	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$30.r33	2	4	6	12	140.2	7167	8500	10	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$31.r33	2	4	6	12	137.2	6600	8500	19	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$32.r33	2	4	6	12	133.4	6965	8300	10	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$33.r33	2	4	6	12	131.1	6600	8500	16	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$34.r33	2	4	6	12	126.8	6600	8500	18	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$35.r33	2	4	6	12	123.2	6600	8300	11	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$36.r33	2	4	6	12	120.9	6885	8500	16	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$37.r33	2	4	6	12	117.1	6600	8500	19	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$38.r33	2	4	6	12	114.1	7500	8300	7	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$39.r33	2	4	6	12	111.4	6600	8500	19	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$4.r33	2	4	6	12	142.9	1466	6558	50	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$40.r33	2	4	6	12	107.1	6600	8500	20	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$41.r33	2	4	6	12	103.6	7767	8300	7	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$42.r33	2	4	6	12	101.2	6600	8500	19	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$43.r33	2	4	6	12	96.7	6600	8500	20	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$44.r33	2	4	6	12	93.4	7767	8300	7	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$45.r33	2	4	6	12	91.1	6600	8500	15	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0$46.r33	2	4	6	12	165	2800	6510	12	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$47.r33	2	4	6	12	159.5	2800	6510	12	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$48.r33	2	4	6	12	154.7	2800	6510	12	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$49.r33	2	4	6	12	149.3	2800	6510	12	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$5.r33	2	4	6	12	137.9	1466	6558	51	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$50.r33	2	4	6	12	144.3	2800	6510	11	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$51.r33	2	4	6	12	139.7	2800	6510	12	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$52.r33	2	4	6	12	134.6	2800	6510	12	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$53.r33	2	4	6	12	129.7	2800	6510	12	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$54.r33	2	4	6	12	124.7	3100	6510	11	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$55.r33	2	4	6	12	119.7	2800	6510	12	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$56.r33	2	4	6	12	115.1	3100	6510	11	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$57.r33	2	4	6	12	110.1	2800	6510	12	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$58.r33	2	4	6	12	105.1	3100	6510	11	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$59.r33	2	4	6	12	99.7	2800	6510	12	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$6.r33	2	4	6	12	131.9	1466	6558	49	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$60.r33	2	4	6	12	94.8	3100	6510	11	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$61.r33	2	4	6	12	90	2800	6510	12	mb	G.J.Clark+(1968), Jour. Nuclear Physics, Section A, Vol.110, p.481
+c2a/c2aa0$62.r33	2	4	6	12	160	2510	4743	77	mb	C.Miller Jones+(1962), Jour. Nuclear Physics, Vol.37, p.1
+c2a/c2aa0$63.r33	2	4	6	12	136.1	2507	4741	71	mb	C.Miller Jones+(1962), Jour. Nuclear Physics, Vol.37, p.1
+c2a/c2aa0$64.r33	2	4	6	12	124.3	2516	4793	84	mb	C.Miller Jones+(1962), Jour. Nuclear Physics, Vol.37, p.1
+c2a/c2aa0$65.r33	2	4	6	12	106.6	2511	4779	81	mb	C.Miller Jones+(1962), Jour. Nuclear Physics, Vol.37, p.1
+c2a/c2aa0$66.r33	2	4	6	12	90.4	2504	4673	207	mb	C.Miller Jones+(1962), Jour. Nuclear Physics, Vol.37, p.1
+c2a/c2aa0$67.r33	2	4	6	12	134.3	3820	7330	153	mb	J.W.Bittner+(1954), Jour. Physical Review, Vol.96, p.374
+c2a/c2aa0$68.r33	2	4	6	12	124.9	3870	7310	85	mb	J.W.Bittner+(1954), Jour. Physical Review, Vol.96, p.374
+c2a/c2aa0$69.r33	2	4	6	12	104.4	3860	7310	129	mb	J.W.Bittner+(1954), Jour. Physical Review, Vol.96, p.374
+c2a/c2aa0$7.r33	2	4	6	12	127.9	1466	6558	50	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$70.r33	2	4	6	12	106.9	2500	4028	57	mb	R.W.Hill(1953), Jour. Physical Review, Vol.90, p.845
+c2a/c2aa0$71.r33	2	4	6	12	170	5412	5964	19	rr	M.Berti+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.143, p.357
+c2a/c2aa0$72.r33	2	4	6	12	165	5862.7	7096.5	29	rr	Zhou Zhuying+(1989), Conf. High En.&Heavy Ion Beams in Mat.An.,Albuquerque 1989, p.153
+c2a/c2aa0$73.r33	2	4	6	12	157	3850	6900	20	rr	A.J.Ferguson+(1940), Jour. Physical Review, Vol.58, p.666
+c2a/c2aa0$74.r33	2	4	6	12	151.6	3540	3631	64	mb	M.A.Kovash+(1985), Jour. Physical Review, Part C, Nuclear Physics, Vol.31, p.1065
+c2a/c2aa0$75.r33	2	4	6	12	165	8964.2	11670	11	rr	J.C.Banks+(2006), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.249, p.101
+c2a/c2aa0$76.r33	2	4	6	12	165	10969	11670	7	rr	J.C.Banks+(2006), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.249, p.101
+c2a/c2aa0$77.r33	2	4	6	12	165	7988.2	8989.2	21	rr	J.C.Banks+(2006), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.249, p.101
+c2a/c2aa0$78.r33	2	4	6	12	165	8939.1	11691	43	rr	J.C.Banks+(2006), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.249, p.101
+c2a/c2aa0$79.r33	2	4	6	12	165	2147	2227	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+c2a/c2aa0$8.r33	2	4	6	12	121.9	1466	6558	51	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$80.r33	2	4	6	12	135.9	3540	3631	69	mb	M.A.Kovash+(1985), Jour. Physical Review, Part C, Nuclear Physics, Vol.31, p.1065
+c2a/c2aa0$81.r33	2	4	6	12	106.7	3540	3630	58	mb	M.A.Kovash+(1985), Jour. Physical Review, Part C, Nuclear Physics, Vol.31, p.1065
+c2a/c2aa0$82.r33	2	4	6	12	33.9	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$83.r33	2	4	6	12	38.9	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$84.r33	2	4	6	12	48.9	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$85.r33	2	4	6	12	58.9	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$86.r33	2	4	6	12	68.9	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$87.r33	2	4	6	12	79	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$88.r33	2	4	6	12	84	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$89.r33	2	4	6	12	85.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$9.r33	2	4	6	12	117.9	1466	6558	51	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0$90.r33	2	4	6	12	89	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$91.r33	2	4	6	12	90.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$92.r33	2	4	6	12	94	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$93.r33	2	4	6	12	95.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$94.r33	2	4	6	12	99	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$95.r33	2	4	6	12	100.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$96.r33	2	4	6	12	103.9	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$97.r33	2	4	6	12	105.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$98.r33	2	4	6	12	110.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0$99.r33	2	4	6	12	115.8	2608.7	6621.5	325	mb	P.Tischhauser+(2009), Physical Review, Part C, Nuclear Physics, Vol.79, p.055803
+c2a/c2aa0_a.r33	2	4	6	12	145	8510.8	10520	58	mb	T.R.Ophel et al. Nuclear Physics A v.173 (1971) 609
+c2a/c2aa0_b.r33	2	4	6	12	150	8507.4	10190	44	mb	T.R.Ophel et al. Nuclear Physics A v.173 (1971) 609
+c2a/c2aa0_c.r33	2	4	6	12	155	8507.3	10513	58	mb	T.R.Ophel et al. Nuclear Physics A v.173 (1971) 609
+c2a/c2aa0_d.r33	2	4	6	12	162	8500.5	10510	54	mb	T.R.Ophel et al. Nuclear Physics A v.173 (1971) 609
+c2a/c2aa0_e.r33	2	4	6	12	167	8510.8	10466	57	mb	T.R.Ophel et al. Nuclear Physics A v.173 (1971) 609
+c2a/c2aa0_f.r33	2	4	6	12	71.55	6605	8499.9	57	mb	J.M. Morris et al. Nuclear Physics A v.112 (1968) 97
+c2a/c2aa0_g.r33	2	4	6	12	104.5	6690.3	8477.6	56	mb	J.M. Morris et al. Nuclear Physics A v.112 (1968) 97
+c2a/c2aa0_h.r33	2	4	6	12	106.6	6598.7	8519.3	55	mb	J.M. Morris et al. Nuclear Physics A v.112 (1968) 97
+c2a/c2aa0_i.r33	2	4	6	12	170	4100	7640	23	mb	J.A.Davies+(1994), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.85, p.28
+c2a/c2aa0_j.r33	2	4	6	12	136.06	6599.6	8503.2	67	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0_k.r33	2	4	6	12	167	6598.9	8493.6	49	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0_l.r33	2	4	6	12	124.89	6608.6	8202.8	42	mb	J.M.Morris+(1968), Jour. Nuclear Physics, Section A, Vol.112, p.97
+c2a/c2aa0_m.r33	2	4	6	12	163	1466	6558	50	mb	R.Plaga+(1987), Jour. Nuclear Physics, Section A, Vol.465, p.291
+c2a/c2aa0_n.r33	2	4	6	0	165	1.81	9.052	238	rr	Ye Feng+(1994), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.86, p.225
+c2a/c2aa0a.r33	2	4	6	12	166.55	2510	3980	106	mb	R.W.Hill(1953), Jour. Physical Review, Vol.90, p.845
+c2a/c2aa0b.r33	2	4	6	12	133.1	2500	3990	60	mb	R.W.Hill(1953), Jour. Physical Review, Vol.90, p.845
+c2a/c2aa0c.r33	2	4	6	12	166.6	640	1170	41	mb	R.W.Hill(1953), Jour. Physical Review, Vol.90, p.845
+c2a/c2aa0g.r33	2	4	6	12	106.7	2630	4780	65	mb	C.M.Jones Nucl.Phys. 37 (1962) 1
+c2a/c2aa0k.r33	2	4	6	12	172	4035	4635	19	mb	R.Somatri+(1996), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.113, p.284
+c2a/c2aa0l.r33	2	4	6	12	167	3828	7604	187	rr	J.W.Bittner+(1954), Jour. Physical Review, Vol.96, p.374
+c2a/c2aa0m.r33	2	4	6	12	170	5000	9000	177	rr	Shen Hao+(1994), Acta Physica Sinica, Vol.43, p.1569
+c2a/c2aa0o.r33	2	4	6	12	170.5	1564	4976	121	rr	J.A.Leavitt Nucl.Instrum.Methods v.B40/41 (1989) 776
+c2a/c2aa0p.r33	2	4	6	12	149	4020	13272	122	rr	T.P.Marvin+(1972), Jour. Nuclear Physics, Section A, Vol.180, p.282
+c2a/c2aa0r.r33	2	4	6	12	135	2137	4742	70	mb	Bogdanovic Radovic et al., Nucl. Instr. Meth. B190 (2002) 100
+c2a/c2aa0s.r33	2	4	6	12	150	2172	4726	70	mb	Bogdanovic Radovic et al., Nucl. Instr. Meth. B190 (2002) 100
+c2a/c2aa0t.r33	2	4	6	12	30	2136	4783	143	mb	Bogdanovic Radovic et al., Nucl. Instr. Meth. B190 (2002) 100
+c2a/c2aa0u.r33	2	4	6	12	45	1984	4744	82	mb	Bogdanovic Radovic et al., Nucl. Instr. Meth. B190 (2002) 100
+c2a/c2aa0v.r33	2	4	6	12	60	1969	4749	73	mb	Bogdanovic Radovic et al., Nucl. Instr. Meth. B190 (2002) 100
+c2a/c2aa0w.r33	2	4	6	0	167	5051.33	5998.1	23	rr	C.J.Wetteland+(1998), Rept. Los Alamos Scientific Lab. Reports, No.98-4867
+c2a/c2aa0x.r33	2	4	6	12	70	8494.1	10509	58	mb	T.R.Ophel et al. Nuclear Physics A v.173 (1971) 609
+c2a/c2aa0y.r33	2	4	6	12	135	8501.2	10517	58	mb	T.R.Ophel et al. Nuclear Physics A v.173 (1971) 609
+c2a/c2aa0z.r33	2	4	6	12	140	8507.2	10513	56	mb	T.R.Ophel et al. Nuclear Physics A v.173 (1971) 609
+c2d/c2dd0$1.r33	1	2	6	12	165	518	1450	52	mb	E.Kashy+(1960), Jour. Physical Review, Vol.117, p.1289
+c2d/c2dd0$2.r33	1	2	6	12	116.7	627	1450	41	mb	E.Kashy+(1960), Jour. Physical Review, Vol.117, p.1289
+c2d/c2dd0$3.r33	1	2	6	12	167.2	2451	3458	130	mb	M.T.Mcellistrem+(1956), Physical Review, Vol.104, p.1008
+c2d/c2dd0$4.r33	1	2	6	12	136.5	2477	2889	37	mb	M.T.Mcellistrem+(1956), Physical Review, Vol.104, p.1008
+c2d/c2dd0$5.r33	1	2	6	12	116.2	2448	3182	77	mb	M.T.Mcellistrem+(1956), Physical Review, Vol.104, p.1008
+c2d/c2dd0$6.r33	1	2	6	12	100.6	2990	3223	10	mb	M.T.Mcellistrem+(1956), Physical Review, Vol.104, p.1008
+c2d/c2dd0aa.r33	1	2	6	12	135	740	2000	120	mb	L. Csedreki et al., Nucl. Instr. & Meth., 328 (2014)59-64.
+c2d/c2dd0ac.r33	1	2	6	12	92	1525.4	1977.8	38	mb	M.Allab+(1970), Jour. Journal de Physique, Vol.31, p.919
+c2d/c2dd0ad.r33	1	2	6	12	132	1518.6	1970.8	33	mb	M.Allab+(1970), Jour. Journal de Physique, Vol.31, p.919
+c2d/c2dd0af.r33	1	2	6	12	119	1618.4	1988	35	mb	M.Allab+(1970), Jour. Journal de Physique, Vol.31, p.919
+c2d/c2dd0ag.r33	1	2	6	12	144	1521.3	1974.6	39	mb	M.Allab+(1970), Jour. Journal de Physique, Vol.31, p.919
+c2d/c2dd0c.r33	1	2	6	12	145	897	1999	45	mb	M.Kokkoris et al., Nucl. Instr. and Meth. B249 (2006) 81
+c2d/c2dd0d.r33	1	2	6	12	150	897	1999	45	mb	M.Kokkoris et al., Nucl. Instr. and Meth. B249 (2006) 81
+c2d/c2dd0e.r33	1	2	6	12	155	897	1999	45	mb	M.Kokkoris et al., Nucl. Instr. and Meth. B249 (2006) 81
+c2d/c2dd0f.r33	1	2	6	12	160	897	1999	45	mb	M.Kokkoris et al., Nucl. Instr. and Meth. B249 (2006) 81
+c2d/c2dd0g.r33	1	2	6	12	165	897	1999	45	mb	M.Kokkoris et al., Nucl. Instr. and Meth. B249 (2006) 81
+c2d/c2dd0h.r33	1	2	6	12	170	897	1999	45	mb	M.Kokkoris et al., Nucl. Instr. and Meth. B249 (2006) 81
+c2d/c2dd0k.r33	1	2	6	12	165	3051.8	11949	184	mb	G.G.Ohlsen et al. Nuclear Physics v.45 (1963) 523
+c2d/c2dd0n.r33	1	2	6	12	70	5013.9	9983	175	rr	H.Cords et al. Nuclear Physics A v.127 (1969) 95
+c2d/c2dd0o.r33	1	2	6	12	90	5013.8	10016	199	rr	H.Cords et al. Nuclear Physics A v.127 (1969) 95
+c2d/c2dd0p.r33	1	2	6	12	120	5024.3	8973.9	141	rr	H.Cords et al. Nuclear Physics A v.127 (1969) 95
+c2d/c2dd0q.r33	1	2	6	12	140	5019.6	9019.9	128	rr	H.Cords et al. Nuclear Physics A v.127 (1969) 95
+c2d/c2dd0r.r33	1	2	6	12	160	5034.7	9179.5	144	rr	H.Cords et al. Nuclear Physics A v.127 (1969) 95
+c2d/c2dd0s.r33	1	2	6	12	90	2601.7	4001.8	76	mb	D.G. Gerke et al. Nuclear Physics v.75 (1966) 609
+c2d/c2dd0t.r33	1	2	6	12	70	4480.3	5695.7	21	mb	R.L.A. Cottrell et al. Nuclear Physics A 109 (1968) 288
+c2d/c2dd0u.r33	1	2	6	12	150	4489.9	5569.8	19	mb	R.L.A. Cottrell et al. Nuclear Physics A 109 (1968) 288
+c2h/c2hh0$1.r33	2	3	6	12	146.6	2710	3620	19	mb	H.-M.Kuan+(1964), Jour. Nuclear Physics, Vol.51, p.481
+c2h/c2hh0$2.r33	2	3	6	12	108.6	2620	4370	31	mb	H.-M.Kuan+(1964), Jour. Nuclear Physics, Vol.51, p.481
+c2h/c2hh0a.r33	2	3	6	12	177.2	1957.72	2935.09	27	mb	G.Terwagne(1997), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.122, p.1
+c2h/c2hh0b.r33	2	3	6	12	159.4	1837.79	5390.73	62	mb	Kuan et. al. Nucl. Phys. 51 (1964) 481
+c2h/c2hh0d.r33	2	3	6	12	165	2013.4	6108.9	49	mb	J.P. Schapira et al. Nuclear Physics v.80 (1966) 565
+c2h/c2hh0e.r33	2	3	6	12	55	2022.1	6148.6	42	mb	J.P. Schapira et al. Nuclear Physics v.80 (1966) 565
+c2h/c2hh0f.r33	2	3	6	12	125	2017.3	6156.9	56	mb	J.P. Schapira et al. Nuclear Physics v.80 (1966) 565
+c2h/c2hh0g.r33	2	3	6	12	75	7997.4	9999.1	32	mb	J.J.Schwartz+(1966), Jour. Nuclear Physics, Vol.88, p.539
+c2i/c2ii0a.r33	3	6	6	12	165	1797	4707	23	mb	M. Mayer and M. Schneider, Nucl. Instr. Meth. B183 (2001) 221
+c2l/c2ll0a.r33	3	7	6	12	165	2875	5408	14	mb	M. Mayer and M. Schneider, Nucl. Instr. Meth. B183 (2001) 221
+c2p/c2pp0$1.r33	1	1	6	12	162	1603.7	1793.8	37	mb	B.Fabre+(1994), Jour. Nuclear Physics, Section A, Vol.572, p.349
+c2p/c2pp0$10.r33	1	1	6	12	140	1600	1790	22	mb	R.Salomonovic(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+c2p/c2pp0$11.r33	1	1	6	12	65.7	4361	6100	127	mb	N.Nikolic+(1963), Physical Review, Vol.132, p.2212
+c2p/c2pp0$12.r33	1	1	6	12	85.2	4370	6055	132	mb	N.Nikolic+(1963), Physical Review, Vol.132, p.2212
+c2p/c2pp0$13.r33	1	1	6	12	121.2	4357	6024	124	mb	N.Nikolic+(1963), Physical Review, Vol.132, p.2212
+c2p/c2pp0$14.r33	1	1	6	12	137.6	4400	6009	118	mb	N.Nikolic+(1963), Physical Review, Vol.132, p.2212
+c2p/c2pp0$15.r33	1	1	6	12	165.2	4352	6064	148	mb	N.Nikolic+(1963), Physical Review, Vol.132, p.2212
+c2p/c2pp0$2.r33	1	1	6	12	147.4	1570	1900	67	mb	N.V.Eremin+(1990), Jour. Nuclear Physics, Section A, Vol.510, p.125
+c2p/c2pp0$3.r33	1	1	6	12	178	493	2495	61	rr	A.R.Ramos+(2002), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.190, p.95
+c2p/c2pp0$4.r33	1	1	6	12	140	493	2495	61	rr	A.R.Ramos+(2002), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.190, p.95
+c2p/c2pp0$5.r33	1	1	6	12	170	1650	1800	31	mb	S.M.Duvanov+, JINR-P15-96-69, (1996).
+c2p/c2pp0$6.r33	1	1	6	12	101.7	622	4353	140	mb	H.L.Jackson+(1953), Jour. Physical Review, Vol.89, p.365
+c2p/c2pp0$7.r33	1	1	6	12	123.8	629	4376	146	mb	H.L.Jackson+(1953), Jour. Physical Review, Vol.89, p.365
+c2p/c2pp0$8.r33	1	1	6	12	120	1600	1790	22	mb	R.Salomonovic(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+c2p/c2pp0$9.r33	1	1	6	12	130	1600	1790	22	mb	R.Salomonovic(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+c2p/c2pp0__a.r33	1	1	6	12	170	2693	6995	71	mb	D.Abriola+(2011), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.269, p.2011
+c2p/c2pp0__b.r33	1	1	6	12	160	2693	6275	56	mb	D.Abriola+(2011), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.269, p.2011
+c2p/c2pp0__c.r33	1	1	6	12	150	2693	6995	71	mb	D.Abriola+(2011), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.269, p.2011
+c2p/c2pp0__d.r33	1	1	6	12	140	3294	6145	46	mb	D.Abriola+(2011), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.269, p.2011
+c2p/c2pp0_a.r33	1	1	6	12	150	3004.53	7167.82	163	mb	A. Caciolli et al., NIM B249 (2006) 95
+c2p/c2pp0_b.r33	1	1	6	12	146.2	376	4351	186	mb	H.L.Jackson+(1953), Jour. Physical Review, Vol.89, p.365
+c2p/c2pp0_c.r33	1	1	6	12	168.2	386	4356	177	mb	H.L.Jackson+(1953), Jour. Physical Review, Vol.89, p.365
+c2p/c2pp0_d.r33	1	1	6	12	100	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0_e.r33	1	1	6	12	110	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0_f.r33	1	1	6	12	105	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0_g.r33	1	1	6	12	150	1619	1790	36	rr	W.Jiang+(2005), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.227, p.450
+c2p/c2pp0_h.r33	1	1	6	12	150	996.385	3498.11	80	mb	R.Amirikas+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.77, p.110
+c2p/c2pp0_i.r33	1	1	6	12	110	996.385	3498.25	71	mb	R.Amirikas+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.77, p.110
+c2p/c2pp0_j.r33	1	1	6	12	115	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0_k.r33	1	1	6	12	65.65	1481.6	2020.3	51	mb	J.C. Armstrong et al. Physical Review v. 144 (1966) 823
+c2p/c2pp0_l.r33	1	1	6	12	75.38	1483.7	2022.4	57	mb	J.C. Armstrong et al. Physical Review v. 144 (1966) 823
+c2p/c2pp0_m.r33	1	1	6	12	85.24	1482.9	2020.5	58	mb	J.C. Armstrong et al. Physical Review v. 144 (1966) 823
+c2p/c2pp0_n.r33	1	1	6	12	121.1	1501.5	2000.8	25	mb	J.C. Armstrong et al. Physical Review v. 144 (1966) 823
+c2p/c2pp0_o.r33	1	1	6	12	121.1	4114	4923	37	mb	C.W.Reich+(1956), Jour. Physical Review, Vol.104, p.143
+c2p/c2pp0_p.r33	1	1	6	12	121.1	4827	5573	25	mb	C.W.Reich+(1956), Jour. Physical Review, Vol.104, p.143
+c2p/c2pp0_r.r33	1	1	6	12	127.6	4624	4964	28	mb	C.W.Reich+(1956), Jour. Physical Review, Vol.104, p.143
+c2p/c2pp0_s.r33	1	1	6	12	133.5	4628	4967	23	mb	C.W.Reich+(1956), Jour. Physical Review, Vol.104, p.143
+c2p/c2pp0_t.r33	1	1	6	12	137.5	4113	4963	33	mb	C.W.Reich+(1956), Jour. Physical Review, Vol.104, p.143
+c2p/c2pp0_u.r33	1	1	6	12	146.8	4117	4962	38	mb	C.W.Reich+(1956), Jour. Physical Review, Vol.104, p.143
+c2p/c2pp0_v.r33	1	1	6	12	162.6	4818	5591	25	mb	C.W.Reich+(1956), Jour. Physical Review, Vol.104, p.143
+c2p/c2pp0_w.r33	1	1	6	12	105.3	4667	11590	369	mb	J.B.Swint+(1966), Jour. Nuclear Physics, Vol.86, p.119
+c2p/c2pp0_x.r33	1	1	6	12	121.2	4655	12820	389	mb	J.B.Swint+(1966), Jour. Nuclear Physics, Vol.86, p.119
+c2p/c2pp0_y.r33	1	1	6	12	137.5	4665	11480	305	mb	J.B.Swint+(1966), Jour. Nuclear Physics, Vol.86, p.119
+c2p/c2pp0_z.r33	1	1	6	12	159.5	4707	12810	420	mb	J.B.Swint+(1966), Jour. Nuclear Physics, Vol.86, p.119
+c2p/c2pp0a.r33	1	1	6	12	170	700	2500	29	mb	E.Rauhala Nucl.Instrum.Methods B12 (1985) 447
+c2p/c2pp0b.r33	1	1	6	12	114.6	690	1990	32	mb	H.O.Meyer et al. Z. fur Physik v.A279 (1976) 42
+c2p/c2pp0c.r33	1	1	6	12	144.1	690	1890	27	mb	H.O.Meyer et al. Z. fur Physik v.A279 (1976) 42
+c2p/c2pp0d.r33	1	1	6	12	144.1	290.5	634	27	mb	H.O.Meyer et al. Z. fur Physik v.A279 (1976) 42
+c2p/c2pp0e.r33	1	1	6	12	155	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0f.r33	1	1	6	12	145	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0g.r33	1	1	6	12	135	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0h.r33	1	1	6	12	155	450	2150	30	mb	J.Liu+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.79, p.468
+c2p/c2pp0i.r33	1	1	6	12	170	2700	3100	5	rr	Yang Guohua et al. Nucl.Instr.& Meth. v.B61 (1991) 175
+c2p/c2pp0j.r33	1	1	6	12	170	1600	1790	22	mb	R.Salomonovic(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+c2p/c2pp0k.r33	1	1	6	12	160	1600	1790	22	mb	R.Salomonovic(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+c2p/c2pp0l.r33	1	1	6	12	150	1600	1790	22	mb	R.Salomonovic(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+c2p/c2pp0m.r33	1	1	6	12	130	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0n.r33	1	1	6	12	170	996.385	3498.24	78	mb	R.Amirikas+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.77, p.110
+c2p/c2pp0p.r33	1	1	6	12	170	299	719	23	rr	J.Liu+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.74, p.439
+c2p/c2pp0q.r33	1	1	6	12	170	716	2970	37	rr	J.Liu+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.74, p.439
+c2p/c2pp0r.r33	1	1	6	12	170	299	2970	59	rr	J.Liu+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.74, p.439
+c2p/c2pp0s.r33	1	1	6	12	179.2	4000	6600	55	mb	M. Tosaki et. al. Nucl. Instr. Meth. B168 (2000) 543
+c2p/c2pp0t.r33	1	1	6	12	140	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0u.r33	1	1	6	12	150	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0v.r33	1	1	6	12	160	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0w.r33	1	1	6	12	165	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0x.r33	1	1	6	12	170	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0y.r33	1	1	6	12	125	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c2p/c2pp0z.r33	1	1	6	12	120	343	3000	123	mb	S.Mazzoni+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.86
+c3a/c3aa0a.r33	2	4	6	13	165	1977	3528	213	rr	Barnes, B.K., Belote, T.A. and Risser, J.R. Phys. Rev. 140 (1965) B616.
+c3a/c3aa0b.r33	2	4	6	13	165	3548	6512	156	rr	Kerr, G.W., Morris, J.M. and Risser, J.R. Nucl. Phys. A110 (1968) 637.
+c3a/c3aa0c.r33	2	4	6	13	90	17876	25142	23	mb	V.M. Lebedev et al. Izvestiya Akademii Nauk v. 37 (1973) 2663
+c3a/c3aa0d.r33	2	4	6	13	170	18235	25123	22	mb	V.M. Lebedev et al. Izvestiya Akademii Nauk v. 37 (1973) 2663
+c3d/c3dd0a.r33	1	2	6	13	70	4476.2	5700.6	22	mb	R.L.A. Cottrell et al. Nuclear Physics A 109 (1968) 288
+c3d/c3dd0b.r33	1	2	6	13	150	4480.1	5702.7	22	mb	R.L.A. Cottrell et al. Nuclear Physics A 109 (1968) 288
+c3d/c3dd0c.r33	1	2	6	13	90	396.36	899.02	11	rr	G.D.Putt et al. Nuclear Physics A 161 (1971) 547
+c3p/c3pp0$1.r33	1	1	6	13	121.5	1001.5	2584.4	279	mb	V.A.Latorre+(1966), Jour. Physical Review, Vol.144, p.891
+c3p/c3pp0a.r33	1	1	6	13	163.8	2609.4	4993.14	169	mb	E.Kashy+(1961), Jour. Physical Review, Vol.122, p.884
+c3p/c3pp0b.r33	1	1	6	13	146.5	1635	3311	80	mb	D.Zipoy et al., Phys. Rev. 106 (1957) 793
+c3p/c3pp0c.r33	1	1	6	13	124.1	1624	3336	96	mb	D.Zipoy et al., Phys. Rev. 106 (1957) 793
+c3p/c3pp0d.r33	1	1	6	13	102.1	1605	3341	82	mb	D.Zipoy et al., Phys. Rev. 106 (1957) 793
+c3p/c3pp0e.r33	1	1	6	13	85.6	1614	3343	85	mb	D.Zipoy et al., Phys. Rev. 106 (1957) 793
+c3p/c3pp0f.r33	1	1	6	13	137	450	1604	93	mb	E.Milne, Phys. Rev. 93 (1954) 762
+c3p/c3pp0g.r33	1	1	6	13	85.6	1580	4380	72	mb	H.J.Kim,W.T.Milner and F.K.McGowan Nuclear Data Tables v.A2 (1966) 353
+c3p/c3pp0h.r33	1	1	6	13	116	418	1604	86	mb	E.Milne, Phys. Rev. 93 (1954) 762
+c3p/c3pp0i.r33	1	1	6	13	85.6	437	1592	91	mb	E.Milne, Phys. Rev. 93 (1954) 762
+c3p/c3pp0j.r33	1	1	6	13	158.4	450	1616	89	mb	E.Milne, Phys. Rev. 93 (1954) 762
+c3p/c3pp0k.r33	1	1	6	13	140	787.1	2430.8	97	rr	N.P.Barradas+(2013), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.316, p.81
+c3p/c3pp0l.r33	1	1	6	13	160	787.1	2430.8	96	rr	N.P.Barradas+(2013), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.316, p.81
+ca0a/ca0aa0$1.r33	2	4	20	40	166	4327	5669	233	mb	A.Chatterjee+(1984), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.317, p.209
+ca0a/ca0aa0$10.r33	2	4	20	40	130.4	5010	12460	381	mb	J.John+(1969), Jour. Physical Review, Vol.177, p.1755
+ca0a/ca0aa0$11.r33	2	4	20	40	120.9	5050	12430	386	mb	J.John+(1969), Jour. Physical Review, Vol.177, p.1755
+ca0a/ca0aa0$12.r33	2	4	20	40	111.2	5010	12460	409	mb	J.John+(1969), Jour. Physical Review, Vol.177, p.1755
+ca0a/ca0aa0$13.r33	2	4	20	40	101.4	5010	12480	444	mb	J.John+(1969), Jour. Physical Review, Vol.177, p.1755
+ca0a/ca0aa0$14.r33	2	4	20	40	90	5030	12490	434	mb	J.John+(1969), Jour. Physical Review, Vol.177, p.1755
+ca0a/ca0aa0$15.r33	2	4	20	40	145	5019	8889	117	rr	J.P.F.Sellschop+(1987), Jour. Jour. of Physics, Part G (Nucl.and Part.Phys.), Vol.13, p.1129
+ca0a/ca0aa0$16.r33	2	4	20	40	165	5501	5721	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+ca0a/ca0aa0$2.r33	2	4	20	40	145	4330	5668	237	mb	A.Chatterjee+(1984), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.317, p.209
+ca0a/ca0aa0$3.r33	2	4	20	40	130	4328	5669	235	mb	A.Chatterjee+(1984), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.317, p.209
+ca0a/ca0aa0$4.r33	2	4	20	40	91	4337	5666	248	mb	A.Chatterjee+(1984), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.317, p.209
+ca0a/ca0aa0$5.r33	2	4	20	40	176.1	5090	12490	462	mb	J.John+(1969), Jour. Physical Review, Vol.177, p.1755
+ca0a/ca0aa0$6.r33	2	4	20	40	167.1	5040	12420	431	mb	J.John+(1969), Jour. Physical Review, Vol.177, p.1755
+ca0a/ca0aa0$7.r33	2	4	20	40	158.1	5050	12440	382	mb	J.John+(1969), Jour. Physical Review, Vol.177, p.1755
+ca0a/ca0aa0$8.r33	2	4	20	40	148.9	5030	12450	407	mb	J.John+(1969), Jour. Physical Review, Vol.177, p.1755
+ca0a/ca0aa0$9.r33	2	4	20	40	139.4	5040	12440	419	mb	J.John+(1969), Jour. Physical Review, Vol.177, p.1755
+ca0a/ca0aa0a.r33	2	4	20	40	87.47	4426.5	9105.8	224	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca0a/ca0aa0b.r33	2	4	20	40	104.95	4428.5	9098.1	267	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca0a/ca0aa0c.r33	2	4	20	40	115	4457.9	9116.7	262	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca0a/ca0aa0d.r33	2	4	20	40	125	4431	9116.1	240	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca0a/ca0aa0e.r33	2	4	20	40	135.05	4416.5	9110.2	211	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca0a/ca0aa0f.r33	2	4	20	40	145.01	4430.6	9123.8	267	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca0a/ca0aa0g.r33	2	4	20	40	154.97	4407.9	9122	265	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca0a/ca0aa0h.r33	2	4	20	40	165.02	4408.4	9122.2	228	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca0a/ca0aa0i.r33	2	4	20	40	175	4406.9	9115.2	229	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca0h/ca0hh0a.r33	2	3	20	40	60	8026.5	10284	18	mb	D. Cline et al. Nuclear Physics v.73 (1965) 33
+ca0h/ca0hh0b.r33	2	3	20	40	75	8018.9	10288	18	mb	D. Cline et al. Nuclear Physics v.73 (1965) 33
+ca0h/ca0hh0c.r33	2	3	20	40	90	8027.1	10285	19	mb	D. Cline et al. Nuclear Physics v.73 (1965) 33
+ca0p/ca0pp0$1.r33	1	1	20	40	90	4808.9	8319.4	423	mb	W.Mittig+(1974), Jour. Nuclear Physics, Section A, Vol.231, p.316
+ca0p/ca0pp0$10.r33	1	1	20	40	101.4	5024.5	6189.3	41	rr	V.B.Gubin+(1974), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, p.863
+ca0p/ca0pp0$11.r33	1	1	20	40	91.4	5047.1	6197.8	44	rr	V.B.Gubin+(1974), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, p.863
+ca0p/ca0pp0$2.r33	1	1	20	40	160	1799	2902	117	rr	W.M.Wilson Jr+(1974), Jour. Nuclear Physics, Section A, Vol.227, p.277
+ca0p/ca0pp0$3.r33	1	1	20	40	160.5	5016.6	6238.1	41	rr	V.B.Gubin+(1974), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, p.863
+ca0p/ca0pp0$4.r33	1	1	20	40	150.7	5023.8	6242.9	40	rr	V.B.Gubin+(1974), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, p.863
+ca0p/ca0pp0$5.r33	1	1	20	40	140.9	5038.1	6233.3	37	rr	V.B.Gubin+(1974), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, p.863
+ca0p/ca0pp0$6.r33	1	1	20	40	131.1	5013.3	6172.8	37	rr	V.B.Gubin+(1974), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, p.863
+ca0p/ca0pp0$7.r33	1	1	20	40	126.2	5018.9	6195.5	38	rr	V.B.Gubin+(1974), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, p.863
+ca0p/ca0pp0$8.r33	1	1	20	40	121.3	5016.1	6173.8	37	rr	V.B.Gubin+(1974), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, p.863
+ca0p/ca0pp0$9.r33	1	1	20	40	111.4	5032.2	6187.5	38	rr	V.B.Gubin+(1974), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, p.863
+ca0p/ca0pp0b.r33	1	1	20	40	124.1	2353.2	4831.2	545	mb	E.Koltay+(1975), Nuclear Physics, Section A, Vol.249, p.173
+ca0p/ca0pp0c.r33	1	1	20	40	139.8	2353.9	4819.7	548	mb	E.Koltay+(1975), Nuclear Physics, Section A, Vol.249, p.173
+ca0p/ca0pp0d.r33	1	1	20	40	160	2352.4	4831.9	532	mb	E.Koltay+(1975), Nuclear Physics, Section A, Vol.249, p.173
+ca1a/ca1aa0c.r33	2	4	20	41	86.51	5606.8	7131.1	153	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca1a/ca1aa0d.r33	2	4	20	41	106.02	5604.9	7139.9	158	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca1a/ca1aa0e.r33	2	4	20	41	115.97	5605.3	7126.2	150	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca1a/ca1aa0g.r33	2	4	20	41	125.97	5613.7	7134	156	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca1a/ca1aa0h.r33	2	4	20	41	136.01	5615.5	7115.4	162	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca1a/ca1aa0i.r33	2	4	20	41	145.97	5610.4	7115.6	127	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca1a/ca1aa0j.r33	2	4	20	41	156.03	5600.8	7106	174	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca1a/ca1aa0k.r33	2	4	20	41	166.05	5614.7	7134.8	150	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca1a/ca1aa0l.r33	2	4	20	41	176.01	5611.3	7135.5	146	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca6p/ca6pp0a.r33	1	1	20	46	135	3742	4041.1	31	mb	C. Gaarde et al. Nuclear Physics A v.102 (1967) 1
+ca6p/ca6pp0b.r33	1	1	20	46	159	2753.8	2787.7	8	mb	C. Gaarde et al. Nuclear Physics A v.102 (1967) 1
+ca8a/ca8aa0a.r33	2	4	20	48	84.44	5526.5	8431.3	413	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca8a/ca8aa0b.r33	2	4	20	48	126.03	5514.2	8414.2	396	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca8a/ca8aa0c.r33	2	4	20	48	175.96	5519.5	8426.2	323	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+ca8d/ca8dd0a.r33	1	2	20	48	65	2300.3	6009.3	263	rr	G.Roy+(1971), Nuclear Physics, Section A, Vol.160, p.289
+ca8d/ca8dd0b.r33	1	2	20	48	90	2309.7	6015.6	269	rr	GG.Roy+(1971), Nuclear Physics, Section A, Vol.160, p.289
+ca8d/ca8dd0c.r33	1	2	20	48	115	2316.1	6018.7	276	rr	G.Roy+(1971), Nuclear Physics, Section A, Vol.160, p.289
+ca8d/ca8dd0d.r33	1	2	20	48	145	2316	5513.8	222	rr	G.Roy+(1971), Nuclear Physics, Section A, Vol.160, p.289
+ca8d/ca8dd0e.r33	1	2	20	48	165	2297.2	5847.3	234	rr	G.Roy+(1971), Nuclear Physics, Section A, Vol.160, p.289
+cana/canaa0a.r33	2	4	20	0	166	2200	8800	26	rr	K.M.Hubbard+(1989) Conf. High En.&Heavy Ion Beams in Mat.An.,Albuquerque 1989, p.165
+cana/canaa0b.r33	2	4	20	0	145	5019	8889	117	rr	J.P.F.Sellschop+(1987), Jour. Jour. of Physics, Part G (Nucl.and Part.Phys.), Vol.13, p.1129
+canp/canpp0$1.r33	1	1	20	0	120	5326	6373	59	mb	E.A.Romanovsky+(1972), Jour. Yadernaya Fizika, Vol.15, p.655
+canp/canpp0$2.r33	1	1	20	0	130	5139	6367	63	mb	E.A.Romanovsky+(1972), Jour. Yadernaya Fizika, Vol.15, p.655
+canp/canpp0$3.r33	1	1	20	0	140	4968	6357	63	mb	E.A.Romanovsky+(1972), Jour. Yadernaya Fizika, Vol.15, p.655
+canp/canpp0$4.r33	1	1	20	0	150	4864	6362	63	mb	E.A.Romanovsky+(1972), Jour. Yadernaya Fizika, Vol.15, p.655
+canp/canpp0$5.r33	1	1	20	0	160	4811	6349	63	mb	E.A.Romanovsky+(1972), Jour. Yadernaya Fizika, Vol.15, p.655
+canp/canpp0a.r33	1	1	20	0	160	1799	2902	117	rr	W.M.Wilson Jr+(1974), Jour. Nuclear Physics, Section A, Vol.227, p.277
+cl5p/cl5pp0a.r33	1	1	17	35	160	6092.6	8185.6	70	mb	M.Cenja et al. Nuclear Physics A v.307 (1978) 65
+cl5p/cl5pp0b.r33	1	1	17	35	150	1318.8	3050.6	775	mb	K.V.Karadzhev et al. Yadernaya Fizika v.4 (1966) 909
+cl7p/cl7pp0a.r33	1	1	17	37	140	1134.7	1145.3	40	rr	B.Bosnjakovic et al. Nuclear Physics A v.110 (1968) 233
+cl7p/cl7pp0b.r33	1	1	17	37	149.2	1134.7	1145.3	40	rr	B.Bosnjakovic et al. Nuclear Physics A v.110 (1968) 233
+cl7p/cl7pp0c.r33	1	1	17	37	154.33	1134.7	1145.3	40	rr	B.Bosnjakovic et al. Nuclear Physics A v.110 (1968) 233
+cl7p/cl7pp0d.r33	1	1	17	37	171.78	1134.7	1145.4	41	rr	B.Bosnjakovic et al. Nuclear Physics A v.110 (1968) 233
+cl7p/cl7pp0e.r33	1	1	17	37	123.71	1729.8	1735.8	18	rr	B.Bosnjakovic et al. Nuclear Physics A v.110 (1968) 233
+cl7p/cl7pp0f.r33	1	1	17	37	140	1729.8	1735.8	18	rr	B.Bosnjakovic et al. Nuclear Physics A v.110 (1968) 233
+cl7p/cl7pp0g.r33	1	1	17	37	149.2	1729.8	1735.8	18	rr	B.Bosnjakovic et al. Nuclear Physics A v.110 (1968) 233
+cl7p/cl7pp0h.r33	1	1	17	37	154.33	1729.8	1735.7	18	rr	B.Bosnjakovic et al. Nuclear Physics A v.110 (1968) 233
+cl7p/cl7pp0i.r33	1	1	17	37	171.78	1729.7	1735.7	18	rr	B.Bosnjakovic et al. Nuclear Physics A v.110 (1968) 233
+clna/clnaa0a.r33	2	4	17	0	165	1990	8677	205	rr	Cheng Huan-Sheng+(1994), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.85, p.47
+clna/clnaa0b.r33	2	4	17	0	165	4452	4797	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+clnp/clnpp0a.r33	1	1	17	0	150	2519	4798	22	rr	I.Bogdanovic+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.79, p.524
+co9a/co9aa0a.r33	2	4	27	59	165	6803	7497	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+cr0p/cr0pp0a.r33	1	1	24	50	90	5971.7	6215.3	9	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.41 (1977) 211
+cr0p/cr0pp0b.r33	1	1	24	50	100	6001.3	6201.3	7	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.41 (1977) 211
+cr0p/cr0pp0c.r33	1	1	24	50	110	5975.7	6182.3	7	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.41 (1977) 211
+cr0p/cr0pp0d.r33	1	1	24	50	120	5984.4	6201.6	7	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.41 (1977) 211
+cr0p/cr0pp0e.r33	1	1	24	50	130	5981.9	6186.8	7	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.41 (1977) 211
+cr0p/cr0pp0f.r33	1	1	24	50	141	5981.9	6208.2	7	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.41 (1977) 211
+cr0p/cr0pp0g.r33	1	1	24	50	150	6000	6221.4	7	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.41 (1977) 211
+cr0p/cr0pp0h.r33	1	1	24	50	160	6015.6	6218.1	6	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.41 (1977) 211
+cr2p/cr2pp0a.r33	1	1	24	52	145	3618.8	3694.7	24	mb	J.H. Bjerregaard et al. Nuclear Physics v.51 (1964) 641
+cr2p/cr2pp0b.r33	1	1	24	52	90	3201	4758.7	3375	mb	Y.Ozawa et al. Nuclear Physics A v.440 (1985) 13
+cr2p/cr2pp0c.r33	1	1	24	52	120	3200.7	4758.8	3990	mb	Y.Ozawa et al. Nuclear Physics A v.440 (1985) 13
+cr2p/cr2pp0d.r33	1	1	24	52	135	3200.6	4758.8	4019	mb	Y.Ozawa et al. Nuclear Physics A v.440 (1985) 13
+cr2p/cr2pp0e.r33	1	1	24	52	160	3200.7	4758.2	4086	mb	Y.Ozawa et al. Nuclear Physics A v.440 (1985) 13
+cuna/cunaa0a.r33	2	4	29	0	170.5	7806.18	9957.04	64	rr	A.Climent-Font+(2014), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.332, p.191
+cuna/cunaa0b.r33	2	4	29	0	140	8399.17	9995.58	50	rr	A.Climent-Font+(2014), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.332, p.191
+cuna/cunaa0c.r33	2	4	29	0	165	7250	7600	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+cuna/cunaa0d.r33	2	4	29	0	166	2002	8972.3	17	rr	J.A. Martin et al,Appl. Phys. Lett. 52 (1988) 2177
+cuna/cunaa0e.r33	2	4	29	0	150	6500	9000	10	rr	A.F.Gurbich+(2018), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.420, p.1
+cuna/cunaa0f.r33	2	4	29	0	170	6500	9000	10	rr	A.F.Gurbich+(2018), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.420, p.1
+cunp/cunpp0a.r33	1	1	29	0	135	2300	6500	37	rr	A.Nurmela+(1998), Journal of Applied Physics, Vol.84, p.1796
+cunp/cunpp0b.r33	1	1	29	0	165	2300	6500	37	rr	A.Nurmela+(1998), Journal of Applied Physics, Vol.84, p.1796
+f9a/f9aa0d.r33	2	4	9	19	170	1517	3649	178	rr	J.Cseh+(1984), Nuclear Physics, Section A, Vol.413, p.311
+f9a/f9aa0e.r33	2	4	9	19	165	1605	4986	99	rr	Cheng Huan-Sheng+(1994), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.85, p.47
+f9a/f9aa0f.r33	2	4	9	19	78	2297.4	3739.7	212	mb	L. Zolnai et al. Izvestiya Akademii Nauk v.44 (1980) 2281
+f9a/f9aa0g.r33	2	4	9	19	114.5	2294.5	3741.1	216	mb	L. Zolnai et al. Izvestiya Akademii Nauk v.44 (1980) 2281
+f9a/f9aa0h.r33	2	4	9	19	132	2292.2	3740.2	205	mb	L. Zolnai et al. Izvestiya Akademii Nauk v.44 (1980) 2281
+f9a/f9aa0i.r33	2	4	9	19	142	2293.7	3738.7	222	mb	L. Zolnai et al. Izvestiya Akademii Nauk v.44 (1980) 2281
+f9a/f9aa0j.r33	2	4	9	19	170	2290.8	3737.4	208	mb	L. Zolnai et al. Izvestiya Akademii Nauk v.44 (1980) 2281
+f9d/f9dd0a.r33	1	2	9	19	125	914	1979	117	mb	V. Foteinou+, Nucl. Instr. Meth. B396 (2017) 1-4
+f9d/f9dd0b.r33	1	2	9	19	140	914	1979	117	mb	V. Foteinou+, Nucl. Instr. Meth. B396 (2017) 1-4
+f9d/f9dd0c.r33	1	2	9	19	150	914	1979	118	mb	V. Foteinou+, Nucl. Instr. Meth. B396 (2017) 1-4
+f9d/f9dd0d.r33	1	2	9	19	160	914	1979	118	mb	V. Foteinou+, Nucl. Instr. Meth. B396 (2017) 1-4
+f9d/f9dd0e.r33	1	2	9	19	170	914	1979	118	mb	V. Foteinou+, Nucl. Instr. Meth. B396 (2017) 1-4
+f9i/f9ii0a.r33	3	6	9	19	150	2464	6975	10	mb	Pastuovic et al. Nucl. Instr. meth. B 136-138 (1998) 81
+f9p/f9pp0$1.r33	1	1	9	19	137	1800	2678	26	rr	P.Cuzzocrea+(1980), Jour. Lettere al Nuovo Cimento, Vol.28, p.515
+f9p/f9pp0$2.r33	1	1	9	19	123	1809	2674	26	rr	P.Cuzzocrea+(1980), Jour. Lettere al Nuovo Cimento, Vol.28, p.515
+f9p/f9pp0$3.r33	1	1	9	19	95	1858	2676	30	rr	P.Cuzzocrea+(1980), Jour. Lettere al Nuovo Cimento, Vol.28, p.515
+f9p/f9pp0_a.r33	1	1	9	19	137.75	1520.7	2095.8	119	mb	S.Ouichaoui et al. Nuovo Cim.A v.86 (1985) 170
+f9p/f9pp0_b.r33	1	1	9	19	158.51	1521.7	2096.8	121	mb	S.Ouichaoui et al. Nuovo Cim.A v.86 (1985) 170
+f9p/f9pp0_c.r33	1	1	9	19	86.987	4204.6	7550.9	71	mb	W.J.Thompson+(1967), Nuclear Physics, Section A, Vol.105, p.678
+f9p/f9pp0_d.r33	1	1	9	19	109.5	5839.1	5891.3	15	mb	H.-M.Kuan+(1972), Jour. Nuclear Physics, Vol.193, p.497
+f9p/f9pp0_e.r33	1	1	9	19	123	5649.5	6205.3	148	mb	H.-M.Kuan+(1972), Jour. Nuclear Physics, Vol.193, p.497
+f9p/f9pp0_f.r33	1	1	9	19	147.8	5649.1	6202.9	143	mb	H.-M.Kuan+(1972), Jour. Nuclear Physics, Vol.193, p.497
+f9p/f9pp0_g.r33	1	1	9	19	168	5648.6	6204.8	145	mb	H.-M.Kuan+(1972), Jour. Nuclear Physics, Vol.193, p.497
+f9p/f9pp0_h.r33	1	1	9	19	87	5649.6	6205.8	141	mb	H.-M.Kuan+(1972), Jour. Nuclear Physics, Vol.193, p.497
+f9p/f9pp0_u.r33	1	1	9	19	54.64	1525.6	2072.2	111	mb	S.Ouichaoui et al. Nuovo Cim.A v.86 (1985) 170
+f9p/f9pp0_v.r33	1	1	9	19	69.38	1523.2	2095.1	117	mb	S.Ouichaoui et al. Nuovo Cim.A v.86 (1985) 170
+f9p/f9pp0_w.r33	1	1	9	19	82.47	1521.1	2093	122	mb	S.Ouichaoui et al. Nuovo Cim.A v.86 (1985) 170
+f9p/f9pp0_x.r33	1	1	9	19	97.51	1523.2	2095.1	123	mb	S.Ouichaoui et al. Nuovo Cim.A v.86 (1985) 170
+f9p/f9pp0_y.r33	1	1	9	19	110.6	1518.5	2091.7	121	mb	S.Ouichaoui et al. Nuovo Cim.A v.86 (1985) 170
+f9p/f9pp0_z.r33	1	1	9	19	125.34	1517.2	2097.2	116	mb	S.Ouichaoui et al. Nuovo Cim.A v.86 (1985) 170
+f9p/f9pp0e.r33	1	1	9	19	150	2498	4787	22	rr	I.Bogdanovic+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.79, p.524
+f9p/f9pp0h.r33	1	1	9	19	159.8	504	2060	131	rr	G.Dearnaley(1956), Jour. Philosophical Magazine, Vol.1, p.821
+f9p/f9pp0i.r33	1	1	9	19	159.8	1334	1509	28	rr	G.Dearnaley(1956), Jour. Philosophical Magazine, Vol.1, p.821
+f9p/f9pp0j.r33	1	1	9	19	165	850	1010	16	rr	J.M.Knox and J.F.Harmon Nucl. Instrum. Methods B44 (1989) 41
+f9p/f9pp0k.r33	1	1	9	19	153	1000	1875	36	rr	J.M.Knox and J.F.Harmon Nucl. Instrum. Methods B44 (1989) 41
+f9p/f9pp0l.r33	1	1	9	19	153	1350	1550	41	rr	J.M.Knox and J.F.Harmon Nucl. Instrum. Methods B44 (1989) 41
+f9p/f9pp0m.r33	1	1	9	19	158.7	552	1810	137	rr	T.S.Webb+(1955), Physical Review, Vol.99, p.138
+f9p/f9pp0n.r33	1	1	9	19	158.7	1300	1496	65	rr	T.S.Webb+(1955), Physical Review, Vol.99, p.138
+f9p/f9pp0o.r33	1	1	9	19	150	3008.69	7172.85	163	mb	A. Caciolli et al., NIM B249 (2006) 95
+f9p/f9pp0q.r33	1	1	9	19	135	655.99	1799.9	82	mb	R.Caracciolo+(1974), Lettere al Nuovo Cimento, Vol.11, p.33
+f9p/f9pp0r.r33	1	1	9	19	145	658.99	1798	86	mb	R.Caracciolo+(1974), Lettere al Nuovo Cimento, Vol.11, p.33
+f9p/f9pp0u.r33	1	1	9	19	65.43	1999	3420	264	mb	S.Ouichaoui et al. Nuovo Cim.A v.94 (1986) 133
+f9p/f9pp0v.r33	1	1	9	19	94.96	2003	3428	239	mb	S.Ouichaoui et al. Nuovo Cim.A v.94 (1986) 133
+f9p/f9pp0w.r33	1	1	9	19	122.66	2001	3419	272	mb	S.Ouichaoui et al. Nuovo Cim.A v.94 (1986) 133
+f9p/f9pp0x.r33	1	1	9	19	148.52	2007	3423	246	mb	S.Ouichaoui et al. Nuovo Cim.A v.94 (1986) 133
+f9p/f9pp0y.r33	1	1	9	19	161.12	2005	3425	246	mb	S.Ouichaoui et al. Nuovo Cim.A v.94 (1986) 133
+f9p/f9pp0z.r33	1	1	9	19	165	1403	2710	125	rr	A.P. Jesus et al. Nucl. Instr. Meth. B 174 (2001) 229
+f9p/f9pp0za.r33	1	1	9	19	140	1498	6399	52	mb	V.Paneta+(2012), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.288, p.53
+f9p/f9pp0zb.r33	1	1	9	19	150	1498	6499	51	mb	V.Paneta+(2012), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.288, p.53
+f9p/f9pp0zc.r33	1	1	9	19	160	1498	6299	54	mb	V.Paneta+(2012), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.288, p.53
+f9p/f9pp0ze.r33	1	1	9	19	165	1604	5335	85	mb	A.C.Scafes+(2023), European Physical Journal A: Hadrons and Nuclei, Vol.59, p.47
+fe4p/fe4pp0a.r33	1	1	26	54	160	1755.1	3323.8	1263	mb	D.P. Lindstrom et al. Nuclear Physics A v.168 (1971) 37
+fe4p/fe4pp0b.r33	1	1	26	54	90	2740.4	2774.3	126	mb	D.P. Lindstrom et al. Nuclear Physics A v.168 (1971) 37
+fe4p/fe4pp0c.r33	1	1	26	54	120	2740.6	2774.2	127	mb	D.P. Lindstrom et al. Nuclear Physics A v.168 (1971) 37
+fe4p/fe4pp0d.r33	1	1	26	54	135	2745.3	2762.1	116	mb	D.P. Lindstrom et al. Nuclear Physics A v.168 (1971) 37
+fe6a/fe6aa0a.r33	2	4	26	56	165	6440	7201	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+fe6p/fe6pp0a.r33	1	1	26	56	160	2005.9	3304.4	2022	mb	D.P. Lindstrom et al. Nuclear Physics A v.168 (1971) 37
+fe6p/fe6pp0b.r33	1	1	26	56	90	3684.4	4303.3	205	mb	H.Brandle+(1970), Nuclear Physics, Section A, Vol.151, p.211
+fe6p/fe6pp0c.r33	1	1	26	56	124.9	3689.5	4304.7	197	mb	H.Brandle+(1970), Nuclear Physics, Section A, Vol.151, p.211
+fe6p/fe6pp0d.r33	1	1	26	56	150.3	3687	4304.3	192	mb	H.Brandle+(1970), Nuclear Physics, Section A, Vol.151, p.211
+fe6p/fe6pp0e.r33	1	1	26	56	164.5	3686.5	4303.9	191	mb	H.Brandle+(1970), Nuclear Physics, Section A, Vol.151, p.211
+fe8p/fe8pp0a.r33	1	1	26	58	160	2004	3104.9	2018	mb	D.P. Lindstrom et al. Nuclear Physics A v.168 (1971) 37
+fenp/fenpp0$1.r33	1	1	26	0	160	3920	6420	9	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$10.r33	1	1	26	0	115	3920	6420	9	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$11.r33	1	1	26	0	110	3920	6140	7	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$12.r33	1	1	26	0	105	3920	6420	6	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$13.r33	1	1	26	0	100	4410	6140	4	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$14.r33	1	1	26	0	95	3920	6420	7	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$15.r33	1	1	26	0	90	4410	6140	6	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$2.r33	1	1	26	0	150	4410	6420	6	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$3.r33	1	1	26	0	155	3920	6420	9	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$4.r33	1	1	26	0	145	3920	6420	8	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$5.r33	1	1	26	0	140	4410	6420	5	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$6.r33	1	1	26	0	135	3920	6420	7	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$7.r33	1	1	26	0	130	4410	5550	4	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$8.r33	1	1	26	0	125	3920	6420	8	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0$9.r33	1	1	26	0	120	5170	6140	4	rr	C.A.Preskitt+(1959), Jour. Physical Review, Vol.115, p.389
+fenp/fenpp0a.r33	1	1	26	0	164.5	3690	4100	42	mb	H.Brandle+(1970), Nuclear Physics, Section A, Vol.151, p.211
+gena/genaa0a.r33	2	4	32	0	165	8019	8441	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+gena/genaa0b.r33	2	4	32	0	166	4006.01	8835.19	9	rr	M.Bozoian+(1990), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.51, p.311
+h1p/h1pp0$1.r33	1	1	1	1	60	2425	3899	3	mb	H.R.Worthington+(1953), Jour. Physical Review, Vol.90, p.899
+h1p/h1pp0$10.r33	1	1	1	1	17.5	1855	4023	7	mb	H.R.Worthington+(1953), Jour. Physical Review, Vol.90, p.899
+h1p/h1pp0$11.r33	1	1	1	1	12.2	1855	4023	7	mb	H.R.Worthington+(1953), Jour. Physical Review, Vol.90, p.899
+h1p/h1pp0$12.r33	1	1	1	1	8	1855	4023	7	mb	H.R.Worthington+(1953), Jour. Physical Review, Vol.90, p.899
+h1p/h1pp0$13.r33	1	1	1	1	45	2420	3530	4	mb	J.M.Blair+(1948), Jour. Physical Review, Vol.74, p.553
+h1p/h1pp0$14.r33	1	1	1	1	40	2420	3530	4	mb	J.M.Blair+(1948), Jour. Physical Review, Vol.74, p.553
+h1p/h1pp0$15.r33	1	1	1	1	35	2420	3530	4	mb	J.M.Blair+(1948), Jour. Physical Review, Vol.74, p.553
+h1p/h1pp0$16.r33	1	1	1	1	30	2420	3530	4	mb	J.M.Blair+(1948), Jour. Physical Review, Vol.74, p.553
+h1p/h1pp0$17.r33	1	1	1	1	25	2420	3530	4	mb	J.M.Blair+(1948), Jour. Physical Review, Vol.74, p.553
+h1p/h1pp0$18.r33	1	1	1	1	18.8	2420	3530	4	mb	J.M.Blair+(1948), Jour. Physical Review, Vol.74, p.553
+h1p/h1pp0$19.r33	1	1	1	1	13.8	2420	3530	4	mb	J.M.Blair+(1948), Jour. Physical Review, Vol.74, p.553
+h1p/h1pp0$2.r33	1	1	1	1	55	2425	3899	4	mb	H.R.Worthington+(1953), Jour. Physical Review, Vol.90, p.899
+h1p/h1pp0$20.r33	1	1	1	1	9	2420	3530	4	mb	J.M.Blair+(1948), Jour. Physical Review, Vol.74, p.553
+h1p/h1pp0$21.r33	1	1	1	1	30	1547	3048	16	mb	H. Rafi-Kheiri+(2024), Jour. Nucl .Instrum. Methods in Physics Res., Sect. B, Vol. 553, p. 165401
+h1p/h1pp0$22.r33	1	1	1	1	45	1547	3048	16	mb	H. Rafi-Kheiri+(2024), Jour. Nucl .Instrum. Methods in Physics Res., Sect. B, Vol. 553, p. 165401
+h1p/h1pp0$3.r33	1	1	1	1	50	2425	4023	5	mb	H.R.Worthington+(1953), Jour. Physical Review, Vol.90, p.899
+h1p/h1pp0$4.r33	1	1	1	1	45	1855	4023	7	mb	H.R.Worthington+(1953), Jour. Physical Review, Vol.90, p.899
+h1p/h1pp0$5.r33	1	1	1	1	40	1855	4023	7	mb	H.R.Worthington+(1953), Jour. Physical Review, Vol.90, p.899
+h1p/h1pp0$6.r33	1	1	1	1	35	1855	4023	7	mb	H.R.Worthington+(1953), Jour. Physical Review, Vol.90, p.899
+h1p/h1pp0$7.r33	1	1	1	1	30	1855	4023	7	mb	H.R.Worthington+(1953), Jour. Physical Review, Vol.90, p.899
+h1p/h1pp0$8.r33	1	1	1	1	25	1855	4023	7	mb	H.R.Worthington+(1953), Jour. Physical Review, Vol.90, p.899
+h1p/h1pp0$9.r33	1	1	1	1	20	1855	4023	7	mb	H.R.Worthington+(1953), Jour. Physical Review, Vol.90, p.899
+h2p/h2pp0$1.r33	1	1	1	2	165	1824	3225	8	mb	W.Ding+(2009), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.267, p.2341
+h2p/h2pp0$10.r33	1	1	1	2	75.1	1510	3490	5	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$11.r33	1	1	1	2	63	1510	3490	5	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$12.r33	1	1	1	2	55	1510	3490	5	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$13.r33	1	1	1	2	48.1	1510	3490	5	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$14.r33	1	1	1	2	45	1510	3490	5	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$15.r33	1	1	1	2	37.7	1510	3490	5	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$16.r33	1	1	1	2	27.5	825	3490	6	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$17.r33	1	1	1	2	20	825	3490	6	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$18.r33	1	1	1	2	15	825	3490	6	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$19.r33	1	1	1	2	81.9	1000	10040	8	mb	D.C.Kocher+(1969), Jour. Nuclear Physics, Section A, Vol.132, Issue.2, p.455
+h2p/h2pp0$2.r33	1	1	1	2	155	1824	3225	8	mb	W.Ding+(2009), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.267, p.2341
+h2p/h2pp0$20.r33	1	1	1	2	94.5	1000	10040	8	mb	D.C.Kocher+(1969), Jour. Nuclear Physics, Section A, Vol.132, Issue.2, p.455
+h2p/h2pp0$21.r33	1	1	1	2	100.2	1000	10040	8	mb	D.C.Kocher+(1969), Jour. Nuclear Physics, Section A, Vol.132, Issue.2, p.455
+h2p/h2pp0$22.r33	1	1	1	2	115.5	1000	10040	8	mb	D.C.Kocher+(1969), Jour. Nuclear Physics, Section A, Vol.132, Issue.2, p.455
+h2p/h2pp0$23.r33	1	1	1	2	123.7	1993	10040	7	mb	D.C.Kocher+(1969), Jour. Nuclear Physics, Section A, Vol.132, Issue.2, p.455
+h2p/h2pp0$24.r33	1	1	1	2	132	1993	10040	7	mb	D.C.Kocher+(1969), Jour. Nuclear Physics, Section A, Vol.132, Issue.2, p.455
+h2p/h2pp0$25.r33	1	1	1	2	141.6	1993	10040	7	mb	D.C.Kocher+(1969), Jour. Nuclear Physics, Section A, Vol.132, Issue.2, p.455
+h2p/h2pp0$26.r33	1	1	1	2	152.8	1993	10040	7	mb	D.C.Kocher+(1969), Jour. Nuclear Physics, Section A, Vol.132, Issue.2, p.455
+h2p/h2pp0$3.r33	1	1	1	2	151	1900	3000	12	mb	D.J.Desimone+(2007), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.261, p.405
+h2p/h2pp0$4.r33	1	1	1	2	167	1900	3000	12	mb	D.J.Desimone+(2007), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.261, p.405
+h2p/h2pp0$5.r33	1	1	1	2	150	1510	3000	4	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$6.r33	1	1	1	2	126.2	825	3490	6	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$7.r33	1	1	1	2	112.7	825	3490	6	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$8.r33	1	1	1	2	95.1	825	3490	6	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0$9.r33	1	1	1	2	85	1510	3490	5	mb	R.Sherr+(1947), Jour. Physical Review, Vol.72, Issue.8, p.662
+h2p/h2pp0a.r33	1	1	1	2	151	2008	2792	9	rr	Langley, R.A. (1976) in Proc. Int. Conf. on Radiation Effect and Tritium Technology for Fusion Reactors, vol IV, (J.S. Walson and F.W. Wiffen, eds.), p.158. Conf. 750989, US Dept. of Commerce, Springfield, V
+h3a/h3aa0a.r33	2	4	1	3	30	9000	11000	17	mb	J.F.Browning et al., Nucl. Instr. Meth. B219-220 (2004) 317
+h3p/h3pp0a.r33	1	1	1	3	163.2	2744	3490	4	rr	Langley, R.A. (1976) in Proc. Int. Conf. on Radiation Effect and Tritium Technology for Fusion Reactors, vol IV, (J.S. Walson and F.W. Wiffen, eds.), p.158. Conf. 750989, US Dept. of Commerce, Springfield, VA, USA.
+h3p/h3pp0b.r33	1	1	1	3	155	1222	3425	12	mb	T.Cai+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.3373
+he3p/he3pp0a.r33	1	1	2	3	159.2	1520	2863	12	rr	Langley, R.A. (1976) in Proc. Int. Conf. on Radiation Effect and Tritium Technology for Fusion Reactors, vol IV, (J.S. Walson and F.W. Wiffen, eds.), p.158. Conf. 750989, US Dept. of Commerce, Springfield, VA, USA.
+he4p/he4pp0a.r33	1	1	2	4	161.4	1690	3494	8	rr	Langley, R.A. (1976) in Proc. Int. Conf. on Radiation Effect and Tritium Technology for Fusion Reactors, vol IV, (J.S. Walson and F.W. Wiffen, eds.), p.158. Conf. 750989, US Dept. of Commerce, Springfield, VA, USA.
+he4p/he4pp0b.r33	1	1	2	4	140	1400	5600	43	mb	A.Nurmela+(1997), Jour. Journal of Applied Physics, Vol.82, p.1983
+he4p/he4pp0c.r33	1	1	2	4	170	1400	6000	47	mb	A.Nurmela+(1997), Jour. Journal of Applied Physics, Vol.82, p.1983
+he4p/he4pp0d.r33	1	1	2	4	151	1400	3700	24	mb	T.Cai+(2010), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.268, p.3373
+he4p/he4pp0e.r33	1	1	2	4	129	1302	5194.7	40	mb	P.Pusa+(2004), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.222, p.686
+he4p/he4pp0f.r33	1	1	2	4	163	529.3	3289	12	mb	L.Kraus+(1974), Jour. Nuclear Physics, Section A, Vol.224, Issue.1, p.45
+he4p/he4pp0g.r33	1	1	2	4	76	1996	5719	50	mb	P.D.Miller+(1958), Jour. Physical Review, Vol.112, Issue.6, p.2043
+he4p/he4pp0h.r33	1	1	2	4	111.9	1960	5602	51	mb	P.D.Miller+(1958), Jour. Physical Review, Vol.112, Issue.6, p.2043
+he4p/he4pp0i.r33	1	1	2	4	165.1	1953	5384	51	mb	P.D.Miller+(1958), Jour. Physical Review, Vol.112, Issue.6, p.2043
+he4p/he4pp0j.r33	1	1	2	4	120.1	1490	3580	7	mb	G.Freier+(1949), Jour. Physical Review, Vol.75, Issue.9, p.1345
+he4p/he4pp0k.r33	1	1	2	4	129	3040	3580	2	mb	G.Freier+(1949), Jour. Physical Review, Vol.75, Issue.9, p.1345
+he4p/he4pp0l.r33	1	1	2	4	140.4	1490	3580	7	mb	G.Freier+(1949), Jour. Physical Review, Vol.75, Issue.9, p.1345
+he4p/he4pp0m.r33	1	1	2	4	153.9	2530	3580	3	mb	G.Freier+(1949), Jour. Physical Review, Vol.75, Issue.9, p.1345
+he4p/he4pp0n.r33	1	1	2	4	163.4	1700	3580	5	mb	G.Freier+(1949), Jour. Physical Review, Vol.75, Issue.9, p.1345
+he4p/he4pp0o.r33	1	1	2	4	110	596	3005	25	mb	V.Godinho+(2016), ACS Omega, Vol.1, p.1229
+he4p/he4pp0p.r33	1	1	2	4	135	596	3005	25	mb	V.Godinho+(2016), ACS Omega, Vol.1, p.1229
+he4p/he4pp0q.r33	1	1	2	4	150	596	3005	25	mb	V.Godinho+(2016), ACS Omega, Vol.1, p.1229
+he4p/he4pp0r.r33	1	1	2	4	165	596	3005	25	mb	V.Godinho+(2016), ACS Omega, Vol.1, p.1229
+he4p/he4pp0s.r33	1	1	2	4	100.2	1490	3580	7	mb	G.Freier+(1949), Jour. Physical Review, Vol.75, Issue.9, p.1345
+he4p/he4pp0t.r33	1	1	2	4	76.1	950	3580	6	mb	G.Freier+(1949), Jour. Physical Review, Vol.75, Issue.9, p.1345
+k9a/k9aa0a.r33	2	4	19	39	175.5	6015	7930	121	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+k9a/k9aa0b.r33	2	4	19	39	105.53	6013.6	7925	215	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+k9a/k9aa0c.r33	2	4	19	39	115.49	6009.6	7921.4	245	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+k9a/k9aa0d.r33	2	4	19	39	125.51	6014.9	7925.4	235	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+k9a/k9aa0e.r33	2	4	19	39	135.47	6008.6	7933.5	249	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+k9a/k9aa0f.r33	2	4	19	39	145.46	6012.8	7924.3	275	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+k9a/k9aa0g.r33	2	4	19	39	155.46	6011.2	7920.6	297	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+k9a/k9aa0h.r33	2	4	19	39	165.53	6015.9	7928.9	288	rr	D.Frekers et al. Nuclear Physics A v.394 (1983) 189
+knp/knpp0a.r33	1	1	19	0	140	2996	4997	81	mb	M. Kokkoris et al., Nucl. Instr. and Meth. B 268, 1797 (2010).
+knp/knpp0b.r33	1	1	19	0	150	2996	4997	81	mb	M. Kokkoris et al., Nucl. Instr. and Meth. B 268, 1797 (2010).
+knp/knpp0c.r33	1	1	19	0	160	2996	4997	81	mb	M. Kokkoris et al., Nucl. Instr. and Meth. B 268, 1797 (2010).
+knp/knpp0d.r33	1	1	19	0	170	2996	4997	80	mb	M. Kokkoris et al., Nucl. Instr. and Meth. B 268, 1797 (2010).
+knp/knpp0i.r33	1	1	19	0	168	1731.4	3229.1	922	mb	R.J.De Meijer et al. Nuclear Physics A v.155 (1970) 109
+li6a/li6aa0$1.r33	2	4	3	6	100	3260	5006	195	mb	M.Balakrishnan+(1971), Jour. Nuovo Cimento A, Vol.1, Issue.2, p.205
+li6a/li6aa0$2.r33	2	4	3	6	120.1	3294.9	3730.7	21	mb	V.Meyer+(1967), Jour. Nuclear Physics, Section A, Vol.101, p.321
+li6a/li6aa0$3.r33	2	4	3	6	110	2760.9	2800.4	19	mb	V.Meyer+(1967), Jour. Nuclear Physics, Section A, Vol.101, p.321
+li6a/li6aa0$4.r33	2	4	3	6	100	2760.9	3730.8	38	mb	V.Meyer+(1967), Jour. Nuclear Physics, Section A, Vol.101, p.321
+li6a/li6aa0a.r33	2	4	3	6	112	2512	4489	21	rr	Bohlen, H., Marquardt, N. and Von Oertzen, W. Nucl. Phys. A179 (1972) 504.
+li6d/li6dd0$1.r33	1	2	3	6	154.9	4000	9000	6	mb	S.N.Abramovich+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, Issue.4, p.842
+li6d/li6dd0$10.r33	1	2	3	6	109.7	4000	9000	6	mb	S.N.Abramovich+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, Issue.4, p.842
+li6d/li6dd0$11.r33	1	2	3	6	105.2	4000	10000	7	mb	S.N.Abramovich+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, Issue.4, p.842
+li6d/li6dd0$12.r33	1	2	3	6	99.8	3000	10000	8	mb	S.N.Abramovich+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, Issue.4, p.842
+li6d/li6dd0$13.r33	1	2	3	6	165.3	4500	5500	5	mb	D.L.Powell+(1970), Jour. Nuclear Physics, Section A, Vol.147, p.65
+li6d/li6dd0$15.r33	1	2	3	6	145	4500	5500	5	mb	D.L.Powell+(1970), Jour. Nuclear Physics, Section A, Vol.147, p.65
+li6d/li6dd0$16.r33	1	2	3	6	135.1	4500	5500	5	mb	D.L.Powell+(1970), Jour. Nuclear Physics, Section A, Vol.147, p.65
+li6d/li6dd0$17.r33	1	2	3	6	124.3	4500	5500	5	mb	D.L.Powell+(1970), Jour. Nuclear Physics, Section A, Vol.147, p.65
+li6d/li6dd0$18.r33	1	2	3	6	115.4	4500	5500	5	mb	D.L.Powell+(1970), Jour. Nuclear Physics, Section A, Vol.147, p.65
+li6d/li6dd0$19.r33	1	2	3	6	105	4500	5500	5	mb	D.L.Powell+(1970), Jour. Nuclear Physics, Section A, Vol.147, p.65
+li6d/li6dd0$2.r33	1	2	3	6	150.6	4000	10000	7	mb	S.N.Abramovich+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, Issue.4, p.842
+li6d/li6dd0$20.r33	1	2	3	6	95.2	4500	5250	4	mb	D.L.Powell+(1970), Jour. Nuclear Physics, Section A, Vol.147, p.65
+li6d/li6dd0$21.r33	1	2	3	6	166	3024	4785	15	mb	P.Paul+(1964), Jour. Nuclear Physics, Vol.53, Issue.3, p.465
+li6d/li6dd0$22.r33	1	2	3	6	145	3213	4803	8	mb	P.Paul+(1964), Jour. Nuclear Physics, Vol.53, Issue.3, p.465
+li6d/li6dd0$23.r33	1	2	3	6	118	2601	4801	16	mb	P.Paul+(1964), Jour. Nuclear Physics, Vol.53, Issue.3, p.465
+li6d/li6dd0$24.r33	1	2	3	6	102	1998	4785	15	mb	P.Paul+(1964), Jour. Nuclear Physics, Vol.53, Issue.3, p.465
+li6d/li6dd0$25.r33	1	2	3	6	125	930	1995	48	mb	E.Ntemou+(2017), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.407, p.34
+li6d/li6dd0$26.r33	1	2	3	6	140	930	1995	48	mb	E.Ntemou+(2017), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.407, p.34
+li6d/li6dd0$27.r33	1	2	3	6	150	930	1995	48	mb	E.Ntemou+(2017), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.407, p.34
+li6d/li6dd0$28.r33	1	2	3	6	160	930	1995	47	mb	E.Ntemou+(2017), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.407, p.34
+li6d/li6dd0$29.r33	1	2	3	6	170	930	1995	48	mb	E.Ntemou+(2017), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.407, p.34
+li6d/li6dd0$3.r33	1	2	3	6	145	3000	10000	8	mb	S.N.Abramovich+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, Issue.4, p.842
+li6d/li6dd0$4.r33	1	2	3	6	139.5	4000	9000	6	mb	S.N.Abramovich+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, Issue.4, p.842
+li6d/li6dd0$5.r33	1	2	3	6	135.5	4000	9000	6	mb	S.N.Abramovich+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, Issue.4, p.842
+li6d/li6dd0$6.r33	1	2	3	6	130.3	3000	10000	8	mb	S.N.Abramovich+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, Issue.4, p.842
+li6d/li6dd0$7.r33	1	2	3	6	125.2	4000	9000	6	mb	S.N.Abramovich+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, Issue.4, p.842
+li6d/li6dd0$8.r33	1	2	3	6	120.3	4000	10000	7	mb	S.N.Abramovich+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, Issue.4, p.842
+li6d/li6dd0$9.r33	1	2	3	6	115.5	3000	10000	8	mb	S.N.Abramovich+(1976), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.40, Issue.4, p.842
+li6p/li6pp0$1.r33	1	1	3	6	150	1748	10520	47	mb	M.Laurat(1969), Rept. Centre d`Etudes Nucleaires, Saclay Reports, No.3727
+li6p/li6pp0$10.r33	1	1	3	6	133.8	2400	12000	25	mb	W.D.Harrison+(1963), Jour. Physical Review, Vol.132, p.2607
+li6p/li6pp0$11.r33	1	1	3	6	124.8	2400	12000	10	mb	W.D.Harrison+(1963), Jour. Physical Review, Vol.132, p.2607
+li6p/li6pp0$12.r33	1	1	3	6	116.7	2400	12000	25	mb	W.D.Harrison+(1963), Jour. Physical Review, Vol.132, p.2607
+li6p/li6pp0$13.r33	1	1	3	6	107.3	2400	12000	25	mb	W.D.Harrison+(1963), Jour. Physical Review, Vol.132, p.2607
+li6p/li6pp0$14.r33	1	1	3	6	99.9	2400	12000	14	mb	W.D.Harrison+(1963), Jour. Physical Review, Vol.132, p.2607
+li6p/li6pp0$15.r33	1	1	3	6	90	2400	12000	25	mb	W.D.Harrison+(1963), Jour. Physical Review, Vol.132, p.2607
+li6p/li6pp0$16.r33	1	1	3	6	167.5	1783	9987	33	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$17.r33	1	1	3	6	163.3	1618	10000	32	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$18.r33	1	1	3	6	159.1	1535	10020	35	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$19.r33	1	1	3	6	154.8	1459	9926	37	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$2.r33	1	1	3	6	135	1726	10020	37	mb	M.Laurat(1969), Rept. Centre d`Etudes Nucleaires, Saclay Reports, No.3727
+li6p/li6pp0$20.r33	1	1	3	6	150.5	1337	9836	34	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$21.r33	1	1	3	6	146.2	1407	9926	37	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$22.r33	1	1	3	6	141.8	1731	10120	32	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$23.r33	1	1	3	6	137.4	1625	10020	34	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$24.r33	1	1	3	6	132.9	1531	9913	35	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$25.r33	1	1	3	6	128.3	1571	9926	37	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$26.r33	1	1	3	6	123.7	1615	10030	36	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$27.r33	1	1	3	6	119.1	1393	9830	36	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$28.r33	1	1	3	6	114.3	1421	9774	37	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$29.r33	1	1	3	6	109.5	1420	9830	35	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$3.r33	1	1	3	6	166.4	1251.6	5533.5	58	mb	U.Fasoli+(1964), Jour. Nuovo Cimento, Vol.34, p.1832
+li6p/li6pp0$30.r33	1	1	3	6	104.6	1477	9926	35	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$31.r33	1	1	3	6	99.6	1464	9922	34	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$32.r33	1	1	3	6	94.6	1314	9863	34	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$33.r33	1	1	3	6	89.5	1060	9596	30	mb	M.Haller+(1989), Jour. Nuclear Physics, Section A, Vol.496, Issue.2, p.189
+li6p/li6pp0$4.r33	1	1	3	6	143.8	1260.7	5533.4	60	mb	U.Fasoli+(1964), Jour. Nuovo Cimento, Vol.34, p.1832
+li6p/li6pp0$5.r33	1	1	3	6	140.7	1253	5531.5	58	mb	U.Fasoli+(1964), Jour. Nuovo Cimento, Vol.34, p.1832
+li6p/li6pp0$6.r33	1	1	3	6	116.7	1265	5524.9	57	mb	U.Fasoli+(1964), Jour. Nuovo Cimento, Vol.34, p.1832
+li6p/li6pp0$7.r33	1	1	3	6	100.4	1371.7	5554.3	58	mb	U.Fasoli+(1964), Jour. Nuovo Cimento, Vol.34, p.1832
+li6p/li6pp0$8.r33	1	1	3	6	160	2400	12000	25	mb	W.D.Harrison+(1963), Jour. Physical Review, Vol.132, p.2607
+li6p/li6pp0$9.r33	1	1	3	6	145	2400	12000	15	mb	W.D.Harrison+(1963), Jour. Physical Review, Vol.132, p.2607
+li6p/li6pp0a.r33	1	1	3	6	81.3	500	2860	25	mb	H.J.Kim,W.T.Milner and F.K.McGowan Nuclear Data Tables v.A2 (1966) 353
+li6p/li6pp0c.r33	1	1	3	6	80.5	783.9	2889	67	mb	J.A.Mccray(1963), Jour. Physical Review, Vol.130, Issue.5, p.2034
+li6p/li6pp0f.r33	1	1	3	6	164	1167	3092	49	rr	Bashkin, S. and Richards, H.T. Phys. Rev. 91(1951)917.
+li6p/li6pp0g.r33	1	1	3	6	80.9	474.7	2869	68	rr	J.A.Mccray(1963), Jour. Physical Review, Vol.130, Issue.5, p.2034
+li6p/li6pp0h.r33	1	1	3	6	118.1	394.3	2886	73	rr	J.A.Mccray(1963), Jour. Physical Review, Vol.130, Issue.5, p.2034
+li6p/li6pp0i.r33	1	1	3	6	155.8	434.4	2909	73	rr	J.A.Mccray(1963), Jour. Physical Review, Vol.130, Issue.5, p.2034
+li6p/li6pp0j.r33	1	1	3	6	165	1604	5335	80	mb	A.C.Scafes+(2023), European Physical Journal A: Hadrons and Nuclei, Vol.59, p.47
+li7a/li7aa0a.r33	2	4	3	7	121	2481	4491	21	rr	Bohlen, H., Marquardt, N. and Von Oertzen, W. Nucl. Phys. A179 (1972) 504.
+li7d/li7dd0$1.R33	1	2	3	7	125	1471	1997	29	mb	K. Preketes-Sigalas+(2018), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.414, p.99
+li7d/li7dd0$2.R33	1	2	3	7	140	1310	1997	45	mb	K. Preketes-Sigalas+(2018), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.414, p.99
+li7d/li7dd0$3.R33	1	2	3	7	150	1279	1997	48	mb	K. Preketes-Sigalas+(2018), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.414, p.99
+li7d/li7dd0$4.R33	1	2	3	7	160	1272	1997	49	mb	K. Preketes-Sigalas+(2018), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.414, p.99
+li7d/li7dd0$5.R33	1	2	3	7	170	1230	1997	53	mb	K. Preketes-Sigalas+(2018), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.414, p.99
+li7p/li7pp0$1.r33	1	1	3	7	170	3100	10300	4	mb	K.Kilian+(1969), Jour. Nuclear Physics, Section A, Vol.126, Issue.3, p.529
+li7p/li7pp0$10.r33	1	1	3	7	90	2582	10570	31	mb	K.Kilian+(1969), Jour. Nuclear Physics, Section A, Vol.126, Issue.3, p.529
+li7p/li7pp0$11.r33	1	1	3	7	163.9	2489	12000	64	mb	R.Gleyvod+(1965), Jour. Nuclear Physics, Vol.63, Issue.4, p.650
+li7p/li7pp0$12.r33	1	1	3	7	145.3	2438	12060	66	mb	R.Gleyvod+(1965), Jour. Nuclear Physics, Vol.63, Issue.4, p.650
+li7p/li7pp0$13.r33	1	1	3	7	123.1	2377	12110	65	mb	R.Gleyvod+(1965), Jour. Nuclear Physics, Vol.63, Issue.4, p.650
+li7p/li7pp0$14.r33	1	1	3	7	81.1	358.6	496.9	24	rr	W.D.Warters+(1953), Jour. Physical Review, Vol.91, Issue.4, p.917
+li7p/li7pp0$15.r33	1	1	3	7	102	358.4	497.8	54	rr	W.D.Warters+(1953), Jour. Physical Review, Vol.91, Issue.4, p.917
+li7p/li7pp0$16.r33	1	1	3	7	123.1	359.9	499.8	34	rr	W.D.Warters+(1953), Jour. Physical Review, Vol.91, Issue.4, p.917
+li7p/li7pp0$17.r33	1	1	3	7	137.9	364.3	499	59	rr	W.D.Warters+(1953), Jour. Physical Review, Vol.91, Issue.4, p.917
+li7p/li7pp0$2.r33	1	1	3	7	160.2	3100	10300	5	mb	K.Kilian+(1969), Jour. Nuclear Physics, Section A, Vol.126, Issue.3, p.529
+li7p/li7pp0$3.r33	1	1	3	7	149.4	3100	10300	5	mb	K.Kilian+(1969), Jour. Nuclear Physics, Section A, Vol.126, Issue.3, p.529
+li7p/li7pp0$4.r33	1	1	3	7	139.5	3100	10300	5	mb	K.Kilian+(1969), Jour. Nuclear Physics, Section A, Vol.126, Issue.3, p.529
+li7p/li7pp0$5.r33	1	1	3	7	129.3	3100	10300	5	mb	K.Kilian+(1969), Jour. Nuclear Physics, Section A, Vol.126, Issue.3, p.529
+li7p/li7pp0$6.r33	1	1	3	7	119.2	3100	10300	5	mb	K.Kilian+(1969), Jour. Nuclear Physics, Section A, Vol.126, Issue.3, p.529
+li7p/li7pp0$7.r33	1	1	3	7	109.5	3100	10300	5	mb	K.Kilian+(1969), Jour. Nuclear Physics, Section A, Vol.126, Issue.3, p.529
+li7p/li7pp0$8.r33	1	1	3	7	140	2690	10640	32	mb	K.Kilian+(1969), Jour. Nuclear Physics, Section A, Vol.126, Issue.3, p.529
+li7p/li7pp0$9.r33	1	1	3	7	120	2589	10580	32	mb	K.Kilian+(1969), Jour. Nuclear Physics, Section A, Vol.126, Issue.3, p.529
+li7p/li7pp0a.r33	1	1	3	7	156.7	373	1398	107	rr	W.D.Warters+(1953), Jour. Physical Review, Vol.91, Issue.4, p.917
+li7p/li7pp0aa.r33	1	1	3	7	165	1604	5335	83	mb	A.C.Scafes+(2023), European Physical Journal A: Hadrons and Nuclei, Vol.59, p.47
+li7p/li7pp0b.r33	1	1	3	7	137.9	501.63	1397.08	47	mb	W.D.Warters+(1953), Jour. Physical Review, Vol.91, Issue.4, p.917
+li7p/li7pp0d.r33	1	1	3	7	90	1340	3010	74	mb	P.R.Malmberg(1956), Physical Review, Vol.101, p.114
+li7p/li7pp0f.r33	1	1	3	7	44.3	355.2	493.5	39	rr	W.D.Warters+(1953), Jour. Physical Review, Vol.91, Issue.4, p.917
+li7p/li7pp0i.r33	1	1	3	7	164	881	3682	50	rr	S.Bashkin and H.T.Richards Phys.Rev. 84 (1951) 1124
+li7p/li7pp0j.r33	1	1	3	7	165	1341	2751	53	rr	P.R.Malmberg(1956), Physical Review, Vol.101, p.114
+li7p/li7pp0k.r33	1	1	3	7	101.5	2992.8	5509.7	51	mb	U. Fasoli et al., Nuovo Cimento 34 (1964) 542
+li7p/li7pp0l.r33	1	1	3	7	150	3008.69	7172.85	146	mb	A. Caciolli et al., NIM B249 (2006) 95
+li7p/li7pp0m.r33	1	1	3	7	102	1338.2	2605.7	72	mb	P.R.Malmberg(1956), Physical Review, Vol.101, p.114
+li7p/li7pp0n.r33	1	1	3	7	117.9	2993	5510.5	51	mb	U. Fasoli et al., Nuovo Cimento 34 (1964) 542
+li7p/li7pp0o.r33	1	1	3	7	123.1	1350.4	3014.1	82	mb	P.R.Malmberg(1956), Physical Review, Vol.101, p.114
+li7p/li7pp0p.r33	1	1	3	7	134.6	2998.7	5509.7	51	mb	U. Fasoli et al., Nuovo Cimento 34 (1964) 542
+li7p/li7pp0q.r33	1	1	3	7	144.5	2991.8	5515.5	50	mb	U. Fasoli et al., Nuovo Cimento 34 (1964) 542
+li7p/li7pp0r.r33	1	1	3	7	145.3	1346.4	2624.9	69	mb	P.R.Malmberg(1956), Physical Review, Vol.101, p.114
+li7p/li7pp0s.r33	1	1	3	7	164	869.9	3657	67	mb	S. Bashkin and H.T. Richards, Phys. Rev. 84 (1951) 1124
+li7p/li7pp0t.r33	1	1	3	7	166.2	1230.5	5514.2	124	mb	U. Fasoli et al., Nuovo Cimento 34 (1964) 542
+li7p/li7pp0v.r33	1	1	3	7	140	1498	6999	60	mb	V.Paneta+(2012), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.288, p.53
+li7p/li7pp0w.r33	1	1	3	7	150	1498	6999	60	mb	V.Paneta+(2012), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.288, p.53
+li7p/li7pp0x.r33	1	1	3	7	160	1498	6999	59	mb	V.Paneta+(2012), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.288, p.53
+li7p/li7pp0y.r33	1	1	3	7	170	1498	6999	58	mb	V.Paneta+(2012), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.288, p.53
+li7p/li7pp0z.r33	1	1	3	7	62.7	354.7	499.8	52	rr	W.D.Warters+(1953), Jour. Physical Review, Vol.91, Issue.4, p.917
+mg4a/mg4aa0$1.r33	2	4	12	24	143.8	8000	16000	80	mb	S.S.So+(1966), Jour. Nuclear Physics, Vol.84, p.641
+mg4a/mg4aa0$2.r33	2	4	12	24	133.9	8000	16000	78	mb	S.S.So+(1966), Jour. Nuclear Physics, Vol.84, p.641
+mg4a/mg4aa0a.r33	2	4	12	24	162.5	3184.5	4943.2	581	mb	J.Cseh+(1982), Jour. Nuclear Physics, Section A, Vol.385, p.43
+mg4a/mg4aa0b.r33	2	4	12	24	162.5	4201	4942	198	rr	Cseh et al. Nucl. Phys. A385 (1982) 43
+mg4a/mg4aa0c.r33	2	4	12	24	165	5913	6249	105	mb	P.G.Ikossi+(1979), Jour. Nuclear Physics, Section A, Vol.319, p.109
+mg4a/mg4aa0d.r33	2	4	12	24	165	6094	6139	26	rr	P.G.Ikossi+(1979), Jour. Nuclear Physics, Section A, Vol.319, p.109
+mg4a/mg4aa0e.r33	2	4	12	24	164	3219	4000	161	rr	Kaufman, S., Goldberg, E., Koester, L.J. and Mooring, F.P. Phys. Rev. 88 (1952) 673.
+mg4d/mg4dd0$1.r33	1	2	12	24	135	1203.5	2523.3	29	rr	H.M.Omar+(1964), Jour. Nuclear Physics, Vol.56, p.97
+mg4p/mg4pp0$1.r33	1	1	12	24	160	5686.9	7630	51	mb	E.A.Romanovskij+(1984), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.48, p.977
+mg4p/mg4pp0$10.r33	1	1	12	24	125	3993	6095	104	mb	R.M.Prior+(1991), Jour. Nuclear Physics, Section A, Vol.533, p.411
+mg4p/mg4pp0$11.r33	1	1	12	24	115	3993	6095	105	mb	R.M.Prior+(1991), Jour. Nuclear Physics, Section A, Vol.533, p.411
+mg4p/mg4pp0$12.r33	1	1	12	24	105	3993	6095	105	mb	R.M.Prior+(1991), Jour. Nuclear Physics, Section A, Vol.533, p.411
+mg4p/mg4pp0$13.r33	1	1	12	24	95	3993	6095	105	mb	R.M.Prior+(1991), Jour. Nuclear Physics, Section A, Vol.533, p.411
+mg4p/mg4pp0$2.r33	1	1	12	24	150	5644.1	7586.8	50	mb	E.A.Romanovskij+(1984), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.48, p.977
+mg4p/mg4pp0$3.r33	1	1	12	24	129.7	5656.1	7600.5	50	mb	E.A.Romanovskij+(1984), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.48, p.977
+mg4p/mg4pp0$4.r33	1	1	12	24	110.1	5648.9	7575	51	mb	E.A.Romanovskij+(1984), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.48, p.977
+mg4p/mg4pp0$5.r33	1	1	12	24	90	5755.3	7595.4	54	mb	E.A.Romanovskij+(1984), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.48, p.977
+mg4p/mg4pp0$6.r33	1	1	12	24	165	3993	6095	104	mb	R.M.Prior+(1991), Jour. Nuclear Physics, Section A, Vol.533, p.411
+mg4p/mg4pp0$7.r33	1	1	12	24	155	3993	6095	105	mb	R.M.Prior+(1991), Jour. Nuclear Physics, Section A, Vol.533, p.411
+mg4p/mg4pp0$8.r33	1	1	12	24	145	3993	6095	105	mb	R.M.Prior+(1991), Jour. Nuclear Physics, Section A, Vol.533, p.411
+mg4p/mg4pp0$9.r33	1	1	12	24	135	3993	6095	105	mb	R.M.Prior+(1991), Jour. Nuclear Physics, Section A, Vol.533, p.411
+mg4p/mg4pp0a.r33	1	1	12	24	164	397	3936	482	rr	Mooring, F.P., Koestler, L.J. Jr., Goldberg, E., Saxon, D. and Kaufmann, S.G. Phys. Rev. 84 (1951) 703.
+mg4p/mg4pp0b.r33	1	1	12	24	164	792	856	40	rr	Mooring, F.P., Koestler, L.J. Jr., Goldberg, E., Saxon, D. and Kaufmann, S.G. Phys. Rev. 84 (1951) 703.
+mg4p/mg4pp0c.r33	1	1	12	24	164	1466	1501	21	rr	Mooring, F.P., Koestler, L.J. Jr., Goldberg, E., Saxon, D. and Kaufmann, S.G. Phys. Rev. 84 (1951) 703.
+mg4p/mg4pp0d.r33	1	1	12	24	164	1642	1671.2	27	rr	Mooring, F.P., Koestler, L.J. Jr., Goldberg, E., Saxon, D. and Kaufmann, S.G. Phys. Rev. 84 (1951) 703.
+mg4p/mg4pp0e.r33	1	1	12	24	164	1991	2026.6	36	rr	Mooring, F.P., Koestler, L.J. Jr., Goldberg, E., Saxon, D. and Kaufmann, S.G. Phys. Rev. 84 (1951) 703.
+mg4p/mg4pp0f.r33	1	1	12	24	164	2392.5	2430.9	37	rr	Mooring, F.P., Koestler, L.J. Jr., Goldberg, E., Saxon, D. and Kaufmann, S.G. Phys. Rev. 84 (1951) 703.
+mg4p/mg4pp0g.r33	1	1	12	24	140	2717	4152	104	mb	A.K.Valter+(1963), Zhurnal Eksperimental`noi i Teoret. Fiziki, Vol.44, p.57
+mg4p/mg4pp0h.r33	1	1	12	24	123	2716.9	4198.3	91	mb	A.K.Valter+(1963), Zhurnal Eksperimental`noi i Teoret. Fiziki, Vol.44, p.57
+mg4p/mg4pp0i.r33	1	1	12	24	150	1510	3004	60	mb	W.N.Wang+(1972), Jour. Chinese Journal of Physics (Taiwan), Vol.10, p.1
+mg4p/mg4pp0j.r33	1	1	12	24	130	1509	2999	59	mb	W.N.Wang+(1972), Jour. Chinese Journal of Physics (Taiwan), Vol.10, p.1
+mg4p/mg4pp0k.r33	1	1	12	24	60	6028.8	6385.7	11	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg4p/mg4pp0l.r33	1	1	12	24	70	6033.6	6384	10	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg4p/mg4pp0m.r33	1	1	12	24	80	6027.7	6389.3	14	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg4p/mg4pp0n.r33	1	1	12	24	91	6006.8	6398.6	14	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg4p/mg4pp0o.r33	1	1	12	24	100	6006.5	6364	12	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg4p/mg4pp0p.r33	1	1	12	24	110	6026.6	6407	12	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg4p/mg4pp0q.r33	1	1	12	24	120	6026.6	6408.3	12	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg4p/mg4pp0r.r33	1	1	12	24	130	6014.1	6400	11	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg4p/mg4pp0s.r33	1	1	12	24	141	6004.7	6395	12	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg4p/mg4pp0t.r33	1	1	12	24	149	6003.1	6378.3	12	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg4p/mg4pp0u.r33	1	1	12	24	160	6001.6	6369.9	12	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg4p/mg4pp0v.r33	1	1	12	24	139.2	2502	5834.5	180	mb	J.R.Duray+(1972), Physical Review, Part C, Nuclear Physics, Vol.6, p.792
+mg4p/mg4pp0w.r33	1	1	12	24	123.3	2502.1	5830.9	159	mb	J.R.Duray+(1972), Physical Review, Part C, Nuclear Physics, Vol.6, p.792
+mg4p/mg4pp0x.r33	1	1	12	24	120.5	1997	5824	169	mb	J.R.Duray+(1972), Physical Review, Part C, Nuclear Physics, Vol.6, p.792
+mg4p/mg4pp0y.r33	1	1	12	24	107.6	2499	5232.8	189	mb	J.R.Duray+(1972), Physical Review, Part C, Nuclear Physics, Vol.6, p.792
+mg4p/mg4pp0z.r33	1	1	12	24	87.6	2499.28	5836.78	189	mb	J.R.Duray+(1972), Physical Review, Part C, Nuclear Physics, Vol.6, p.792
+mg4p/mg4pp1$1.r33	1	1	12	24	120	5792	6126	21	mb	V.V.Lazarev+(1992), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.56, Issue.3, p.197
+mg4p/mg4pp1$2.r33	1	1	12	24	90	5787	6195	20	mb	V.V.Lazarev+(1992), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.56, Issue.3, p.197
+mg5p/mg5pp0$1.r33	1	1	12	25	160	700.86	2177.2	1557	mb	G.Adams+(1984), Jour. Jour. of Physics, Part G (Nucl.and Part.Phys.), Vol.10, p.1747
+mg5p/mg5pp0a.r33	1	1	12	25	87.7	1535.7	3639.3	206	mb	A.I. Popov et al. Izvestiya Academii Nauk v.26 (1962) 1074
+mg5p/mg5pp0b.r33	1	1	12	25	123.1	1491	3637.7	251	mb	A.I. Popov et al. Izvestiya Academii Nauk v.26 (1962) 1074
+mg5p/mg5pp0c.r33	1	1	12	25	139.5	1535.5	3639.1	280	mb	A.I. Popov et al. Izvestiya Academii Nauk v.26 (1962) 1074
+mg5p/mg5pp0d.r33	1	1	12	25	120	4861.2	5162.7	76	mb	A.Gallmann et al. Nuclear Physics v.88 (1966) 675
+mg5p/mg5pp0e.r33	1	1	12	25	120	4500.5	6101	66	mb	A.Gallmann et al. Nuclear Physics v.88 (1966) 675
+mg5p/mg5pp0f.r33	1	1	12	25	150	4860.2	5161	76	mb	A.Gallmann et al. Nuclear Physics v.88 (1966) 675
+mg5p/mg5pp0g.r33	1	1	12	25	150	4499	6101.5	65	mb	A.Gallmann et al. Nuclear Physics v.88 (1966) 675
+mg6a/mg6aa0a.r33	2	4	12	26	81.3	4183	5145	190	mb	L.V.Namjoshi+(1976), Physical Review, Part C, Nuclear Physics, Vol.13, p.915
+mg6a/mg6aa0b.r33	2	4	12	26	117.1	4182	5146	191	mb	L.V.Namjoshi+(1976), Physical Review, Part C, Nuclear Physics, Vol.13, p.915
+mg6a/mg6aa0c.r33	2	4	12	26	134.7	4183	5147	193	mb	L.V.Namjoshi+(1976), Physical Review, Part C, Nuclear Physics, Vol.13, p.915
+mg6a/mg6aa0d.r33	2	4	12	26	164.7	4183	5144	190	mb	L.V.Namjoshi+(1976), Physical Review, Part C, Nuclear Physics, Vol.13, p.915
+mg6p/mg6pp0$1.r33	1	1	12	26	143.7	5300	6290	100	mb	G.Doukellis+(1987), Jour. Nuclear Physics, Section A, Vol.467, p.511
+mg6p/mg6pp0$2.r33	1	1	12	26	125.2	5300	6290	100	mb	G.Doukellis+(1987), Jour. Nuclear Physics, Section A, Vol.467, p.511
+mg6p/mg6pp0$3.r33	1	1	12	26	114	5300	6290	100	mb	G.Doukellis+(1987), Jour. Nuclear Physics, Section A, Vol.467, p.511
+mg6p/mg6pp0$4.r33	1	1	12	26	94.8	5300	6290	100	mb	G.Doukellis+(1987), Jour. Nuclear Physics, Section A, Vol.467, p.511
+mg6p/mg6pp0$5.r33	1	1	12	26	150.1	1532	2998	60	mb	W.N.Wang+(1972), Jour. Chinese Journal of Physics (Taiwan), Vol.10, p.1
+mg6p/mg6pp0$6.r33	1	1	12	26	130	1500	2987	61	mb	W.N.Wang+(1972), Jour. Chinese Journal of Physics (Taiwan), Vol.10, p.1
+mg6p/mg6pp0_a.r33	1	1	12	26	123.2	1539.2	3719.8	251	mb	A.I. Popov et al. Izvestiya Academii Nauk v.26 (1962) 1074
+mg6p/mg6pp0_b.r33	1	1	12	26	139.6	1539.4	3726.3	262	mb	A.I. Popov et al. Izvestiya Academii Nauk v.26 (1962) 1074
+mg6p/mg6pp0a.r33	1	1	12	26	60	5915.6	6371.3	14	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg6p/mg6pp0b.r33	1	1	12	26	70	5895.2	6361.2	15	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg6p/mg6pp0c.r33	1	1	12	26	80	5902.8	6376.1	14	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg6p/mg6pp0d.r33	1	1	12	26	90	5907.6	6381.8	14	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg6p/mg6pp0e.r33	1	1	12	26	100	5889.8	6385.7	13	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg6p/mg6pp0f.r33	1	1	12	26	110	5888.7	6393.4	13	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg6p/mg6pp0g.r33	1	1	12	26	120	5888.2	6393.2	13	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg6p/mg6pp0h.r33	1	1	12	26	130	5914.5	6400.5	16	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg6p/mg6pp0i.r33	1	1	12	26	140	5884.9	6387.8	18	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg6p/mg6pp0j.r33	1	1	12	26	150	5883.6	6404.8	16	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg6p/mg6pp0k.r33	1	1	12	26	160	5903.5	6389.7	17	mb	V.B.Gubin+(1974), Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.38, Issue.4, p.868
+mg6p/mg6pp0l.r33	1	1	12	26	36.26	7132.7	7646.4	17	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.50 (1986) 129
+mg6p/mg6pp0m.r33	1	1	12	26	41.42	7112.6	7673.7	16	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.50 (1986) 129
+mg6p/mg6pp0n.r33	1	1	12	26	51.63	7083.6	7648.5	14	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.50 (1986) 129
+mg6p/mg6pp0o.r33	1	1	12	26	61.91	7081.4	7662.8	17	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.50 (1986) 129
+mg6p/mg6pp0p.r33	1	1	12	26	72.09	7064.1	7662.2	15	mb	E.A Romanovskij et al. Izvestiya Akademii Nauk v.50 (1986) 129
+mg6p/mg6pp0q.r33	1	1	12	26	80	7074.3	7649.5	16	mb	E.A.Romanovskii+(1986), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.50, p.129
+mg6p/mg6pp0r.r33	1	1	12	26	90	6504.1	7679.8	38	mb	E.A.Romanovskii+(1986), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.50, p.129
+mg6p/mg6pp0s.r33	1	1	12	26	100	6514	7680	35	mb	E.A.Romanovskii+(1986), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.50, p.129
+mg6p/mg6pp0t.r33	1	1	12	26	110	6525.5	7681.2	28	mb	E.A.Romanovskii+(1986), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.50, p.129
+mg6p/mg6pp0u.r33	1	1	12	26	120	6495.2	7620.1	29	mb	E.A.Romanovskii+(1986), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.50, p.129
+mg6p/mg6pp0v.r33	1	1	12	26	130	6532.4	7657	28	mb	E.A.Romanovskii+(1986), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.50, p.129
+mg6p/mg6pp0w.r33	1	1	12	26	140	6500.3	7634.9	30	mb	E.A.Romanovskii+(1986), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.50, p.129
+mg6p/mg6pp0x.r33	1	1	12	26	150	6499	7595.2	28	mb	E.A.Romanovskii+(1986), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.50, p.129
+mg6p/mg6pp0y.r33	1	1	12	26	159.9	6505.2	7573.4	29	mb	E.A.Romanovskii+(1986), Jour. Izv. Rossiiskoi Akademii Nauk, Ser.Fiz., Vol.50, p.129
+mg6p/mg6pp0z.r33	1	1	12	26	87.8	1538	3731	267	mb	A.I. Popov et al. Izvestiya Academii Nauk v.26 (1962) 1074
+mgna/mgnaa0a.r33	2	4	12	0	165	2037	8402	224	rr	Cheng Huan-Sheng+(1994), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.85, p.47
+mgnd/mgndd0a.r33	1	2	12	0	55	1663	1984	71	mb	N.Patronis+(2014), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.337, p.97
+mgnd/mgndd0b.r33	1	2	12	0	70	1663	1984	71	mb	N.Patronis+(2014), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.337, p.97
+mgnd/mgndd0c.r33	1	2	12	0	90	1663	1984	71	mb	N.Patronis+(2014), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.337, p.97
+mgnd/mgndd0d.r33	1	2	12	0	125	1663	1984	71	mb	N.Patronis+(2014), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.337, p.97
+mgnd/mgndd0e.r33	1	2	12	0	150	1663	1984	71	mb	N.Patronis+(2014), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.337, p.97
+mgnd/mgndd0f.r33	1	2	12	0	170	1663	1984	71	mb	N.Patronis+(2014), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.337, p.97
+mgnd/mgndd0g.R33	1	2	12	0	135	1463	2000	30	mb	H.Rafi-Kheiri+(2016), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.373, p.63
+mgnd/mgndd0h.R33	1	2	12	0	150	1260	2000	38	mb	H.Rafi-Kheiri+(2016), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.373, p.63
+mgnd/mgndd0i.R33	1	2	12	0	165	1260	2000	38	mb	H.Rafi-Kheiri+(2016), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.373, p.63
+mgnp/mgnpp0a.r33	1	1	12	0	170	700	2540	59	mb	E.Rauhala+(1988), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.33, p.628
+mgnp/mgnpp0b.r33	1	1	12	0	170	776	2476	68	rr	X.Zhang, G.Li, B.Ding, Z. Liu, Nucl.Instr.& Meth. v.B201 (2003) 551
+mgnp/mgnpp0c.r33	1	1	12	0	160	776	2476	68	rr	X.Zhang, G.Li, B.Ding, Z. Liu, Nucl.Instr.& Meth. v.B201 (2003) 551
+mgnp/mgnpp0d.r33	1	1	12	0	150	776	2476	68	rr	X.Zhang, G.Li, B.Ding, Z. Liu, Nucl.Instr.& Meth. v.B201 (2003) 551
+mgnp/mgnpp0e.r33	1	1	12	0	140	776	2476	68	rr	X.Zhang, G.Li, B.Ding, Z. Liu, Nucl.Instr.& Meth. v.B201 (2003) 551
+mgnp/mgnpp0f.R33	1	1	12	0	120	2688.1	4241.5	125	mb	F. Maragkos+(2023), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.536, p.45
+mgnp/mgnpp0g.R33	1	1	12	0	130	2688.1	4241.5	125	mb	F. Maragkos+(2023), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.536, p.45
+mgnp/mgnpp0h.R33	1	1	12	0	140	2688.1	4241.5	125	mb	F. Maragkos+(2023), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.536, p.45
+mgnp/mgnpp0i.R33	1	1	12	0	150	2688.1	4241.5	125	mb	F. Maragkos+(2023), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.536, p.45
+mgnp/mgnpp0j.R33	1	1	12	0	160	2688.1	4241.5	125	mb	F. Maragkos+(2023), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.536, p.45
+mgnp/mgnpp0k.R33	1	1	12	0	170	2688.1	4241.5	125	mb	F. Maragkos+(2023), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.536, p.45
+n4a/n4aa0_a.r33	2	4	7	14	147.5	1515.1	3499.9	37	mb	N.P.Heydenburg+(1953), Jour. Physical Review, Vol.92, p.89
+n4a/n4aa0_b.r33	2	4	7	14	170	2030	5010	72	rr	Ding Furong+(1992), Jour. Chinese Physics Letters, Vol.9, p.176
+n4a/n4aa0_c.r33	2	4	7	14	135	2020	5030	82	rr	Ding Furong+(1992), Jour. Chinese Physics Letters, Vol.9, p.176
+n4a/n4aa0a.r33	2	4	7	14	166.1	923.3	2243.2	673	mb	E.A.Silverstein+(1961), Physical Review, Vol.124, p.868
+n4a/n4aa0b.r33	2	4	7	14	83.6	1971.1	5412.8	120	rr	K.Yasuda+(2015), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.343, p.1
+n4a/n4aa0c.r33	2	4	7	14	166.1	1503.1	2387.2	117	mb	E.A.Silverstein+(1961), Physical Review, Vol.124, p.868
+n4a/n4aa0d.r33	2	4	7	14	165	1971.1	5412.8	115	rr	K.Yasuda+(2015), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.343, p.1
+n4a/n4aa0f.r33	2	4	7	14	165	1989	9055	544	rr	Feng, Y., Zhou, Z., Zhou, G. and Yang, F. Nucl. Instr. and Meth. B94 (1994) 11.
+n4a/n4aa0g.r33	2	4	7	14	167	4551	6568	58	rr	L.A.Foster+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.79, p.454
+n4a/n4aa0h.r33	2	4	7	14	167	7090	9074	71	rr	L.A.Foster+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.79, p.454
+n4a/n4aa0i.r33	2	4	7	14	167	8698	8997	30	rr	L.A.Foster+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.79, p.454
+n4a/n4aa0j.r33	2	4	7	14	167.2	2011	3837	230	rr	D.F.Herring+(1958), Physical Review, Vol.112, p.1210
+n4a/n4aa0k.r33	2	4	7	14	163.8	2681	4695	204	mb	E.Kashy+(1958), Jour. Physical Review, Vol.112, p.547
+n4a/n4aa0l.r33	2	4	7	14	171	7475	8175	15	rr	W.Berky+(2002), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.192, p.249
+n4a/n4aa0m.r33	2	4	7	14	171	7475	9775	38	mb	W.Berky+(2002), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.192, p.249
+n4a/n4aa0n.r33	2	4	7	14	150	3144	3774	22	rr	W.Jiang+(2005), Surface and Interface Analysis, Vol.37, p.374
+n4a/n4aa0o.r33	2	4	7	14	172	5207	7503	44	mb	H.Artigalas+(1992), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.66, p.237
+n4a/n4aa0p.r33	2	4	7	14	109.5	2039	3787	117	rr	D.F.Herring+(1958), Physical Review, Vol.112, p.1210
+n4a/n4aa0q.r33	2	4	7	14	127.5	2002	3820	116	rr	D.F.Herring+(1958), Physical Review, Vol.112, p.1210
+n4a/n4aa0r.r33	2	4	7	14	177	9092	9592	24	mb	Y.Qui+(1992), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.71, p.324
+n4a/n4aa0s.r33	2	4	7	14	167	5081	5967	23	rr	C.J.Wetteland et al. LA-UR-98-4867 (1998).
+n4a/n4aa0t.r33	2	4	7	14	165	3415.5	5991.3	121	mb	G.Terwagne+(2008), Jour. Journal of Applied Physics, Vol.104, p.084909
+n4a/n4aa0u.r33	2	4	7	14	118	2543.6	3927	92	mb	A.F.Gurbich+(2011), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.269, p.40
+n4a/n4aa0v.r33	2	4	7	14	150	2543.6	3927	92	mb	A.F.Gurbich+(2011), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.269, p.40
+n4a/n4aa0w.r33	2	4	7	14	165	2544	3927	92	mb	A.F.Gurbich+(2011), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.269, p.40
+n4a/n4aa0x.r33	2	4	7	14	74.1	2514.9	3358.9	17	rr	N.P.Heydenburg+(1953), Jour. Physical Review, Vol.92, p.89
+n4a/n4aa0y.r33	2	4	7	14	109.7	1517.3	3407.7	37	rr	N.P.Heydenburg+(1953), Jour. Physical Review, Vol.92, p.89
+n4a/n4aa0z.r33	2	4	7	14	124	1519.2	3391.6	42	rr	N.P.Heydenburg+(1953), Jour. Physical Review, Vol.92, p.89
+n4d/n4dd0$1.r33	1	2	7	14	164.3	658.13	2038.8	308	mb	R.F.Seiler+(1964), Jour. Physical Review, Vol.136, Issue.4, p.B994
+n4d/n4dd0$2.r33	1	2	7	14	135	670.07	1817	65	mb	R.F.Seiler+(1964), Jour. Physical Review, Vol.136, Issue.4, p.B994
+n4d/n4dd0$3.r33	1	2	7	14	118.1	660.22	1755	62	mb	R.F.Seiler+(1964), Jour. Physical Review, Vol.136, Issue.4, p.B994
+n4d/n4dd0a.r33	1	2	7	14	81.9	673	1944	47	mb	H.J.Kim,W.T.Milner and F.K.McGowan Nuclear Data Tables v.A3 (1967) 123
+n4d/n4dd0b.r33	1	2	7	0	135	650	2000	28	mb	L.Csedreki+(2014), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.328, p.20
+n4p/n4pp0West1.r33	1	1	7	14	157.5	3707	5665	298	mb	M.L.West+(1969), Jour. Physical Review, Vol.179, p.1047
+n4p/n4pp0West2.r33	1	1	7	14	135	3711	5687	273	mb	M.L.West+(1969), Jour. Physical Review, Vol.179, p.1047
+n4p/n4pp0West3.r33	1	1	7	14	123.7	3705	5666	291	mb	M.L.West+(1969), Jour. Physical Review, Vol.179, p.1047
+n4p/n4pp0West4.r33	1	1	7	14	105.8	3709	5682	268	mb	M.L.West+(1969), Jour. Physical Review, Vol.179, p.1047
+n4p/n4pp0_a.r33	1	1	7	14	110	2292	2533.2	19	rr	A.J. Ferguson, R.L. Clarke. H.E. Gove, Phys. Rev. 115 (1959) 1655
+n4p/n4pp0_b.r33	1	1	7	14	167.2	950	4082	248	mb	J.W. Olness, J. Vorona, H.W. Lewis, Phys. Rev. 112 (1958) 475
+n4p/n4pp0_c.r33	1	1	7	14	109.1	1859	2983	157	mb	M.Lambert+(1967), Jour. Physics Letters,Section B, Vol.24, p.287
+n4p/n4pp0_d.r33	1	1	7	14	121.5	1788.2	1814.6	17	rr	F.B.Hagedorn+(1957), Physical Review, Vol.105, p.219.
+n4p/n4pp0_e.r33	1	1	7	14	121.5	1725.8	1752	14	rr	F.B.Hagedorn+(1957), Physical Review, Vol.105, p.219.
+n4p/n4pp0_f.r33	1	1	7	14	121.5	1454.1	1617	25	rr	F.B.Hagedorn+(1957), Physical Review, Vol.105, p.219.
+n4p/n4pp0_g.r33	1	1	7	14	121.5	1035	1075.3	18	rr	F.B.Hagedorn+(1957), Physical Review, Vol.105, p.219.
+n4p/n4pp0_h.r33	1	1	7	14	130	2292.2	2532.8	19	rr	A.J. Ferguson, R.L. Clarke. H.E. Gove, Phys. Rev. 115 (1959) 1655
+n4p/n4pp0_i.r33	1	1	7	14	159.5	940	3929	251	mb	S. Bashkin, R.R. Carlson, R.A. Douglas, Phys. Rev. 114 (1959) 1552
+n4p/n4pp0_j.r33	1	1	7	14	50.83	1650.5	3294.5	94	mb	A.K.Valter et al. Izvestiya Academii Nauk v.23 (1959) 839
+n4p/n4pp0_k.r33	1	1	7	14	85.91	1644.1	3467.8	117	mb	A.K.Valter et al. Izvestiya Academii Nauk v.23 (1959) 839
+n4p/n4pp0_l.r33	1	1	7	14	121.51	1645.5	3477.3	116	mb	A.K.Valter et al. Izvestiya Academii Nauk v.23 (1959) 839
+n4p/n4pp0_m.r33	1	1	7	14	138.27	1649.4	3431.5	99	mb	A.K.Valter et al. Izvestiya Academii Nauk v.23 (1959) 839
+n4p/n4pp0_n.r33	1	1	7	14	152.08	1652	3482.7	112	mb	A.K.Valter et al. Izvestiya Academii Nauk v.23 (1959) 839
+n4p/n4pp0_o.r33	1	1	7	14	118	2430.02	5066.72	204	mb	I.Bogdanovic Radovic+(2008), Journal of Applied Physics, Vol.104, p.074905
+n4p/n4pp0_p.r33	1	1	7	14	150	2430.02	5066.72	204	mb	I.Bogdanovic Radovic+(2008), Journal of Applied Physics, Vol.104, p.074905
+n4p/n4pp0_r.r33	1	1	7	14	165	2430.02	5066.72	204	mb	I.Bogdanovic Radovic+(2008), Journal of Applied Physics, Vol.104, p.074905
+n4p/n4pp0_s.r33	1	1	7	14	155.2	1856.8	3002.6	251	mb	M.Lambert+(1967), Jour. Physics Letters,Section B, Vol.24, p.287
+n4p/n4pp0_t.r33	1	1	7	14	165	1857.7	2998.8	259	mb	M.Lambert+(1967), Jour. Physics Letters,Section B, Vol.24, p.287
+n4p/n4pp0a.r33	1	1	7	14	170	1450	2300	30	mb	E.Rauhala Nucl.Instrum.Methods B12 (1985) 447
+n4p/n4pp0b.r33	1	1	7	14	85.9	882.7	2472.1	150	mb	S.Bashkin,R.R.Carlson and R.A.Douglas Phys.Rev. 114 (1959) 1552
+n4p/n4pp0c.r33	1	1	7	14	147.2	941.2	2412	150	mb	S.Bashkin,R.R.Carlson and R.A.Douglas Phys.Rev. 114 (1959) 1552
+n4p/n4pp0f.r33	1	1	7	14	160	1453	2369	32	mb	V.Havranek+(1991), Jour. Czechoslovak Journal of Physics, Vol.41, p.921
+n4p/n4pp0g.r33	1	1	7	14	170	2700	3100	5	rr	Yang Guohua et al. Nucl.Instr.& Meth. v.B61 (1991) 175
+n4p/n4pp0i.r33	1	1	7	14	152.1	1036	1076	16	rr	F.B.Hagedorn+(1957), Physical Review, Vol.105, p.219.
+n4p/n4pp0j.r33	1	1	7	14	152.1	1467	1616	21	rr	F.B.Hagedorn+(1957), Physical Review, Vol.105, p.219.
+n4p/n4pp0k.r33	1	1	7	14	158.7	1735.2	1757	24	rr	F.B.Hagedorn+(1957), Physical Review, Vol.105, p.219.
+n4p/n4pp0l.r33	1	1	7	14	158.7	1785.9	1813	16	rr	F.B.Hagedorn+(1957), Physical Review, Vol.105, p.219.
+n4p/n4pp0m.r33	1	1	7	14	152.1	631	1823	103	rr	Hagedorn, F.B., Mozer, F.S., Webb, T.S., Fowler, W.A. and Lauritsen, C.C. Phys. Rev. 105 (1957) 219.
+n4p/n4pp0n.r33	1	1	7	14	155.2	1855	2999	148	rr	M.Lambert+(1967), Jour. Physics Letters,Section B, Vol.24, p.287
+n4p/n4pp0o.r33	1	1	7	14	165	1855	2999	150	rr	M.Lambert+(1967), Jour. Physics Letters,Section B, Vol.24, p.287
+n4p/n4pp0p.r33	1	1	7	14	167.2	3611	4082	90	rr	J.W.Olness, J.Vorona, H.W.Lewis, Phys.Rev. 112 (1958) 475
+n4p/n4pp0r.r33	1	1	7	14	150	835	1889	99	rr	G.W.Tautfest+(1956), Physical Review, Vol.103, p.196
+n4p/n4pp0s.r33	1	1	7	14	140	498	2500	154	mb	A.R.Ramos+(2002), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.190, p.95
+n4p/n4pp0t.r33	1	1	7	14	178	499	2500	160	mb	A.R.Ramos+(2002), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.190, p.95
+n4p/n4pp0u.r33	1	1	7	14	150	2480	3230	64	rr	W.Jiang et al., Surf. Interface Anal. 37 (2005) 374
+n4p/n4pp0v.r33	1	1	7	14	121.5	1424	3541	108	mb	C.R.Bolmgren+(1957), Jour. Physical Review, Vol.105, p.210
+n4p/n4pp0w.r33	1	1	7	14	137.2	1463	3524	93	mb	C.R.Bolmgren+(1957), Jour. Physical Review, Vol.105, p.210
+n4p/n4pp0x.r33	1	1	7	14	153.4	1052.6	2935.8	127	rr	A.J. Ferguson, R.L. Clarke, H.E. Gove, Phys. Rev. 115 (1959) 1655
+n4p/n4pp0y.r33	1	1	7	14	110	1719.1	1823.5	29	rr	A.J. Ferguson, R.L. Clarke. H.E. Gove, Phys. Rev. 115 (1959) 1655
+n4p/n4pp0z.r33	1	1	7	14	130	1719.1	1823.5	30	rr	A.J. Ferguson, R.L. Clarke. H.E. Gove, Phys. Rev. 115 (1959) 1655
+n5a/n5aa0Wilmes1.r33	2	4	7	15	135	1659.6	1936.5	75	rr	S.Wilmes+(2002), Jour. Physical Review, Part C, Nuclear Physics, Vol.66, p.065802
+n5a/n5aa0Wilmes2.r33	2	4	7	15	90	1659.6	1936.9	73	rr	S.Wilmes+(2002), Jour. Physical Review, Part C, Nuclear Physics, Vol.66, p.065802
+n5a/n5aa0b.r33	2	4	7	15	165.2	1743	2595	177	rr	H.Smotrich+(1961), Physical Review, Vol.122, p.232
+n5a/n5aa0c.r33	2	4	7	15	165.2	2426	3797	213	rr	H.Smotrich+(1961), Physical Review, Vol.122, p.232
+n5a/n5aa0d.r33	2	4	7	15	165.2	3802	4800	138	rr	H.Smotrich+(1961), Physical Review, Vol.122, p.232
+n5a/n5aa0e.r33	2	4	7	15	165.2	4700	5487	97	rr	H.Smotrich+(1961), Physical Review, Vol.122, p.232
+n5a/n5aa0f.r33	2	4	7	15	165.2	1743	5487	590	rr	H.Smotrich+(1961), Physical Review, Vol.122, p.232
+n5a/n5aa0g.r33	2	4	7	15	165.2	1745	5485	883	mb	H.Smotrich+(1961), Physical Review, Vol.122, p.232
+na3a/na3aa0a.r33	2	4	11	23	165	1998	5970	137	rr	Cheng Huan-Sheng+(1991), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.56, p.749
+na3a/na3aa0b.r33	2	4	11	23	165	3029	3264	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+na3d/na3dd0$1.r33	1	2	11	23	140	1216.3	2392.1	52	mb	E. Ntemou et al., NIM B 461 (2019) p.124
+na3d/na3dd0$2.r33	1	2	11	23	150	1125.5	2392.1	55	mb	E. Ntemou et al., NIM B 461 (2019) p.124
+na3d/na3dd0$3.r33	1	2	11	23	160	1065	2392.1	57	mb	E. Ntemou et al., NIM B 461 (2019) p.124
+na3d/na3dd0$4.r33	1	2	11	23	170	1065	2392.1	57	mb	E. Ntemou et al., NIM B 461 (2019) p.124
+na3p/na3pp0a.r33	1	1	11	23	156.5	573	1481	201	rr	Baumann, N.P., Prosser, F.W., Read, G.W. and Krone, R.W. Phys. Rev. 104 (1956) 376.
+na3p/na3pp0b.r33	1	1	11	23	130	3442.3	6505.2	68	mb	M.Cenja et al. Nuclear Physics A v.307 (1978) 65
+na3p/na3pp0c.r33	1	1	11	23	165	1080	3497.6	1212	mb	J.R. Vanhoy et al. Physical Review C v.36 (1987) 920
+na3p/na3pp0d.r33	1	1	11	23	150	2213.3	5199.33	172	mb	A. Caciolli et al., Nucl. Instr. and Meth. B 266 (2008) 1392
+na3p/na3pp0e.r33	1	1	11	23	123.2	428.7	955.5	162	mb	G.Dearnaley(1956), Jour. Philosophical Magazine, Vol.1, p.821
+na3p/na3pp0f.r33	1	1	11	23	139.2	408.8	941.9	170	mb	G.Dearnaley(1956), Jour. Philosophical Magazine, Vol.1, p.821
+na3p/na3pp0g.r33	1	1	11	23	158.9	463.8	959	157	mb	G.Dearnaley(1956), Jour. Philosophical Magazine, Vol.1, p.821
+ne0a/ne0aa0a.r33	2	4	10	20	167.3	2403	3189	137	rr	Goldberg, E., Haberli, W., Galonsky, A.L. and Douglas, R.A. (1954) Phys. Rev. 93 (1954) 799.
+ne0a/ne0aa0b.r33	2	4	10	20	167.3	3202	3979	124	rr	Goldberg, E., Haberli, W., Galonsky, A.L. and Douglas, R.A. (1954) Phys. Rev. 93 (1954) 799.
+ne0a/ne0aa0c.r33	2	4	10	20	167.3	2403	3979	261	rr	Goldberg, E., Haberli, W., Galonsky, A.L. and Douglas, R.A. (1954) Phys. Rev. 93 (1954) 799.
+ne0p/ne0pp0a.r33	1	1	10	20	165	1518	2803	174	rr	M.Lambert+(1972), Journal de Physique, Vol.33, p.155
+ne0p/ne0pp0c.r33	1	1	10	20	87.14	1601.6	2735.7	95	mb	A.K. Valter et al. Izvestiya Academii Nauk v.24 (1960) 884
+ne0p/ne0pp0d.r33	1	1	10	20	122.58	1600.4	2736.7	76	mb	A.K. Valter et al. Izvestiya Academii Nauk v.24 (1960) 884
+ne0p/ne0pp0e.r33	1	1	10	20	139.12	1604.2	3279.1	153	mb	A.K. Valter et al. Izvestiya Academii Nauk v.24 (1960) 884
+ne0p/ne0pp0f.r33	1	1	10	20	149.55	1600.3	3454.6	190	mb	A.K. Valter et al. Izvestiya Academii Nauk v.24 (1960) 884
+ne0p/ne0pp0g.r33	1	1	10	20	146.8	1523	2996	296	mb	M.Lambert+(1972), Journal de Physique, Vol.33, p.155
+ne2p/ne2pp0a.r33	1	1	10	22	150	1574	2442.6	154	mb	M.A.Abuzeid et al. Nuclear Physics v.50 (1964) 106
+nina/ninaa0a.r33	2	4	28	0	165	6997	7499	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+nina/ninaa0b.r33	2	4	28	0	170	6000	8500	6	rr	A.F.Gurbich+(2018), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.420, p.1
+nna/ninaa0c.r33	2	4	28	0	179.7	23500	28400	19	mb	A.Budzanowski+(1973), Nuclear Physics, Section A, Vol.211, p.463
+nna/nnaa0a.r33	2	4	7	0	170	2030	5010	72	rr	Ding Furong+(1992), Jour. Chinese Physics Letters, Vol.9, p.176
+nna/nnaa0b.r33	2	4	7	0	135	2020	5030	82	rr	Ding Furong+(1992), Jour. Chinese Physics Letters, Vol.9, p.176
+nnd/nndd0a.r33	1	2	7	0	120	992.4	2194	121	mb	M.Kokkoris+(2017), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.410, p.29
+nnd/nndd0b.r33	1	2	7	0	130	992.4	2194	121	mb	M.Kokkoris+(2017), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.410, p.29
+nnd/nndd0c.r33	1	2	7	0	140	1092.5	2194	111	mb	M.Kokkoris+(2017), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.410, p.29
+nnd/nndd0d.r33	1	2	7	0	150	992.4	2194	121	mb	M.Kokkoris+(2017), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.410, p.29
+nnd/nndd0e.r33	1	2	7	0	160	992.4	2194	121	mb	M.Kokkoris+(2017), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.410, p.29
+nnd/nndd0f.r33	1	2	7	0	170	992.4	2194	121	mb	M.Kokkoris+(2017), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.410, p.29
+nnp/nnpp0a.r33	1	1	7	0	135	3031.6	4015.4	125	mb	L. Csedreki et al. Nucl. Instr. & Meth. B 443 (2019) 48-56.
+nnp/nnpp0b.r33	1	1	7	0	153.4	1719	2533	57	rr	A.J.Ferguson+(1959), Jour. Physical Review, Vol.115, p.1655
+nnp/nnpp0c.r33	1	1	7	0	130	1719	2533	49	rr	A.J.Ferguson+(1959), Jour. Physical Review, Vol.115, p.1655
+nnp/nnpp0d.r33	1	1	7	0	110	1719	2533	50	rr	A.J.Ferguson+(1959), Jour. Physical Review, Vol.115, p.1655
+o6a/o6aa0$1.r33	2	4	8	16	165.2	3732	6477	732	mb	L.C.Mcdermott+(1960), Jour. Physical Review, Vol.118, p.175
+o6a/o6aa0$10.r33	2	4	8	16	135.8	4970	12410	412	mb	J.John+(1969), Jour. Physical Review, Vol.181, p.1455
+o6a/o6aa0$11.r33	2	4	8	16	145.7	5020	12410	412	mb	J.John+(1969), Jour. Physical Review, Vol.181, p.1455
+o6a/o6aa0$12.r33	2	4	8	16	155.7	5000	12400	430	mb	J.John+(1969), Jour. Physical Review, Vol.181, p.1455
+o6a/o6aa0$13.r33	2	4	8	16	175.7	5000	12390	376	mb	J.John+(1969), Jour. Physical Review, Vol.181, p.1455
+o6a/o6aa0$17.r33	2	4	8	16	152.1	5760	10390	213	mb	W.E.Hunt+(1967), Jour. Physical Review, Vol.160, p.782
+o6a/o6aa0$18.r33	2	4	8	16	146	5770	10370	199	mb	W.E.Hunt+(1967), Jour. Physical Review, Vol.160, p.782
+o6a/o6aa0$19.r33	2	4	8	16	140.2	6180	10370	174	mb	W.E.Hunt+(1967), Jour. Physical Review, Vol.160, p.782
+o6a/o6aa0$2.r33	2	4	8	16	166	3321.9	3395.4	16	mb	E.Berthoumieux+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.55
+o6a/o6aa0$20.r33	2	4	8	16	129.7	5760	10370	207	mb	W.E.Hunt+(1967), Jour. Physical Review, Vol.160, p.782
+o6a/o6aa0$21.r33	2	4	8	16	118.7	6180	10360	177	mb	W.E.Hunt+(1967), Jour. Physical Review, Vol.160, p.782
+o6a/o6aa0$22.r33	2	4	8	16	111.9	5840	10360	215	mb	W.E.Hunt+(1967), Jour. Physical Review, Vol.160, p.782
+o6a/o6aa0$23.r33	2	4	8	16	99.7	6190	10360	177	mb	W.E.Hunt+(1967), Jour. Physical Review, Vol.160, p.782
+o6a/o6aa0$24.r33	2	4	8	16	95.5	5770	10090	206	mb	W.E.Hunt+(1967), Jour. Physical Review, Vol.160, p.782
+o6a/o6aa0$25.r33	2	4	8	16	140.2	3709	6448	152	mb	L.C.Mcdermott+(1960), Jour. Physical Review, Vol.118, p.175
+o6a/o6aa0$26.r33	2	4	8	16	129.3	3805	6474	242	mb	L.C.Mcdermott+(1960), Jour. Physical Review, Vol.118, p.175
+o6a/o6aa0$27.r33	2	4	8	16	111.9	3761	6449	338	mb	L.C.Mcdermott+(1960), Jour. Physical Review, Vol.118, p.175
+o6a/o6aa0$28.r33	2	4	8	16	128.9	2423	3927	114	mb	J.R.Cameron(1953), Jour. Physical Review, Vol.90, p.839
+o6a/o6aa0$29.r33	2	4	8	16	111.1	2426	3927	109	mb	J.R.Cameron(1953), Jour. Physical Review, Vol.90, p.839
+o6a/o6aa0$3.r33	2	4	8	16	161	2994.4	3096.5	37	mb	E.Berthoumieux+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.55
+o6a/o6aa0$30.r33	2	4	8	16	157	3900	6900	17	rr	A.J.Ferguson+(1940), Jour. Physical Review, Vol.58, p.666
+o6a/o6aa0$31.r33	2	4	8	16	165	2375	2425	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+o6a/o6aa0$4.r33	2	4	8	16	141	3321.5	3395.4	15	mb	E.Berthoumieux+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.55
+o6a/o6aa0$5.r33	2	4	8	16	136	2994.2	3105.2	37	mb	E.Berthoumieux+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.55
+o6a/o6aa0$6.r33	2	4	8	16	121	3321	3394.9	16	mb	E.Berthoumieux+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.55
+o6a/o6aa0$7.r33	2	4	8	16	116	2993.6	3105.1	35	mb	E.Berthoumieux+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.136-138, p.55
+o6a/o6aa0$8.r33	2	4	8	16	115.7	5010	12480	425	mb	J.John+(1969), Jour. Physical Review, Vol.181, p.1455
+o6a/o6aa0$9.r33	2	4	8	16	125.7	5130	12400	329	mb	J.John+(1969), Jour. Physical Review, Vol.181, p.1455
+o6a/o6aa0_b.r33	2	4	8	16	160	8350	8900	12	rr	Huan-Sheng Cheng+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.83, p.449
+o6a/o6aa0_c.r33	2	4	8	16	165	8350	8900	12	rr	Huan-Sheng Cheng+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.83, p.449
+o6a/o6aa0_d.r33	2	4	8	16	175	8300	8900	13	rr	Huan-Sheng Cheng+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.83, p.449
+o6a/o6aa0_f.r33	2	4	8	16	169	6023.5	7972.7	268	mb	H.Yonezawa+(1994), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.88, p.207
+o6a/o6aa0a.r33	2	4	8	16	165	2011.7	3569.5	197	mb	R.A.Jarjis(1985), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.12, p.331
+o6a/o6aa0b.r33	2	4	8	16	165	2010	2790	59	mb	R.A.Jarjis(1985), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.12, p.331
+o6a/o6aa0c.r33	2	4	8	16	170.5	1769	5028	245	rr	J.A.Leavitt+(1990), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.44, p.260
+o6a/o6aa0d.r33	2	4	8	16	165	2433	6006	307	mb	J. Demarche and G. Terwagne, J. Appl. Phys. 100, 124909 (2006)
+o6a/o6aa0g.r33	2	4	8	16	164.1	2402	3931	217	mb	J.R.Cameron(1953), Jour. Physical Review, Vol.90, p.839
+o6a/o6aa0i.r33	2	4	8	16	170	7300	7580	29	mb	J.A.Davies+(1994), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.85, p.28
+o6a/o6aa0j.r33	2	4	8	0	167	5210.23	5975.38	19	rr	C.J.Wetteland+(1998), Rept. Los Alamos Scientific Lab. Reports, No.98-4867
+o6a/o6aa0k.r33	2	4	8	16	165	9186	9865	62	rr	Caskey et al. Phys. Rev. C31 (1985) 717
+o6a/o6aa0l.r33	2	4	8	16	165	9723	10406	59	rr	Caskey et al. Phys. Rev. C31 (1985) 717
+o6a/o6aa0m.r33	2	4	8	16	165	10341	10676	54	rr	Caskey et al. Phys. Rev. C31 (1985) 717
+o6a/o6aa0n.r33	2	4	8	16	165	10698	11112	64	rr	Caskey et al. Phys. Rev. C31 (1985) 717
+o6a/o6aa0o.r33	2	4	8	16	165	11103	11587	57	rr	Caskey et al. Phys. Rev. C31 (1985) 717
+o6a/o6aa0p.r33	2	4	8	16	165	11565	12463	62	rr	Caskey et al. Phys. Rev. C31 (1985) 717
+o6a/o6aa0q.r33	2	4	8	16	165	12200	12699	58	rr	Caskey et al. Phys. Rev. C31 (1985) 717
+o6a/o6aa0r.r33	2	4	8	16	170	12635	13443	39	rr	Caskey et al. Phys. Rev. C31 (1985) 717
+o6a/o6aa0s.r33	2	4	8	16	165	9186	12699	370	rr	Caskey et al. Phys. Rev. C31 (1985) 717
+o6a/o6aa0t.r33	2	4	8	16	170	2000	9000	333	rr	Huan-Sheng Cheng+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.83, p.449
+o6a/o6aa0u.r33	2	4	8	16	165	2050	9010	285	rr	Feng et al., (1994). (see Comment)
+o6a/o6aa0v.r33	2	4	8	16	158.6	6182	10395	158	rr	W.E.Hunt+(1967), Jour. Physical Review, Vol.160, p.782
+o6a/o6aa0w.r33	2	4	8	16	165.7	5033	12451	221	rr	John, J., Aldridge, J.P. and Davis, R.H. Phys. Rev. 181 (1969) 1455
+o6a/o6aa0x.r33	2	4	8	16	170	1769	5028	241	rr	Leavitt, J.A., McIntyre Jr., L.C., Ashbaugh, M.D., Oder, J.G., Lin, Z. and Dezfouly-Arjomandy, B. Nucl. Instr. and Meth. B44 (1990) 260.
+o6a/o6aa0y.r33	2	4	8	16	150	2949	3049	42	rr	W.Jiang+(2003), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.207, p.453
+o6a/o6aa0z.r33	2	4	8	16	170	2433	6006	276	mb	J. Demarche and G. Terwagne, J. Appl. Phys. 100, 124909 (2006)
+o6d/o6dd0$1.r33	1	2	8	16	175	798.55	1961.6	120	rr	G.Amsel(1964), Jour. Annales de Physique (Paris), Vol.9, p.297
+o6d/o6dd0$2.r33	1	2	8	16	59.8	1172	2178	50	rr	F.Machali+(1968), Annalen der Physik, Vol.21, p.1
+o6d/o6dd0$3.r33	1	2	8	16	79.9	1020	2156	45	rr	F.Machali+(1968), Annalen der Physik, Vol.21, p.1
+o6d/o6dd0$4.r33	1	2	8	16	89.8	1015	2390	56	rr	F.Machali+(1968), Annalen der Physik, Vol.21, p.1
+o6d/o6dd0$5.r33	1	2	8	16	99.93	1038	2472	72	rr	F.Machali+(1968), Annalen der Physik, Vol.21, p.1
+o6d/o6dd0$6.r33	1	2	8	16	109.7	1019	2477	78	rr	F.Machali+(1968), Annalen der Physik, Vol.21, p.1
+o6d/o6dd0$7.r33	1	2	8	16	125.3	1058	2480	78	rr	F.Machali+(1968), Annalen der Physik, Vol.21, p.1
+o6d/o6dd0$8.r33	1	2	8	16	149.91	1022	2503	75	rr	F.Machali+(1968), Annalen der Physik, Vol.21, p.1
+o6d/o6dd0$9.r33	1	2	8	16	130	1047	2513	76	rr	F.Machali+(1968), Annalen der Physik, Vol.21, p.1
+o6d/o6dd0a.r33	1	2	8	16	165	860	1960	102	rr	G.Amsel Ann. Phys. 9 (1964) 297
+o6d/o6dd0c.r33	1	2	8	16	135.8	654	1994	235	mb	R.F.Seiler+(1963), Jour. Nuclear Physics, Vol.45, p.647
+o6d/o6dd0d.r33	1	2	8	16	119	659	1994	237	mb	R.F.Seiler+(1963), Jour. Nuclear Physics, Vol.45, p.647
+o6d/o6dd0e.r33	1	2	8	16	164.2	653	2117	367	mb	R.F.Seiler+(1963), Jour. Nuclear Physics, Vol.45, p.647
+o6d/o6dd0f.r33	1	2	8	16	145	4118.8	5998.7	169	mb	N.E.Davison+(1970), Jour. Canadian Journal of Physics, Vol.48, p.2235
+o6d/o6dd0g.r33	1	2	8	16	165	3988	5999.4	185	mb	N.E.Davison+(1970), Jour. Canadian Journal of Physics, Vol.48, p.2235
+o6d/o6dd0h.r33	1	2	8	16	115	3990.8	6000.3	130	mb	N.E.Davison+(1970), Jour. Canadian Journal of Physics, Vol.48, p.2235
+o6d/o6dd0i.r33	1	2	8	16	65	3984.6	5997.7	191	mb	N.E.Davison+(1970), Jour. Canadian Journal of Physics, Vol.48, p.2235
+o6d/o6dd0j.r33	1	2	8	16	90	3993.3	5996.9	167	mb	N.E.Davison+(1970), Jour. Canadian Journal of Physics, Vol.48, p.2235
+o6d/o6dd0k.r33	1	2	8	16	122.5	1854.8	3603.6	127	rr	O.Dietzsch Nuclear Physics A v.114 (1968) 330
+o6d/o6dd0l.r33	1	2	8	16	150	1851	3612.2	160	rr	O.Dietzsch Nuclear Physics A v.114 (1968) 330
+o6d/o6dd0m.r33	1	2	8	16	167.6	1873.5	3602.3	161	rr	O.Dietzsch Nuclear Physics A v.114 (1968) 330
+o6d/o6dd0n.r33	1	2	8	16	67	1862.2	3601.4	85	rr	O.Dietzsch Nuclear Physics A v.114 (1968) 330
+o6d/o6dd0o.r33	1	2	8	16	82.8	1862.7	3535.7	105	rr	O.Dietzsch Nuclear Physics A v.114 (1968) 330
+o6d/o6dd0p.r33	1	2	8	16	102.5	1866.9	3599.3	88	rr	O.Dietzsch Nuclear Physics A v.114 (1968) 330
+o6d/o6dd0q.r33	1	2	8	16	90	1152	1994	96	mb	H.Rafi-Kheiri+(2016), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.373, p.40
+o6d/o6dd0r.r33	1	2	8	16	135	890	1994	122	mb	H.Rafi-Kheiri+(2016), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.373, p.40
+o6d/o6dd0s.r33	1	2	8	16	150	890	1994	122	mb	H.Rafi-Kheiri+(2016), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.373, p.40
+o6d/o6dd0t.R33	1	2	8	16	165	890	1994	122	mb	H.Rafi-Kheiri+(2016), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.373, p.40
+o6d/o6dd0u.r33	1	2	8	16	140	1509	2493	79	mb	E.Ntemou+(2022), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.510, p.56
+o6d/o6dd0v.r33	1	2	8	16	130	1509	2493	79	mb	E.Ntemou+(2022), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.510, p.56
+o6d/o6dd0w.r33	1	2	8	16	150	1509	2493	79	mb	E.Ntemou+(2022), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.510, p.56
+o6d/o6dd0x.r33	1	2	8	16	160	1509	2493	79	mb	E.Ntemou+(2022), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.510, p.56
+o6d/o6dd0y.r33	1	2	8	16	170	1509	2493	79	mb	E.Ntemou+(2022), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.510, p.56
+o6h/o6hh0a.r33	2	3	8	16	75	4405.7	5299.9	12	rr	H.Ropke et al. Nuclear Physics A97 (1967) 609
+o6h/o6hh0b.r33	2	3	8	16	79.4	4500	5502.4	19	rr	H.Ropke et al. Nuclear Physics A97 (1967) 609
+o6h/o6hh0c.r33	2	3	8	16	90	4502.7	5597.1	16	rr	H.Ropke et al. Nuclear Physics A97 (1967) 609
+o6h/o6hh0d.r33	2	3	8	16	99.7	4495.8	5495.3	17	rr	H.Ropke et al. Nuclear Physics A97 (1967) 609
+o6h/o6hh0e.r33	2	3	8	16	115.4	4500.2	5447.7	20	rr	H.Ropke et al. Nuclear Physics A97 (1967) 609
+o6h/o6hh0f.r33	2	3	8	16	120	4496.3	5299	12	rr	H.Ropke et al. Nuclear Physics A97 (1967) 609
+o6h/o6hh0g.r33	2	3	8	16	142.6	4501	5504.6	21	rr	H.Ropke et al. Nuclear Physics A97 (1967) 609
+o6h/o6hh0h.r33	2	3	8	16	165	4501.7	5396.4	14	rr	H.Ropke et al. Nuclear Physics A97 (1967) 609
+o6l/o6ll0a.r33	3	7	8	16	170	2750	6250	15	mb	E. Rauhala and J. R?is?nen. Nucl. Instr. Meth. B35 (1988) 7
+o6p/o6pp0_a.r33	1	1	8	16	110	1000	3580	241	mb	R.Amirikas+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.77, p.110
+o6p/o6pp0_b.r33	1	1	8	16	150	1000	3580	241	mb	R.Amirikas+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.77, p.110
+o6p/o6pp0_c.r33	1	1	8	16	170	1000	3580	243	mb	R.Amirikas+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.77, p.110
+o6p/o6pp0_d.r33	1	1	8	16	170	3992	5993	148	mb	M.Kokkoris+(2023), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.539, p.15
+o6p/o6pp0_e.r33	1	1	8	16	160	3992	5993	148	mb	M.Kokkoris+(2023), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.539, p.15
+o6p/o6pp0_f.r33	1	1	8	16	150	3992	5993	148	mb	M.Kokkoris+(2023), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.539, p.15
+o6p/o6pp0_g.r33	1	1	8	16	140	3992	5993	148	mb	M.Kokkoris+(2023), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.539, p.15
+o6p/o6pp0_h.r33	1	1	8	16	130	3992	5993	148	mb	M.Kokkoris+(2023), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.539, p.15
+o6p/o6pp0_i.r33	1	1	8	16	120	3992	5993	148	mb	M.Kokkoris+(2023), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.539, p.15
+o6p/o6pp0a.r33	1	1	8	16	170	704	2421.6	25	rr	M.Luomajarvi et al. Nucl.Instrum.Methods v.B9 (1985) 255
+o6p/o6pp0aa.r33	1	1	8	16	149.5	2482.1	2810.5	28	mb	V.Gomes+(1965), Jour. Nuclear Physics, Vol.68, p.417
+o6p/o6pp0ab.r33	1	1	8	16	103.5	2472.7	2807.3	27	mb	V.Gomes+(1965), Jour. Nuclear Physics, Vol.68, p.417
+o6p/o6pp0b.r33	1	1	8	16	167.3	2000	4520	44	mb	N.Jarmie and J.D.Seagrove Los Alamos Report LA-2014 (1957)
+o6p/o6pp0c.r33	1	1	8	16	170	2700	3100	5	rr	Yang Guohua et al. Nucl.Instr.& Meth. v.B61 (1991) 175
+o6p/o6pp0d.r33	1	1	8	16	170.9	385.5	1790.3	15	mb	H.C.Chow+(1975), Canadian Journal of Physics, Vol.53, p.1672
+o6p/o6pp0e.r33	1	1	8	16	160	581	1944	28	mb	M.Braun, T.Fried Zeitschrift fur Physik A 311 (1983) 173
+o6p/o6pp0f.r33	1	1	8	16	135	588	1943	28	mb	M.Braun, T.Fried Zeitschrift fur Physik A 311 (1983) 173
+o6p/o6pp0g.r33	1	1	8	16	110	596	1943	28	mb	M.Braun, T.Fried Zeitschrift fur Physik A 311 (1983) 173
+o6p/o6pp0h.r33	1	1	8	16	170	1000	3580	241	rr	R.Amirikas+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.77, p.110
+o6p/o6pp0i.r33	1	1	8	16	149.5	2481	2812	26	rr	V.Gomes+(1965), Jour. Nuclear Physics, Vol.68, p.417
+o6p/o6pp0k.r33	1	1	8	16	178	748	2499	27	mb	A.R.Ramos+(2002), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.190, p.95
+o6p/o6pp0l.r33	1	1	8	16	60.7	3441.7	5094	70	mb	R.W.Harris+(1962), Nuclear Physics, Vol.38, p.259
+o6p/o6pp0m.r33	1	1	8	16	100	3470.3	5662.2	83	mb	R.W.Harris+(1962), Nuclear Physics, Vol.38, p.259
+o6p/o6pp0n.r33	1	1	8	16	51.9	3451.5	5713.4	106	mb	R.W.Harris+(1962), Nuclear Physics, Vol.38, p.259
+o6p/o6pp0n1.r33	1	1	8	16	37	3441.2	5041.2	62	mb	R.W.Harris+(1962), Nuclear Physics, Vol.38, p.259
+o6p/o6pp0o.r33	1	1	8	16	111.4	3462.9	5453	89	mb	R.W.Harris+(1962), Nuclear Physics, Vol.38, p.259
+o6p/o6pp0p.r33	1	1	8	16	86.4	3427.4	5749.3	125	mb	R.W.Harris+(1962), Nuclear Physics, Vol.38, p.259
+o6p/o6pp0q.r33	1	1	8	16	122.3	3399.8	5623.1	102	mb	R.W.Harris+(1962), Nuclear Physics, Vol.38, p.259
+o6p/o6pp0r.r33	1	1	8	16	128.6	3471.5	5622.4	85	mb	R.W.Harris+(1962), Nuclear Physics, Vol.38, p.259
+o6p/o6pp0s.r33	1	1	8	16	138.4	3404.6	5624.3	85	mb	R.W.Harris+(1962), Nuclear Physics, Vol.38, p.259
+o6p/o6pp0t.r33	1	1	8	16	147.5	3422.5	5628.9	107	mb	R.W.Harris+(1962), Nuclear Physics, Vol.38, p.259
+o6p/o6pp0u.r33	1	1	8	16	160.1	3454.1	5657.2	86	mb	R.W.Harris+(1962), Nuclear Physics, Vol.38, p.259
+o6p/o6pp0v.r33	1	1	8	16	165.9	3418.8	5453.1	85	mb	R.W.Harris+(1962), Nuclear Physics, Vol.38, p.259
+o6p/o6pp0w.r33	1	1	8	16	90	548.09	3578.3	172	rr	R.Morlock+(1997), Jour. Physical Review Letters, Vol.79, p.3837
+o6p/o6pp0x.r33	1	1	8	16	120	550.05	3577.2	124	rr	R.Morlock+(1997), Jour. Physical Review Letters, Vol.79, p.3837
+o6p/o6pp0y.r33	1	1	8	16	122.5	2472.8	2806.1	26	mb	V.Gomes+(1965), Jour. Nuclear Physics, Vol.68, p.417
+o6p/o6pp0z.r33	1	1	8	16	138.1	2481.4	2810.4	27	mb	V.Gomes+(1965), Jour. Nuclear Physics, Vol.68, p.417
+o7p/o7pp0e.r33	1	1	8	17	120	1220.14	1268.19	14	mb	M.Salimi+(2022), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.516, p.15
+o7p/o7pp0f.r33	1	1	8	17	135	1208.13	1268.19	20	mb	M.Salimi+(2022), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.516, p.15
+o7p/o7pp0g.r33	1	1	8	17	150	1208.13	1268.19	18	mb	M.Salimi+(2022), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.516, p.15
+o7p/o7pp0h.r33	1	1	8	17	165	597.1	1998.67	178	mb	M.Salimi+(2022), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.516, p.15
+o8a/o8aa0a.r33	2	4	8	18	160.1	2.42	3.501	107	mb	D.Powers+(1964), Physical Review, Vol.134, p.B1237
+o8a/o8aa0c.r33	2	4	8	18	126.8	3296	4690	111	mb	V.Z.Goldberg+(2004), Jour. Physical Review, Part C, Nuclear Physics, Vol.69, p.024602
+o8a/o8aa0d.r33	2	4	8	18	136.1	4693	5252	39	mb	V.Z.Goldberg+(2004), Jour. Physical Review, Part C, Nuclear Physics, Vol.69, p.024602
+o8a/o8aa0e.r33	2	4	8	18	143.5	3321	5262	142	mb	V.Z.Goldberg+(2004), Jour. Physical Review, Part C, Nuclear Physics, Vol.69, p.024602
+o8a/o8aa0f.r33	2	4	8	18	145.8	2611	3304	74	mb	V.Z.Goldberg+(2004), Jour. Physical Review, Part C, Nuclear Physics, Vol.69, p.024602
+o8a/o8aa0g.r33	2	4	8	18	152.1	2610	4684	173	mb	V.Z.Goldberg+(2004), Jour. Physical Review, Part C, Nuclear Physics, Vol.69, p.024602
+o8a/o8aa0h.r33	2	4	8	18	155.3	2628	5268	106	mb	V.Z.Goldberg+(2004), Jour. Physical Review, Part C, Nuclear Physics, Vol.69, p.024602
+o8a/o8aa0i.r33	2	4	8	18	160.3	3324	4682	102	mb	V.Z.Goldberg+(2004), Jour. Physical Review, Part C, Nuclear Physics, Vol.69, p.024602
+o8a/o8aa0j.r33	2	4	8	18	166.9	2639	5253	103	mb	V.Z.Goldberg+(2004), Jour. Physical Review, Part C, Nuclear Physics, Vol.69, p.024602
+o8a/o8aa0k.r33	2	4	8	18	174.9	2559	5272	211	mb	V.Z.Goldberg+(2004), Jour. Physical Review, Part C, Nuclear Physics, Vol.69, p.024602
+o8a/o8aa0l.r33	2	4	8	18	77.5	2874	4975	146	mb	S.Gorodetzky+(1968), Jour. Journal de Physique, Vol.29, p.271
+o8a/o8aa0m.r33	2	4	8	18	97.2	2962	5031	61	mb	S.Gorodetzky+(1968), Jour. Journal de Physique, Vol.29, p.271
+o8a/o8aa0n.r33	2	4	8	18	113.5	2490	5039	169	mb	S.Gorodetzky+(1968), Jour. Journal de Physique, Vol.29, p.271
+o8a/o8aa0o.r33	2	4	8	18	131.2	2419	5013	179	mb	S.Gorodetzky+(1968), Jour. Journal de Physique, Vol.29, p.271
+o8a/o8aa0p.r33	2	4	8	18	141.4	2417	5050	184	mb	S.Gorodetzky+(1968), Jour. Journal de Physique, Vol.29, p.271
+o8a/o8aa0q.r33	2	4	8	18	163.3	2487	5059	188	mb	S.Gorodetzky+(1968), Jour. Journal de Physique, Vol.29, p.271
+o8p/o8pp0a.r33	1	1	8	18	138.7	590	1430	71	mb	H.J.Kim, W.T.Milner and F.K.McGowan Nuclear Data Tables v.A3 (1967) 123
+o8p/o8pp0b.r33	1	1	8	18	66.8	7869.8	13802	21	mb	J. Stevens et al. Nuclear Physics v.76 (1966) 129
+o8p/o8pp0c.r33	1	1	8	18	87.1	7875	13900	21	mb	J. Stevens et al. Nuclear Physics v.76 (1966) 129
+o8p/o8pp0d.r33	1	1	8	18	123	7862.3	13876	21	mb	J. Stevens et al. Nuclear Physics v.76 (1966) 129
+o8p/o8pp0e.r33	1	1	8	18	139.1	7854.2	13879	21	mb	J. Stevens et al. Nuclear Physics v.76 (1966) 129
+o8p/o8pp0f.r33	1	1	8	18	135	1391	3200	640	mb	D.L.Sellin+(1969), Jour. Annals of Physics (New York), Vol.51, Issue.3, p.461
+o8p/o8pp0g.r33	1	1	8	18	86.8	698.6	1267.4	134	mb	K.Yagi+(1962), Journal of the Physical Society of Japan, Vol.17, Issue.4, p.595
+o8p/o8pp0h.r33	1	1	8	18	138.7	601.9	1435.9	200	mb	K.Yagi+(1962), Journal of the Physical Society of Japan, Vol.17, Issue.4, p.595
+pr1d/pr1dd0$1.r33	1	2	15	31	130	1185	2392	58	mb	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.459, p.84
+pr1d/pr1dd0$2.r33	1	2	15	31	140	882	2392	68	mb	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.459, p.84
+pr1d/pr1dd0$3.r33	1	2	15	31	150	1427	2392	50	mb	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.459, p.84
+pr1d/pr1dd0$4.r33	1	2	15	31	160	1427	2392	50	mb	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.459, p.84
+pr1d/pr1dd0$5.r33	1	2	15	31	170	1507	2392	47	mb	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.459, p.84
+pr1p/pr1pp0a.r33	1	1	15	31	165	1043	1941	265	rr	Cohen-Ganouna, J., Lambert, M. and Schmouker, J. Nucl. Phys. 40 (1963) 67.
+pr1p/pr1pp0b.r33	1	1	15	31	150	5241.7	7653.1	56	mb	M.Cenja et al. Nuclear Physics A v.307 (1978) 65
+pr1p/pr1pp0c.r33	1	1	15	31	150	1003.9	3511.5	635	mb	K.V.Karadzhev et al. Yadernaya Fizika v.7 (1968) 242
+pr1p/pr1pp0d.r33	1	1	15	31	165	1000.2	3999.7	712	mb	D.F. Fang et al. Physical Review C v.37 (1988) 28
+pr1p/pr1pp0e.r33	1	1	15	31	124.47	1208.6	1606.5	279	mb	J. Vernotte et al. Nuclear Physics A v.212 (1973) 493
+pr1p/pr1pp0f.r33	1	1	15	31	134.68	1217.8	1606.5	250	mb	J. Vernotte et al. Nuclear Physics A v.212 (1973) 493
+pr1p/pr1pp0g.r33	1	1	15	31	139.8	1433.6	1440.7	22	mb	J. Vernotte et al. Nuclear Physics A v.212 (1973) 493
+pr1p/pr1pp0h.r33	1	1	15	31	160.38	1208.6	1606.5	280	mb	J. Vernotte et al. Nuclear Physics A v.212 (1973) 493
+s2a/s2aa0a.r33	2	4	16	32	165	4013	8912	77	rr	A.Coban+(1999), Jour. Nuclear Physics, Section A, Vol.645, p.3
+s2a/s2aa0b.r33	2	4	16	32	175	4022	8909	80	rr	A.Coban+(1999), Jour. Nuclear Physics, Section A, Vol.645, p.3
+s2a/s2aa0c.r33	2	4	16	32	155	3995	8902	77	rr	A.Coban+(1999), Jour. Nuclear Physics, Section A, Vol.645, p.3
+s2a/s2aa0d.r33	2	4	16	32	145	3998	8881	79	rr	A.Coban+(1999), Jour. Nuclear Physics, Section A, Vol.645, p.3
+s2a/s2aa0e.r33	2	4	16	32	135	3966	8883	67	rr	A.Coban+(1999), Jour. Nuclear Physics, Section A, Vol.645, p.3
+s2p/s2pp0a.r33	1	1	16	32	170	1500	2690	39	mb	E.Rauhala+(1988), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.33, p.628
+s2p/s2pp0b.r33	1	1	16	32	155	1500	2690	39	mb	E.Rauhala+(1988), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.33, p.628
+s2p/s2pp0c.r33	1	1	16	32	167.4	1426	3953	189	rr	Olness, J.W., Haeberli, W. and Lewis, H.W. Phys. Rev. 112 (1958) 1702.
+s2p/s2pp0d.r33	1	1	16	32	155	1840	2704	30	mb	A.Li-Scholz+(1990), Applied Physics Letters, Vol.56, p.2696
+s2p/s2pp0e.r33	1	1	16	32	90	3998.4	5500.1	384	mb	U.Abbondanno+(1973), Nuovo Cimento A, Vol.13, p.321
+s2p/s2pp0f.r33	1	1	16	32	123	3998.4	5499.7	387	mb	U.Abbondanno+(1973), Nuovo Cimento A, Vol.13, p.321
+s2p/s2pp0g.r33	1	1	16	32	139	3999.8	5499.4	387	mb	U.Abbondanno+(1973), Nuovo Cimento A, Vol.13, p.321
+s2p/s2pp0h.r33	1	1	16	32	165	3999.7	5500	380	mb	U.Abbondanno+(1973), Nuovo Cimento A, Vol.13, p.321
+s2p/s2pp0i.r33	1	1	16	32	88.3	3845	5029.7	378	mb	L.K.Fifield+(1974), Nuclear Physics, Section A, Vol.220, p.183
+s2p/s2pp0j.r33	1	1	16	32	141.7	3841	5029	318	mb	L.K.Fifield+(1974), Nuclear Physics, Section A, Vol.220, p.183
+s2p/s2pp0k.r33	1	1	16	32	121.7	3842	5029	363	mb	L.K.Fifield+(1974), Nuclear Physics, Section A, Vol.220, p.183
+s2p/s2pp0l.r33	1	1	16	32	161.7	3844	5029	411	mb	L.K.Fifield+(1974), Nuclear Physics, Section A, Vol.220, p.183
+s2p/s2pp0m.r33	1	1	16	32	120	3393	4553	183	mb	M. Chiari et al., unpublished data.
+s2p/s2pp0n.r33	1	1	16	32	140	3393	4553	183	mb	M. Chiari et al., unpublished data
+s2p/s2pp0o.r33	1	1	16	32	150	3393	4553	183	mb	M. Chiari et al., unpublished data
+s2p/s2pp0p.r33	1	1	16	32	160	3393	4553	183	mb	M. Chiari et al., unpublished data
+s2p/s2pp0q.r33	1	1	16	32	170	3393	4553	183	mb	M. Chiari et al., unpublished data
+s3p/s3pp0a.r33	1	1	16	33	165	1400.9	3769.4	2355	mb	J.R.Vanhoy+(1989), Physical Review, Part C, Nuclear Physics, Vol.40, p.1959
+s4p/s4pp0a.r33	1	1	16	34	170	5595.1	7796.2	81	mb	M.Cenja et al. Nuclear Physics A v.307 (1978) 65
+sc5p/sc5pp0a.R33	1	1	21	45	140	3391	5493	74	mb	G. Provatas et al., Nucl. Instr. and Meth. B 269 (2011) 2994.
+sc5p/sc5pp0b.R33	1	1	21	45	160	2289	5493	96	mb	G. Provatas et al., Nucl. Instr. and Meth. B 269 (2011) 2994.
+sc5p/sc5pp0c.R33	1	1	21	45	170	2289	5493	96	mb	G. Provatas et al., Nucl. Instr. and Meth. B 269 (2011) 2994.
+senp/senpp0a.r33	1	1	34	0	150	3300	4800	16	rr	I.Bogdanovic+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.79, p.524
+si0p/si0pp0a.r33	1	1	14	30	88.09	1253.3	3562.2	315	mb	A.K.Valter+(1962), Zhurnal Eksperimental`noi i Teoret. Fiziki, Vol.43, p.2038
+si0p/si0pp0b.r33	1	1	14	30	123.4	1252.4	3560.3	400	mb	A.K.Valter+(1962), Zhurnal Eksperimental`noi i Teoret. Fiziki, Vol.43, p.2038
+si0p/si0pp0c.r33	1	1	14	30	139.76	1007.2	3562.6	546	mb	A.K.Valter+(1962), Zhurnal Eksperimental`noi i Teoret. Fiziki, Vol.43, p.2038
+si8a/si8aa0$1.r33	2	4	14	28	173	3682	5830	104	mb	K.-M.Kallman(1996), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.356, p.287
+si8a/si8aa0$2.r33	2	4	14	28	168	3677	5792	113	mb	K.-M.Kallman(1996), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.356, p.287
+si8a/si8aa0$3.r33	2	4	14	28	163	3691	5859	120	mb	K.-M.Kallman(1996), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.356, p.287
+si8a/si8aa0$4.r33	2	4	14	28	158	3673	5840	103	mb	K.-M.Kallman(1996), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.356, p.287
+si8a/si8aa0$5.r33	2	4	14	28	148	3696	5850	83	mb	K.-M.Kallman(1996), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.356, p.287
+si8a/si8aa0a.r33	2	4	14	28	153	3681	5814	88	mb	K.-M.Kallman(1996), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.356, p.287
+si8a/si8aa0b.r33	2	4	14	28	169	5518	7962.4	281	mb	H.Yonezawa+(1994), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.88, p.207
+si8a/si8aa0c.r33	2	4	14	28	82	2492	5952	727	mb	M.K.Leung(1972), Thes. Thesis or dissertation, Name.Leung
+si8a/si8aa0d.r33	2	4	14	28	118	2494	5953	687	mb	M.K.Leung(1972), Thes. Thesis or dissertation, Name.Leung
+si8a/si8aa0e.r33	2	4	14	28	135	2492	5953	703	mb	M.K.Leung(1972), Thes. Thesis or dissertation, Name.Leung
+si8a/si8aa0f.r33	2	4	14	28	165	2424	5953	699	mb	M.K.Leung(1972), Thes. Thesis or dissertation, Name.Leung
+si8a/si8aa0g.r33	2	4	14	28	70.3	4851	11768	71	rr	J.J.Lawrie+(1986), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.325, p.175
+si8a/si8aa0h.r33	2	4	14	28	89.8	4966	11857	71	rr	J.J.Lawrie+(1986), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.325, p.175
+si8a/si8aa0i.r33	2	4	14	28	126.4	4898	11700	71	rr	J.J.Lawrie+(1986), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.325, p.175
+si8a/si8aa0j.r33	2	4	14	28	168.3	4953	11869	71	rr	J.J.Lawrie+(1986), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.325, p.175
+si8a/si8aa0k.r33	2	4	14	28	130	3010	7710	118	rr	A.Coban+(2000), Jour. Nuclear Physics, Section A, Vol.678, p.3
+si8a/si8aa0l.r33	2	4	14	28	140	3020	7710	106	rr	A.Coban+(2000), Jour. Nuclear Physics, Section A, Vol.678, p.3
+si8a/si8aa0m.r33	2	4	14	28	150	3020	7690	105	rr	A.Coban+(2000), Jour. Nuclear Physics, Section A, Vol.678, p.3
+si8a/si8aa0n.r33	2	4	14	28	160	3020	7690	118	rr	A.Coban+(2000), Jour. Nuclear Physics, Section A, Vol.678, p.3
+si8a/si8aa0o.r33	2	4	14	28	170	3010	7690	116	rr	A.Coban+(2000), Jour. Nuclear Physics, Section A, Vol.678, p.3
+si8a/si8aa0p.r33	2	4	14	28	165	3795	3829	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+si8p/si8pp0a.r33	1	1	14	28	167.7	1317	3817	173	rr	J.Vorona+(1959), Jour. Physical Review, Vol.116, p.1563
+si8p/si8pp0b.r33	1	1	14	28	167	2296	2660.1	14	mb	K.V. Karadzhev et al. Yadernaya Fizika v.22 (1975) 886
+si8p/si8pp0c.r33	1	1	14	28	120	1530	2130	45	mb	R.Salomonovic(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+si8p/si8pp0d.r33	1	1	14	28	130	1530	2130	45	mb	R.Salomonovic(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+si8p/si8pp0e.r33	1	1	14	28	140	1530	2130	45	mb	R.Salomonovic(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+si8p/si8pp0f.r33	1	1	14	28	150	1530	2130	45	mb	R.Salomonovic(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+si8p/si8pp0g.r33	1	1	14	28	123.3	2006	4977	166	mb	T.A.Belote+(1961), Physical Review, Vol.122, p.920
+si8p/si8pp0h.r33	1	1	14	28	164.5	2004	4980	177	mb	T.A.Belote+(1961), Physical Review, Vol.122, p.920
+si8p/si8pp0k.r33	1	1	14	28	160	1530	2130	45	mb	R.Salomonovic(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+si8p/si8pp0l.r33	1	1	14	28	170	1530	1990	28	mb	R.Salomonovic(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+sina/sinaa0$1.r33	2	4	14	0	168.3	4953	11869	71	rr	J.J.Lawrie+(1986), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.325, p.175
+sina/sinaa0$2.r33	2	4	14	0	126.4	4898	11700	71	rr	J.J.Lawrie+(1986), Jour. Zeitschrift fuer Physik A, Hadrons and Nuclei, Vol.325, p.175
+sina/sinaa0a.r33	2	4	14	0	172	3835	4635	30	mb	R.Somatri+(1996), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.113, p.284
+sina/sinaa0b.r33	2	4	14	0	170	2010	8992	274	rr	Cheng Huan-Sheng+(1994), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.85, p.47
+sina/sinaa0c.r33	2	4	14	0	170	6022	8992	143	rr	Cheng Huan-Sheng+(1994), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.85, p.47
+sina/sinaa0d.r33	2	4	14	0	165.1	2489	4037	223	rr	M.K.Leung(1972), Thes. Thesis or dissertation, Name.Leung
+sina/sinaa0e.r33	2	4	14	0	165.1	4003	4915	158	rr	M.K.Leung(1972), Thes. Thesis or dissertation, Name.Leung
+sina/sinaa0f.r33	2	4	14	0	165.1	5200	5953	141	rr	M.K.Leung(1972), Thes. Thesis or dissertation, Name.Leung
+sina/sinaa0g.r33	2	4	14	0	165.1	2489	4915	379	rr	M.K.Leung(1972), Thes. Thesis or dissertation, Name.Leung
+sina/sinaa0h.r33	2	4	14	0	130	3072	7752	75	rr	A.Coban+(2000), Jour. Nuclear Physics, Section A, Vol.678, p.3
+sina/sinaa0i.r33	2	4	14	0	140	3054	7745	79	rr	A.Coban+(2000), Jour. Nuclear Physics, Section A, Vol.678, p.3
+sina/sinaa0j.r33	2	4	14	0	150	3155	7720	78	rr	A.Coban+(2000), Jour. Nuclear Physics, Section A, Vol.678, p.3
+sina/sinaa0k.r33	2	4	14	0	160	3268	7703	75	rr	A.Coban+(2000), Jour. Nuclear Physics, Section A, Vol.678, p.3
+sina/sinaa0l.r33	2	4	14	0	170	3181	7685	80	rr	A.Coban+(2000), Jour. Nuclear Physics, Section A, Vol.678, p.3
+sina/sinaa0m.r33	2	4	14	0	148	3696	5850	83	mb	K.-M.Kallman(1996), Jour. Zeitschrift fuer Physik, Section A, Vol.356, p.287
+sina/sinaa0n.r33	2	4	14	0	153	3681	5814	88	mb	K.-M.Kallman(1996), Jour. Zeitschrift fuer Physik, Section A, Vol.356, p.287
+sina/sinaa0o.r33	2	4	14	0	158	3673	5840	103	mb	K.-M.Kallman(1996), Jour. Zeitschrift fuer Physik, Section A, Vol.356, p.287
+sina/sinaa0p.r33	2	4	14	0	163	3691	5859	120	mb	K.-M.Kallman(1996), Jour. Zeitschrift fuer Physik, Section A, Vol.356, p.287
+sina/sinaa0q.r33	2	4	14	28	165	2424	5953	699	mb	M.K.Leung(1972), Thes. Thesis or dissertation, Name.Leung
+sina/sinaa0r.r33	2	4	14	0	168	3677	5792	113	mb	K.-M.Kallman(1996), Jour. Zeitschrift fuer Physik, Section A, Vol.356, p.287
+sina/sinaa0s.r33	2	4	14	0	173	3682	5830	104	mb	K.-M.Kallman(1996), Jour. Zeitschrift fuer Physik, Section A, Vol.356, p.287
+sind/sindd0c.r33	1	2	14	0	140	992	2194	121	mb	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.450, p.24
+sind/sindd0d.r33	1	2	14	0	150	992	2194	121	mb	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.450, p.24
+sind/sindd0g.r33	1	2	14	0	120	992.4	2184	120	rr	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.450, p.24
+sind/sindd0h.r33	1	2	14	0	130	992.4	2184	120	rr	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.450, p.24
+sind/sindd0i.r33	1	2	14	0	140	992.4	2184	120	rr	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.450, p.24
+sind/sindd0j.r33	1	2	14	0	150	992.4	2184	120	rr	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.450, p.24
+sind/sindd0k.r33	1	2	14	0	160	992.4	2184	120	rr	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.450, p.24
+sind/sindd0l.r33	1	2	14	0	170	992.4	2184	120	rr	E.Ntemou+(2019), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.450, p.24
+sini/sinii0a.r33	3	6	14	0	140	4500	7750	23	mb	A. Nurmela et al. Nucl. Instr. Meth. B155 (1999) 211
+sini/sinii0b.r33	3	6	14	0	170	4500	7750	22	mb	A. Nurmela et al. Nucl. Instr. Meth. B155 (1999) 211
+sinl/sinll0a.r33	3	7	14	0	140	4500	7800	25	mb	A. Nurmela et al. Nucl. Instr. Meth. B155 (1999) 211
+sinl/sinll0b.r33	3	7	14	0	170	4450	7710	15	mb	J.Raisanen+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.73, p.439
+sinp/sinpp0$1.r33	1	1	14	0	145	1690	3676	51	mb	B.Becker+(2008), Priv. Private communication, Name.Becker
+sinp/sinpp0$10.r33	1	1	14	0	100	1690	3676	52	mb	B.Becker+(2008), Priv. Private communication, Name.Becker
+sinp/sinpp0$11.r33	1	1	14	0	95	1690	3676	51	mb	B.Becker+(2008), Priv. Private communication, Name.Becker
+sinp/sinpp0$12.r33	1	1	14	0	90	1690	3676	51	mb	B.Becker+(2008), Priv. Private communication, Name.Becker
+sinp/sinpp0$13.r33	1	1	14	0	178	497	2492	98	mb	A.R.Ramos+(2002), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.190, p.95
+sinp/sinpp0$14.r33	1	1	14	0	140	497	2498	87	mb	A.R.Ramos+(2002), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.190, p.95
+sinp/sinpp0$15.r33	1	1	14	0	110	1070	3491	202	mb	R.Amirikas+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.77, p.110
+sinp/sinpp0$16.r33	1	1	14	0	150	1011	3580	223	mb	R.Amirikas+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.77, p.110
+sinp/sinpp0$17.r33	1	1	14	0	160	1304.43	2381.9	90	rr	X.A.Aslanoglou+(1998), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.140, p.294
+sinp/sinpp0$18.r33	1	1	14	0	170	800	1615	16	mb	M.J.F.Healy+(2000), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.161, p.136
+sinp/sinpp0$19.r33	1	1	14	0	110	900	1820	10	mb	M.J.F.Healy+(2000), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.161, p.136
+sinp/sinpp0$2.r33	1	1	14	0	140	1690	3676	51	mb	B.Becker+(2008), Priv. Private communication, Name.Becker
+sinp/sinpp0$3.r33	1	1	14	0	135	1690	3676	51	mb	B.Becker+(2008), Priv. Private communication, Name.Becker
+sinp/sinpp0$4.r33	1	1	14	0	130	1690	3676	52	mb	B.Becker+(2008), Priv. Private communication, Name.Becker
+sinp/sinpp0$5.r33	1	1	14	0	125	1690	3676	51	mb	B.Becker+(2008), Priv. Private communication, Name.Becker
+sinp/sinpp0$6.r33	1	1	14	0	120	1690	3676	52	mb	B.Becker+(2008), Priv. Private communication, Name.Becker
+sinp/sinpp0$7.r33	1	1	14	0	115	1690	3676	51	mb	B.Becker+(2008), Priv. Private communication, Name.Becker
+sinp/sinpp0$8.r33	1	1	14	0	110	2060	3676	44	mb	B.Becker+(2008), Priv. Private communication, Name.Becker
+sinp/sinpp0$9.r33	1	1	14	0	105	1690	3676	52	mb	B.Becker+(2008), Priv. Private communication, Name.Becker
+sinp/sinpp0a.r33	1	1	14	0	155	505	2200	36	mb	J.Liu+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.79, p.468
+sinp/sinpp0b.r33	1	1	14	0	170	1470	2200	36	mb	E.Rauhala Nucl.Instrum.Methods B12 (1985) 447
+sinp/sinpp0c.r33	1	1	14	0	170	1530	1990	28	mb	R.Salomonovic(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+sinp/sinpp0d.r33	1	1	14	0	170	1000	3580	228	mb	R.Amirikas+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.77, p.110
+sinp/sinpp0f.r33	1	1	14	0	160	1530	2130	45	mb	R.Salomonovic(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.82, p.1
+sinp/sinpp0g.r33	1	1	14	0	140	1560	3386	148	mb	J.Vorona+(1959), Jour. Physical Review, Vol.116, p.1563
+sinp/sinpp0h.r33	1	1	14	0	164.4	2007	3863	114	rr	T.A.Belote+(1961), Physical Review, Vol.122, p.920
+sinp/sinpp0i.r33	1	1	14	0	123.3	2006	3864	102	rr	T.A.Belote+(1961), Physical Review, Vol.122, p.920
+sinp/sinpp0j.r33	1	1	14	0	135	3031.6	4015.4	124	mb	L. Csedreki et al. Nucl. Instr. & Meth. B 443 (2019) 48-56.
+sinp/sinpp0k.R33	1	1	14	0	130	3002	5002	161	mb	F.Maragkos+(2021), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.507, p.20 - 26
+sinp/sinpp0l.R33	1	1	14	0	140	3002	5002	161	mb	F.Maragkos+(2021), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.507, p.20 - 26
+sinp/sinpp0m.R33	1	1	14	0	150	3002	5002	161	mb	F.Maragkos+(2021), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.507, p.20 - 26
+sinp/sinpp0n.R33	1	1	14	0	170	3002	5002	161	mb	F.Maragkos+(2021), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.507, p.20 - 26
+sinp/sinpp0o.R33	1	1	14	0	120	3002	5002	161	mb	F.Maragkos+(2021), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.507, p.20 - 26
+sinp/sinpp0p.R33	1	1	14	0	160	3002	5002	161	mb	F.Maragkos+(2021), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.507, p.20 - 26
+sinp/sinpp0q.r33	1	1	14	0	160	1298	2205	48	mb	Li Gong-Ping+(2002), Nuclear Physics Review, Vol.30, p.385 (2013), China, Vol.19, p.39
+ti0p/ti0pp0a.r33	1	1	22	50	123	5190.9	5996	11	mb	E.A. Antropov et al. Izvestiya Akademii Nauk v.40 (1976) 807
+ti0p/ti0pp0b.r33	1	1	22	50	96	5191	5996.2	11	mb	E.A. Antropov et al. Izvestiya Akademii Nauk v.40 (1976) 807
+ti0p/ti0pp0c.r33	1	1	22	50	90	5189.7	6001.9	11	mb	E.A. Antropov et al. Izvestiya Akademii Nauk v.40 (1976) 807
+ti0p/ti0pp0d.r33	1	1	22	50	81.6	5185.9	6001.5	11	mb	E.A. Antropov et al. Izvestiya Akademii Nauk v.40 (1976) 807
+ti0p/ti0pp0f.r33	1	1	22	50	90	2474.6	2634.5	301	rr	C.Gaarde et al. Nuclear Physics A v.118 (1968) 641
+ti0p/ti0pp0g.r33	1	1	22	50	140	2474.6	2634.5	290	rr	C.Gaarde et al. Nuclear Physics A v.118 (1968) 641
+ti0p/ti0pp0h.r33	1	1	22	50	159	2474.1	2633.8	292	rr	C.Gaarde et al. Nuclear Physics A v.118 (1968) 641
+ti6p/ti6pp0a.r33	1	1	22	46	81.6	5180.3	5991.4	12	mb	E.A. Antropov et al. Izvestiya Akademii Nauk v.40 (1976) 807
+ti6p/ti6pp0b.r33	1	1	22	46	90	5176.3	5998.8	12	mb	E.A. Antropov et al. Izvestiya Akademii Nauk v.40 (1976) 807
+ti6p/ti6pp0c.r33	1	1	22	46	96	5180.6	5991.7	12	mb	E.A. Antropov et al. Izvestiya Akademii Nauk v.40 (1976) 807
+ti8a/ti8aa0a.r33	2	4	22	48	165	5742	6252	3	rr	J. Tang et al, Jour. Nucl. Instrum. Methods B74 (1993) 491-495
+ti8p/ti8pp0$1.r33	1	1	22	48	135	2890	3033	121	mb	N.H.Prochnow+(1972), Jour. Nuclear Physics, Section A, Vol.194, Issue.2, p.353
+ti8p/ti8pp0$2.r33	1	1	22	48	105	2890	3033	114	mb	N.H.Prochnow+(1972), Jour. Nuclear Physics, Section A, Vol.194, Issue.2, p.353
+ti8p/ti8pp0$3.r33	1	1	22	48	90	2890	3033	119	mb	N.H.Prochnow+(1972), Jour. Nuclear Physics, Section A, Vol.194, Issue.2, p.353
+ti8p/ti8pp0a.r33	1	1	22	48	160	1811	2157	187	rr	N.H.Prochnow+(1972), Jour. Nuclear Physics, Section A, Vol.194, Issue.2, p.353
+ti8p/ti8pp0b.r33	1	1	22	48	160	2158	2506	255	rr	N.H.Prochnow+(1972), Jour. Nuclear Physics, Section A, Vol.194, Issue.2, p.353
+ti8p/ti8pp0c.r33	1	1	22	48	160	2507	2810	233	rr	N.H.Prochnow+(1972), Jour. Nuclear Physics, Section A, Vol.194, Issue.2, p.353
+ti8p/ti8pp0d.r33	1	1	22	48	160	2890	3032	134	rr	N.H.Prochnow+(1972), Jour. Nuclear Physics, Section A, Vol.194, Issue.2, p.353
+ti8p/ti8pp0e.r33	1	1	22	48	81.6	5211.5	6001.1	11	mb	E.A. Antropov et al. Izvestiya Akademii Nauk v.40 (1976) 807
+ti8p/ti8pp0f.r33	1	1	22	48	90	5206.1	5998.6	11	mb	E.A. Antropov et al. Izvestiya Akademii Nauk v.40 (1976) 807
+ti8p/ti8pp0g.r33	1	1	22	48	96	5204.5	5999.1	11	mb	E.A. Antropov et al. Izvestiya Akademii Nauk v.40 (1976) 807
+ti8p/ti8pp0h.r33	1	1	22	48	123	5203.7	5995.6	11	mb	E.A. Antropov et al. Izvestiya Akademii Nauk v.40 (1976) 807
+tini/tinii0a.r33	3	6	22	0	140	5000	11000	36	mb	A. Nurmela et al. Nucl. Instr. Meth. B155 (1999) 211
+tini/tinii0b.r33	3	6	22	0	170	5000	11000	36	mb	A. Nurmela et al. Nucl. Instr. Meth. B155 (1999) 211
+tinl/tinll0a.r33	3	7	22	0	140	5250	11000	35	mb	A. Nurmela et al. Nucl. Instr. Meth. B155 (1999) 211
+tinl/tinll0b.r33	3	7	22	0	170	4950	11460	25	mb	J.Raisanen+(1993), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.73, p.439
+tinp/tinpp0a.r33	1	1	22	0	170	1000	2580	26	rr	E.Rauhala(1989), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.40/41, p.790
+tinp/tinpp0b.r33	1	1	22	0	151	1014	3013	116	mb	P.Hu, J.Zhang, Q.Jin, L.Shi, Z.Zhou, Nucl. Instrum. Methods B217 (2004) 551
+tinp/tinpp0c.r33	1	1	22	0	170	1000	2580	26	mb	E.Rauhala(1989), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.40/41, p.790
+v1p/v1pp0a.r33	1	1	23	51	100	4003.5	5500.7	313	mb	C.M.Lamba et al. Nuclear Physics A v.110 (1968) 111
+v1p/v1pp0b.r33	1	1	23	51	120	4003	5509.9	328	mb	C.M.Lamba et al. Nuclear Physics A v.110 (1968) 111
+v1p/v1pp0c.r33	1	1	23	51	140	4002.6	5509	315	mb	C.M.Lamba et al. Nuclear Physics A v.110 (1968) 111
+v1p/v1pp0d.r33	1	1	23	51	160	4002.7	5525.2	315	mb	C.M.Lamba et al. Nuclear Physics A v.110 (1968) 111
+yna/ynaa0a.r33	2	4	39	0	166	1992.2	8771.4	16	rr	J.A. Martin et al,Appl. Phys. Lett. 52 (1988) 2177
+yna/ynaa0b.r33	2	4	39	0	170	7000	9000	21	rr	A.F.Gurbich+(2018), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.420, p.1
+znna/znnaa0a.r33	2	4	30	0	170.5	7345.66	10051	50	rr	A.Climent-Font+(2014), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.332, p.191
+znna/znnaa0b.r33	2	4	30	0	140.5	8058.81	9995.97	62	rr	A.Climent-Font+(2014), Jour. Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.332, p.191
+znnp/znnpp0a.r33	1	1	30	0	150	2490	4810	22	rr	I.Bogdanovic+(1993), Nucl. Instrum. Methods in Physics Res., Sect.B, Vol.79, p.524
