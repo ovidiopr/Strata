@@ -48,6 +48,12 @@ const G4double kCoulomb = classic_electr_radius*electron_mass_c2;
 constexpr G4int kExitSteps = 20;
 constexpr G4int kMinLayerSteps = 2;
 
+/// An exit sub-step loses at most this fraction of the energy
+constexpr G4double kMaxLossFraction = 0.2;
+
+/// Below this energy the ion counts as stopped on its way out
+constexpr G4double kStopEnergy = 1.*keV;
+
 /// A step spreading over more than this fraction of the FWHM is too long
 constexpr G4double kWideStep = 0.5;
 
@@ -577,15 +583,19 @@ void RBSDetector::Traverse(const G4Material* aMaterial, G4double aPath, G4int aS
                            G4double& aEnergy, G4double& aVariance) const {
     if (aPath <= 0. || aEnergy <= 0.) return;
 
-    const G4int n = std::max(kMinLayerSteps, aSteps);
-    const G4double ds = aPath/n;
+    const G4double nominal = aPath/std::max(kMinLayerSteps, aSteps);
     const G4double electrons = aMaterial->GetTotNbOfElectPerVolume();
     G4double s0 = TotalDEDX(aEnergy, aProjectile, aMaterial);
-    for (G4int i = 0; i < n; ++i) {
+    G4double left = aPath;
+    while (left > 0.) {
+        if (aEnergy < kStopEnergy) { aEnergy = 0.; return; }
+        // Shorter sub-steps where the ion slows down fast, so none overshoots its range
+        G4double ds = std::min(nominal, left);
+        if (s0 > 0.) ds = std::min(ds, kMaxLossFraction*aEnergy/s0);
         // Midpoint rule on the stopping power
-        const G4double sMid = TotalDEDX(std::max(aEnergy - 0.5*s0*ds, 0.), aProjectile, aMaterial);
+        const G4double sMid = TotalDEDX(aEnergy - 0.5*s0*ds, aProjectile, aMaterial);
         const G4double e = aEnergy - sMid*ds;
-        if (e <= 0.) { aEnergy = 0.; return; }
+        if (e < kStopEnergy) { aEnergy = 0.; return; }
         const G4double s1 = TotalDEDX(e, aProjectile, aMaterial);
         if (fStraggling) {
             // A spread carried into slower stopping widens with it (Tschalar)
@@ -594,6 +604,7 @@ void RBSDetector::Traverse(const G4Material* aMaterial, G4double aPath, G4int aS
         }
         aEnergy = e;
         s0 = s1;
+        left -= ds;
     }
 }
 

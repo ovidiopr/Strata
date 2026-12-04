@@ -155,7 +155,7 @@ private:
                     const G4ParticleDefinition* aProjectile,
                     G4double& aLoss, G4double& aVariance) const;
 
-    // Carries energy and variance over a straight path through one material
+    // Carries energy and variance over a straight path through one material; 0 if the ion stops
     void Traverse(const G4Material* aMaterial, G4double aPath, G4int aSteps,
                   G4double aZ1, const G4ParticleDefinition* aProjectile,
                   G4double& aEnergy, G4double& aVariance) const;

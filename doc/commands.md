@@ -344,8 +344,10 @@ scatters at its mean mass.
 
 **Energy at the detector.** The energy after scattering is followed back
 out through every layer between the scattering point and the exit face,
-with at least two sub-steps per layer and twenty over the whole path, and
-then through the dead layer, which is crossed head on. The stopping power is
+with at least two sub-steps per layer and twenty over the whole path, each
+losing at most a fifth of the energy, and then through the dead layer, which
+is crossed head on. An ion that falls below 1 keV on the way out has stopped
+and is not counted. The stopping power is
 Geant4's total for the projectile (the sum of its continuous energy-loss
 processes; with standardNR the nuclear collisions are discrete and not part
 of it), read from a table each thread fills once per run.
