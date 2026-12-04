@@ -243,7 +243,7 @@ implementation
 {$R *.lfm}
 
 uses
-  uAbout;
+  uAbout, uStrataIbandl;
 
 { TMainForm }
 
@@ -789,6 +789,7 @@ begin
   OptionsDlg.SetOptions(FApp.Options);
   if (OptionsDlg.ShowModal <> mrOK) then Exit;
   OptionsDlg.GetOptions(FApp.Options);
+  StrataIbandlUserFolder := FApp.Options.IbandlDir;
   // Read by the next engine strata.dll starts
   FApp.ExportGeant4Dir;
 

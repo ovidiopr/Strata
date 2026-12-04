@@ -10,6 +10,7 @@
 #include "RBSMessenger.hh"
 
 #include "RBSDetector.hh"
+#include "StrataPaths.hh"
 
 #include "G4UIcmdWithABool.hh"
 #include "G4UIcmdWithADouble.hh"
@@ -20,6 +21,7 @@
 #include "G4UIdirectory.hh"
 #include "G4UIparameter.hh"
 
+#include <fstream>
 #include <sstream>
 
 //==============================================================================
@@ -157,6 +159,18 @@ RBSMessenger::RBSMessenger(RBSDetector* rbs)
     fClearCmd->SetGuidance("Discard every table: Rutherford everywhere.");
     fClearCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
     fClearCmd->SetToBeBroadcasted(false);
+
+    fIbandlCmd = new G4UIcommand("/strata/rbs/crossSection/ibandl", this);
+    fIbandlCmd->SetGuidance("Folder of the IBANDL tables that ibandl:<folder>/<file> refers to.");
+    fIbandlCmd->SetGuidance("Without one, the tables installed with Strata (or STRATA_IBANDL) are used.");
+    {
+        auto* folder = new G4UIparameter("folder", 's', true);
+        folder->SetGuidance("folder holding index.tsv; quote a path with spaces");
+        folder->SetDefaultValue("");
+        fIbandlCmd->SetParameter(folder);
+    }
+    fIbandlCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fIbandlCmd->SetToBeBroadcasted(false);
 }
 
 //==============================================================================
@@ -176,6 +190,7 @@ RBSMessenger::~RBSMessenger() {
     delete fLoadCmd;
     delete fListCmd;
     delete fClearCmd;
+    delete fIbandlCmd;
     delete fCrossSectionDir;
     delete fRBSDir;
 }
@@ -245,6 +260,22 @@ void RBSMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         fRBS->ListCrossSections();
     else if (command == fClearCmd)
         fRBS->ClearCrossSections();
+    else if (command == fIbandlCmd) {
+        G4String folder = newValue;
+        G4StrUtil::strip(folder);
+        if (folder.size() >= 2 && folder.front() == '"' && folder.back() == '"')
+            folder = folder.substr(1, folder.size() - 2);
+        std::ifstream index(folder + "/index.tsv");
+        if (!folder.empty() && !index) {
+            G4ExceptionDescription ed;
+            ed << "no IBANDL tables in " << folder << " (index.tsv is missing)";
+            command->CommandFailed(ed);
+            return;
+        }
+        StrataSetSharedFolder("ibandl", folder);
+        const G4String used = StrataSharedFolder("ibandl");
+        G4cout << "RBS: IBANDL tables " << (used.empty() ? G4String("not found") : "in " + used) << G4endl;
+    }
 }
 
 //==============================================================================

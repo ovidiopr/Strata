@@ -9,6 +9,8 @@
 #include <cctype>
 #include <cstdlib>
 #include <filesystem>
+#include <map>
+#include <mutex>
 #include <system_error>
 #include <vector>
 
@@ -26,6 +28,9 @@
 namespace fs = std::filesystem;
 
 namespace {
+
+std::mutex gOverrideMutex;
+std::map<std::string, std::string> gOverrides;
 
 // Folder of the running program
 fs::path ProgramDir() {
@@ -72,7 +77,18 @@ fs::path ModuleDir() {
 
 }  // namespace
 
+void StrataSetSharedFolder(const G4String& aName, const G4String& aFolder) {
+    std::lock_guard<std::mutex> lock(gOverrideMutex);
+    if (aFolder.empty()) gOverrides.erase(aName);
+    else gOverrides[aName] = aFolder;
+}
+
 G4String StrataSharedFolder(const G4String& aName) {
+    {
+        std::lock_guard<std::mutex> lock(gOverrideMutex);
+        const auto it = gOverrides.find(aName);
+        if (it != gOverrides.end()) return G4String(it->second);
+    }
     std::string var = "STRATA_" + std::string(aName);
     std::transform(var.begin(), var.end(), var.begin(),
                    [](unsigned char c) { return static_cast<char>(std::toupper(c)); });

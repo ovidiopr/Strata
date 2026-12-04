@@ -18,14 +18,17 @@ type
 
   TOptionsDlg = class(TForm)
     btnBrowseData: TBitBtn;
+    btnBrowseIbandl: TBitBtn;
     btnBrowseGeant4: TBitBtn;
     btnBrowseLibrary: TBitBtn;
     btnBrowseOutput: TBitBtn;
     btnBrowseStrata: TBitBtn;
     ButtonPanel: TButtonPanel;
     editData: TEdit;
+    editIbandl: TEdit;
     editTerminal: TEdit;
     lblData: TLabel;
+    lblIbandl: TLabel;
     lblTerminal: TLabel;
     editGeant4: TEdit;
     editLibrary: TEdit;
@@ -39,6 +42,7 @@ type
     DirectoryDialog: TSelectDirectoryDialog;
 
     procedure btnBrowseDataClick(Sender: TObject);
+    procedure btnBrowseIbandlClick(Sender: TObject);
     procedure btnBrowseGeant4Click(Sender: TObject);
     procedure btnBrowseLibraryClick(Sender: TObject);
     procedure btnBrowseOutputClick(Sender: TObject);
@@ -68,6 +72,7 @@ begin
   editOutput.Text := AOptions.OutputDir;
   editGeant4.Text := AOptions.Geant4Dir;
   editData.Text := AOptions.DataDir;
+  editIbandl.Text := AOptions.IbandlDir;
   editTerminal.Text := AOptions.Terminal;
   editLibrary.Text := AOptions.LibraryDir;
   editStrata.Text := AOptions.StrataExe;
@@ -78,6 +83,7 @@ begin
   AOptions.OutputDir := editOutput.Text;
   AOptions.Geant4Dir := editGeant4.Text;
   AOptions.DataDir := editData.Text;
+  AOptions.IbandlDir := Trim(editIbandl.Text);
   AOptions.Terminal := editTerminal.Text;
   AOptions.LibraryDir := editLibrary.Text;
   AOptions.StrataExe := editStrata.Text;
@@ -101,6 +107,16 @@ begin
 
   if DirectoryDialog.Execute then
     editData.Text := DirectoryDialog.FileName;
+end;
+
+procedure TOptionsDlg.btnBrowseIbandlClick(Sender: TObject);
+begin
+  DirectoryDialog.Title := 'Select the IBANDL Tables Folder';
+  if DirectoryExists(editIbandl.Text) then
+    DirectoryDialog.FileName := editIbandl.Text;
+
+  if DirectoryDialog.Execute then
+    editIbandl.Text := DirectoryDialog.FileName;
 end;
 
 procedure TOptionsDlg.btnBrowseGeant4Click(Sender: TObject);

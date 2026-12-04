@@ -50,6 +50,7 @@ private:
     G4UIcommand*               fLoadCmd;
     G4UIcmdWithoutParameter*   fListCmd;
     G4UIcmdWithoutParameter*   fClearCmd;
+    G4UIcommand*               fIbandlCmd;
 };
 
 //==============================================================================

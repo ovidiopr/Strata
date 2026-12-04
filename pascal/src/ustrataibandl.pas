@@ -17,6 +17,10 @@ interface
 uses
   Classes, SysUtils, Math;
 
+var
+  // Set in the preferences; empty for the tables installed with Strata
+  StrataIbandlUserFolder: String = '';
+
 const
   kStrataIbandlPrefix = 'ibandl:';
   kStrataIbandlMaxAngle = 2.0;   // deg, as the engine's Strata_RBS_0002 warning
@@ -40,7 +44,7 @@ type
   end;
   TStrataIbandlCandidates = array of TStrataIbandlCandidate;
 
-// The folder: STRATA_IBANDL, then beside, in ../Resources, ../share/strata or ../../share/strata of each given folder
+// The folder: the preference, STRATA_IBANDL, then beside, in ../Resources, ../share/strata or ../../share/strata of each given folder
 function StrataIbandlFolder(const ABaseDirs: array of String): String;
 
 // Reads index.tsv of AFolder; false if it is missing
@@ -74,6 +78,9 @@ var
   base: String;
   tries: array[0..3] of String;
 begin
+  Result := StrataIbandlUserFolder;
+  if (Result <> '') and FileExists(IncludeTrailingPathDelimiter(Result) + 'index.tsv') then
+    Exit(ExcludeTrailingPathDelimiter(Result));
   Result := GetEnvironmentVariable('STRATA_IBANDL');
   if (Result <> '') and DirectoryExists(Result) then Exit(ExcludeTrailingPathDelimiter(Result));
   for i := 0 to High(ABaseDirs) do

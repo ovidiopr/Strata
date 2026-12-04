@@ -300,6 +300,7 @@ parameters.
 | Output Directory | where results are written |
 | Geant4 Directory | the Geant4 installation |
 | Geant4 Datasets | the folder with the Geant4 data files; empty for the one in the Geant4 installation |
+| IBANDL Tables | the folder with the IBANDL cross-section tables (the one holding `index.tsv`); empty for the ones installed with Strata |
 | Strata Library | the folder with the Strata library |
 | Strata Executable | the batch program, used by the viewer and the terminal |
 | Terminal Command (Unix) | the terminal to open, with `%s` for the script, e.g. `alacritty -e %s` |

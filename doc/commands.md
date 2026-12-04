@@ -379,9 +379,14 @@ Strata installs the elastic-scattering tables of IBANDL (CC BY 4.0, see
 names one of them, so a macro works wherever Strata is installed. They are
 in `/usr/share/strata/ibandl` on Linux, `StrataGUI.app/Contents/Resources/ibandl`
 on macOS and the `ibandl` folder of the installation on Windows; the
-environment variable `STRATA_IBANDL` points elsewhere. `index.tsv` there
-lists what each table covers, and `/strata/rbs/crossSection/list` says which
-folder is in use.
+environment variable `STRATA_IBANDL`, or the command below, points
+elsewhere. `index.tsv` there lists what each table covers, and
+`/strata/rbs/crossSection/list` says which folder is in use.
+
+```
+/strata/rbs/crossSection/ibandl "/my data/ibandl"   # this folder for ibandl: names
+/strata/rbs/crossSection/ibandl                     # back to the installed tables
+```
 
 Only elastic scattering of the projectile is accepted (`(a,a)`, `(a,a0)`,
 `(4He,4He)`, or EXFOR's `8-O-16(A,EL)8-O-16`, where `14-SI-0` is natural

@@ -9,7 +9,7 @@ unit uStrataApp;
 interface
 
 uses
-  Classes, SysUtils, Process, IniFiles, uStrataApi, uStrataEngine;
+  Classes, SysUtils, Process, IniFiles, uStrataApi, uStrataEngine, uStrataIbandl;
 
 type
   // The preferences
@@ -17,6 +17,7 @@ type
     OutputDir: String;
     Geant4Dir: String;
     DataDir: String;
+    IbandlDir: String;     // the IBANDL tables, when not where Strata installed them
     LibraryDir: String;
     StrataExe: String;
     Terminal: String;
@@ -155,6 +156,7 @@ begin
       Ini.WriteString('StrataOptions', 'OutputDir', OutputDir);
       Ini.WriteString('StrataOptions', 'Geant4Dir', Geant4Dir);
       Ini.WriteString('StrataOptions', 'DataDir', DataDir);
+      Ini.WriteString('StrataOptions', 'IbandlDir', IbandlDir);
       Ini.WriteString('StrataOptions', 'Terminal', Terminal);
       Ini.WriteString('StrataOptions', 'LibraryDir', LibraryDir);
       Ini.WriteString('StrataOptions', 'StrataExe', StrataExe);
@@ -165,6 +167,7 @@ begin
   finally
     Ini.Free;
   end;
+  StrataIbandlUserFolder := Options.IbandlDir;
 end;
 
 function StrataDialogFolder(const ARemembered: String): String;
@@ -187,6 +190,7 @@ begin
       OutputDir := Ini.ReadString('StrataOptions', 'OutputDir', OutputDir);
       Geant4Dir := Ini.ReadString('StrataOptions', 'Geant4Dir', Geant4Dir);
       DataDir := Ini.ReadString('StrataOptions', 'DataDir', DataDir);
+      IbandlDir := Ini.ReadString('StrataOptions', 'IbandlDir', IbandlDir);
       Terminal := Ini.ReadString('StrataOptions', 'Terminal', Terminal);
       LibraryDir := Ini.ReadString('StrataOptions', 'LibraryDir', LibraryDir);
       StrataExe := Ini.ReadString('StrataOptions', 'StrataExe', StrataExe);
@@ -197,6 +201,7 @@ begin
   finally
     Ini.Free;
   end;
+  StrataIbandlUserFolder := Options.IbandlDir;
 end;
 
 function TStrataApp.LoadBackend: Boolean;

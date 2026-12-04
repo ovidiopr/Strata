@@ -358,6 +358,7 @@ begin
   FEngine.ApplyFmt('/strata/rbs/screening %s', [G4Bool(chkRBSScreening.Checked)]);
   FEngine.ApplyFmt('/strata/rbs/straggling %s', [G4Bool(chkRBSStraggling.Checked)]);
   FEngine.ApplyFmt('/strata/rbs/isotopes %s', [G4Bool(chkRBSIsotopes.Checked)]);
+  FEngine.Apply(Trim('/strata/rbs/crossSection/ibandl ' + StrataQuotedPath(StrataIbandlUserFolder)));
   FEngine.Apply('/strata/rbs/crossSection/clear');
   for i := 1 to sgRBSTables.RowCount - 1 do
     if Trim(sgRBSTables.Cells[colTableFile, i]) <> '' then
@@ -418,12 +419,15 @@ var
   t: TStrataIbandlTable;
   same: Boolean;
 begin
-  folder := StrataIbandlFolder([ExtractFilePath(ParamStr(0)),
+  // The engine sits beside the library the window loaded, and the tables beside the engine
+  folder := StrataIbandlFolder([ExtractFilePath(StrataLibraryPath), ExtractFilePath(ParamStr(0)),
                                 ExtractFilePath(GetEnvironmentVariable('STRATA_ENGINE'))]);
   if (folder = '') or not StrataLoadIbandlIndex(folder, tables) then
   begin
-    MessageDlg('Strata', 'The IBANDL tables were not found. They are installed with Strata; '
-               + 'STRATA_IBANDL can point to their folder.', mtError, [mbOK], 0);
+    MessageDlg('Strata', 'The IBANDL tables were not found beside the Strata library ('
+               + ExtractFilePath(StrataLibraryPath) + ') or the window. They are installed '
+               + 'with Strata, and a build copies them to its build folder; the environment '
+               + 'variable STRATA_IBANDL can point to them.', mtError, [mbOK], 0);
     Exit;
   end;
 
