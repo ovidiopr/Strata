@@ -108,6 +108,9 @@ type
     FSimLo, FSimHi: array of Double;
     FSimTotal: array of Double;
     FSimParts: array of array of Double;
+    // h1[80] as described while the engine was idle; asking during a run would wait for its end
+    FH1Info: TStrataHistogram;
+    FH1InfoValid: Boolean;
     FPartNames: TStringList;
     FHidden: TStringList;
     FPartSeries: array of TLineSeries;
@@ -132,6 +135,8 @@ type
     procedure Apply;
     // Reads the spectra from the engine and draws them
     procedure Refresh(ARunning: Boolean);
+    // Reads what h1[80] looks like, before a run starts
+    procedure PrepareRun;
     procedure Clear;
     property OnEnabledChange: TNotifyEvent read FOnEnabledChange write FOnEnabledChange;
     // Asked for the beam and the elements of the layers when tables are suggested
@@ -713,9 +718,21 @@ begin
   FPartNames.Clear;
   if (FEngine = nil) or (not FEngine.IsOpen) then Exit;
 
-  h := FEngine.Histogram(kStrataH1RBSId, not FRunning);
-  if (not h.Active) or (h.NBins <= 0) then Exit;
-  if FRunning and (not FEngine.LiveHistogram(kStrataH1RBSId, h)) then Exit;
+  // During a run only the live copies can be read without waiting for the run to end
+  if FRunning then
+  begin
+    if not FH1InfoValid then Exit;
+    h := FH1Info;
+    if (not h.Active) or (h.NBins <= 0) then Exit;
+    if not FEngine.LiveHistogram(kStrataH1RBSId, h) then Exit;
+  end
+  else
+  begin
+    h := FEngine.Histogram(kStrataH1RBSId, True);
+    FH1Info := h;
+    FH1InfoValid := True;
+    if (not h.Active) or (h.NBins <= 0) then Exit;
+  end;
   n := Length(h.Y);
   if n = 0 then Exit;
 
@@ -772,77 +789,98 @@ var
   scale: Double;
   meas: TDoubleArray;
   s: TLineSeries;
+  same: Boolean;
 
   procedure Fill(ASeries: TLineSeries; const AY: array of Double);
   var
     j, ch: Integer;
   begin
-    ASeries.Clear;
-    if byChannel then
-      for ch := c0 to c1 do ASeries.AddXY(ch, scale*Rebinned(AY, ch))
-    else
-      for j := 0 to High(AY) do ASeries.AddXY(0.5*(FSimLo[j] + FSimHi[j]), AY[j]);
+    ASeries.BeginUpdate;
+    try
+      ASeries.Clear;
+      if byChannel then
+        for ch := c0 to c1 do ASeries.AddXY(ch, scale*Rebinned(AY, ch))
+      else
+        for j := 0 to High(AY) do ASeries.AddXY(0.5*(FSimLo[j] + FSimHi[j]), AY[j]);
+    finally
+      ASeries.EndUpdate;
+    end;
   end;
 
 begin
-  byChannel := (cbRBSAxis.ItemIndex = 1) and (CalGain > 0);
-  scale := Ions;
-  lblRBSIonsValue.Caption := Format('%.4g', [scale]);
-  if byChannel then
-  begin
-    chtRBS.BottomAxis.Title.Caption := 'Channel';
-    chtRBS.LeftAxis.Title.Caption := 'Counts per channel';
-  end
-  else
-  begin
-    chtRBS.BottomAxis.Title.Caption := 'Energy (keV)';
-    chtRBS.LeftAxis.Title.Caption := 'Counts per ion per bin';
-  end;
-
-  // The channels shown: the measurement's, or those the simulation covers
-  meas := MeasuredCounts;
-  c0 := 0;
-  c1 := -1;
-  if MeasuredLoaded then
-  begin
-    c0 := Round(FMeasChannel[0]);
-    c1 := Round(FMeasChannel[High(FMeasChannel)]);
-  end
-  else if (Length(FSimHi) > 0) and (CalGain > 0) then
-    c1 := Max(0, Ceil((FSimHi[High(FSimHi)] - CalOffset)/CalGain));
-
-  lsRBSTotal.Clear;
-  if Length(FSimTotal) > 0 then Fill(lsRBSTotal, FSimTotal);
-
-  // One series per partial spectrum, made as they appear
-  for i := 0 to High(FPartSeries) do FPartSeries[i].Free;
-  SetLength(FPartSeries, Length(FSimParts));
-  clbRBSPartials.Items.BeginUpdate;
+  chtRBS.DisableRedrawing;
   try
-    clbRBSPartials.Items.Clear;
-    clbRBSPartials.Items.Add('Total');
-    clbRBSPartials.Checked[0] := FHidden.IndexOf('Total') < 0;
-    for k := 0 to High(FSimParts) do
+    byChannel := (cbRBSAxis.ItemIndex = 1) and (CalGain > 0);
+    scale := Ions;
+    lblRBSIonsValue.Caption := Format('%.4g', [scale]);
+    if byChannel then
     begin
-      s := TLineSeries.Create(chtRBS);
-      s.Title := FPartNames[k];
-      s.LinePen.Color := kPartColors[k mod Length(kPartColors)];
-      s.LinePen.Style := psDash;
-      chtRBS.AddSeries(s);
-      Fill(s, FSimParts[k]);
-      FPartSeries[k] := s;
-      c := clbRBSPartials.Items.Add(FPartNames[k]);
-      clbRBSPartials.Checked[c] := FHidden.IndexOf(FPartNames[k]) < 0;
-      s.Active := clbRBSPartials.Checked[c];
+      chtRBS.BottomAxis.Title.Caption := 'Channel';
+      chtRBS.LeftAxis.Title.Caption := 'Counts per channel';
+    end
+    else
+    begin
+      chtRBS.BottomAxis.Title.Caption := 'Energy (keV)';
+      chtRBS.LeftAxis.Title.Caption := 'Counts per ion per bin';
     end;
-  finally
-    clbRBSPartials.Items.EndUpdate;
-  end;
-  lsRBSTotal.Active := clbRBSPartials.Checked[0];
 
-  lsRBSMeasured.Clear;
-  if byChannel and MeasuredLoaded then
-    for i := 0 to High(meas) do lsRBSMeasured.AddXY(FMeasChannel[i], meas[i]);
+    // The channels shown: the measurement's, or those the simulation covers
+    meas := MeasuredCounts;
+    c0 := 0;
+    c1 := -1;
+    if MeasuredLoaded then
+    begin
+      c0 := Round(FMeasChannel[0]);
+      c1 := Round(FMeasChannel[High(FMeasChannel)]);
+    end
+    else if (Length(FSimHi) > 0) and (CalGain > 0) then
+      c1 := Max(0, Ceil((FSimHi[High(FSimHi)] - CalOffset)/CalGain));
+
+    lsRBSTotal.Clear;
+    if Length(FSimTotal) > 0 then Fill(lsRBSTotal, FSimTotal);
+
+    // The same partial spectra as last time are refilled; otherwise their series are made again
+    same := (Length(FPartSeries) = Length(FSimParts))
+            and (clbRBSPartials.Items.Count = Length(FSimParts) + 1);
+    for k := 0 to High(FPartSeries) do
+      if same and (FPartSeries[k].Title <> FPartNames[k]) then same := False;
+    if same then
+      for k := 0 to High(FSimParts) do Fill(FPartSeries[k], FSimParts[k])
+    else
+    begin
+      for i := 0 to High(FPartSeries) do FPartSeries[i].Free;
+      SetLength(FPartSeries, Length(FSimParts));
+      clbRBSPartials.Items.BeginUpdate;
+      try
+        clbRBSPartials.Items.Clear;
+        clbRBSPartials.Items.Add('Total');
+        clbRBSPartials.Checked[0] := FHidden.IndexOf('Total') < 0;
+        for k := 0 to High(FSimParts) do
+        begin
+          s := TLineSeries.Create(chtRBS);
+          s.Title := FPartNames[k];
+          s.LinePen.Color := kPartColors[k mod Length(kPartColors)];
+          s.LinePen.Style := psDash;
+          chtRBS.AddSeries(s);
+          Fill(s, FSimParts[k]);
+          FPartSeries[k] := s;
+          c := clbRBSPartials.Items.Add(FPartNames[k]);
+          clbRBSPartials.Checked[c] := FHidden.IndexOf(FPartNames[k]) < 0;
+          s.Active := clbRBSPartials.Checked[c];
+        end;
+      finally
+        clbRBSPartials.Items.EndUpdate;
+      end;
+    end;
+    lsRBSTotal.Active := clbRBSPartials.Checked[0];
+
+    lsRBSMeasured.Clear;
+    if byChannel and MeasuredLoaded then
+      for i := 0 to High(meas) do lsRBSMeasured.AddXY(FMeasChannel[i], meas[i]);
+  finally
+    chtRBS.EnableRedrawing;
+    chtRBS.Invalidate;
+  end;
   ShowChiSquare;
 end;
 
@@ -906,8 +944,17 @@ begin
   Redraw;
 end;
 
+procedure TRBSFrame.PrepareRun;
+begin
+  FH1InfoValid := False;
+  if (FEngine = nil) or (not FEngine.IsOpen) then Exit;
+  FH1Info := FEngine.Histogram(kStrataH1RBSId, False);
+  FH1InfoValid := True;
+end;
+
 procedure TRBSFrame.Clear;
 begin
+  FH1InfoValid := False;
   SetLength(FSimLo, 0);
   SetLength(FSimHi, 0);
   SetLength(FSimTotal, 0);

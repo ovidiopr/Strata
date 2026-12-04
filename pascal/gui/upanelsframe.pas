@@ -2149,6 +2149,7 @@ begin
   ApplyDamage;
   ApplyRunOptions(True);
   SendStageCommands(stRun);
+  fraRBS.PrepareRun;
   DoRunStarting;
   FEngine.BeamOn(FEvents.Value);
   DoStatus(Format('Running %d events...', [FEvents.Value]));
