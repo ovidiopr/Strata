@@ -7,7 +7,9 @@
 
 #include "c2_function.hh"
 
+#include "G4AutoLock.hh"
 #include "G4Material.hh"
+#include "G4NistManager.hh"
 #include "G4ParticleDefinition.hh"
 #include "G4RunManager.hh"
 #include "G4StateManager.hh"
@@ -230,6 +232,7 @@ G4String SRIMStoppingData::MakeKey(const G4String& particle,
 void SRIMStoppingData::Clear() {
     for (auto& entry : fTables) delete entry.second;
     fTables.clear();
+    fIons.clear();
     fUsed.clear();
     fFellBack.clear();
 }
@@ -255,19 +258,43 @@ SRIMStoppingData::Find(const G4ParticleDefinition* particle,
                        const G4Material* material) const {
     if (particle == nullptr || material == nullptr) return nullptr;
 
-    // An exact particle name wins; a generic entry for all ions is the
-    // fallback, which is how a single "GenericIon in Si" table can serve a
-    // whole beam cocktail.
     auto it = fTables.find(MakeKey(particle->GetParticleName(),
                                    material->GetName()));
-    if (it != fTables.end()) return it->second;
+    return (it != fTables.end()) ? it->second : nullptr;
+}
 
-    if (particle->GetAtomicNumber() > 0 || particle->GetPDGCharge() != 0.) {
-        it = fTables.find(MakeKey("GenericIon", material->GetName()));
-        if (it != fTables.end()) return it->second;
+//==============================================================================
+
+const SRIMStoppingTable*
+SRIMStoppingData::FindIon(G4int Z, const G4String& materialName,
+                          G4int& massNumber) const {
+    for (const auto& ion : fIons) {
+        if (ion.second.first != Z) continue;
+        const size_t sep = ion.first.find('|');
+        if (ion.first.substr(sep + 1) != materialName) continue;
+        massNumber = ion.second.second;
+        return fTables.at(ion.first);
     }
     return nullptr;
 }
+
+//==============================================================================
+
+void SRIMStoppingData::RecordIon(const G4ParticleDefinition* particle,
+                                 const G4Material* material) const {
+    G4int massNumber = 0;
+    const G4bool served = FindIon(particle->GetAtomicNumber(),
+                                  material->GetName(), massNumber) != nullptr;
+    Record(particle->GetParticleName() + " in " + material->GetName(), served);
+}
+
+//==============================================================================
+
+void SRIMStoppingData::Record(const G4String& key, G4bool served) const {
+    G4AutoLock lock(&fMutex);
+    if (served) fUsed.insert(key); else fFellBack.insert(key);
+}
+
 
 //==============================================================================
 
@@ -281,11 +308,11 @@ G4bool SRIMStoppingData::GetElectronicDEDX(const G4ParticleDefinition* particle,
         : G4String("(unknown)");
 
     if (table == nullptr || !table->InRange(kinEnergy)) {
-        fFellBack.insert(key);
+        Record(key, false);
         return false;
     }
     dedx = table->ElectronicDEDX(kinEnergy);
-    fUsed.insert(key);
+    Record(key, true);
     return true;
 }
 
@@ -327,6 +354,37 @@ G4bool SRIMStoppingData::LoadFile(const G4String& particleName,
                                   const G4String& fileName,
                                   G4String& error) {
     error = "";
+
+    // Light particles by name, heavier ions as symbol plus mass number
+    G4int ionZ = 0, ionA = 0;
+    const G4bool light = particleName == "proton" || particleName == "deuteron"
+        || particleName == "triton" || particleName == "alpha"
+        || particleName == "He3";
+    if (!light) {
+        size_t i = 0;
+        while (i < particleName.size() && std::isalpha(static_cast<unsigned char>(particleName[i]))) ++i;
+        const G4String symbol = particleName.substr(0, i);
+        const G4String digits = particleName.substr(i);
+        const G4bool numeric = !digits.empty() && digits.find_first_not_of("0123456789") == std::string::npos;
+        if (!symbol.empty() && numeric) {
+            ionZ = G4NistManager::Instance()->GetZ(symbol);
+            ionA = std::atoi(digits.c_str());
+        }
+        if (ionZ < 3 || ionA < ionZ) {
+            error = "'" + particleName + "' is not accepted: use proton, deuteron, "
+                    "triton, alpha, He3, or an ion such as B11 or As75";
+            return false;
+        }
+        for (const auto& ion : fIons) {
+            const size_t sep = ion.first.find('|');
+            if (ion.second.first == ionZ && ion.first.substr(sep + 1) == materialName
+                && ion.first.substr(0, sep) != particleName) {
+                error = "a table for " + ion.first.substr(0, sep) + " in " + materialName
+                      + " is already loaded; one isotope per element and material";
+                return false;
+            }
+        }
+    }
 
     G4RunManager* rm = G4RunManager::GetRunManager();
     if (rm != nullptr && rm->GetCurrentRun() != nullptr
@@ -466,6 +524,7 @@ G4bool SRIMStoppingData::LoadFile(const G4String& particleName,
     } else {
         fTables[key] = table;
     }
+    if (!light) fIons[key] = std::make_pair(ionZ, ionA);
 
     G4cout << "Strata: loaded stopping table for " << particleName << " in "
            << materialName << " -- " << table->Points() << " points, "

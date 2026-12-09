@@ -24,16 +24,22 @@
 /// maximum delta-ray energy no deltas are made, the ratio is one, and the
 /// table is used unchanged, which is the TRIM-like configuration, and the
 /// one to choose when comparing against SRIM.
+///
+/// Ions heavier than helium lose energy from tables built for GenericIon,
+/// so their tables reach transport through G4IonParametrisedLossModel
+/// instead (SRIMIonParametrisedLossModel below).
 //==============================================================================
 
 #ifndef SRIMIonisationModel_h
 #define SRIMIonisationModel_h 1
 
+#include "SRIMIonDEDXTable.hh"
 #include "SRIMStoppingData.hh"
 
 #include "G4BetheBlochModel.hh"
 #include "G4BraggIonModel.hh"
 #include "G4BraggModel.hh"
+#include "G4IonParametrisedLossModel.hh"
 #include "G4Material.hh"
 #include "G4ParticleDefinition.hh"
 
@@ -72,6 +78,35 @@ public:
 
         return tabulated*(baseRestricted/baseTotal);
     }
+};
+
+//==============================================================================
+/// G4IonParametrisedLossModel with the loaded ion tables in front of ICRU73.
+//==============================================================================
+class SRIMIonParametrisedLossModel : public G4IonParametrisedLossModel {
+public:
+    using G4IonParametrisedLossModel::G4IonParametrisedLossModel;
+
+    void Initialise(const G4ParticleDefinition* particle,
+                    const G4DataVector& cuts) override;
+
+    void CorrectionsAlongStep(const G4Material* material,
+                              const G4ParticleDefinition* particle,
+                              const G4double kinEnergy,
+                              const G4double cutEnergy,
+                              const G4double& length,
+                              G4double& eloss) override;
+
+private:
+    G4double StepLoss(const G4Material* material,
+                      const G4ParticleDefinition* particle,
+                      G4double kinEnergy, G4double cutEnergy,
+                      G4double length);
+
+    G4bool fTableAdded = false;
+    G4bool fLastServed = false;
+    const G4ParticleDefinition* fLastParticle = nullptr;
+    const G4Material* fLastMaterial = nullptr;
 };
 
 //==============================================================================

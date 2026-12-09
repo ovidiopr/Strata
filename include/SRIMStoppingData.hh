@@ -16,14 +16,17 @@
 ///   * a plain columnar file with a short keyword header, which is easier to
 ///     produce from a script and is what `strata_dedx` writes.
 ///
-/// A table is keyed by (particle name, material name).  Where no table has
-/// been loaded the models fall back to Geant4, and say so once.
+/// A table is keyed by (particle name, material name).  A table for an ion
+/// heavier than helium serves every ion of that Z in that material, scaled
+/// by energy per nucleon.  Where no table has been loaded the models fall
+/// back to Geant4, and say so once.
 //==============================================================================
 
 #ifndef SRIMStoppingData_h
 #define SRIMStoppingData_h 1
 
 #include "globals.hh"
+#include "G4Threading.hh"
 
 #include <map>
 #include <set>
@@ -107,8 +110,9 @@ public:
     static SRIMStoppingData& Instance();
 
     /// Parses \a fileName and stores it under (particle, material).
-    /// \a particleName is a Geant4 particle name ("proton", "alpha",
-    /// "GenericIon", or an ion name such as "He3"); \a materialName is a
+    /// \a particleName is "proton", "deuteron", "triton", "alpha", "He3",
+    /// or an ion heavier than helium written as symbol and mass number
+    /// ("B11", "As75"); \a materialName is a
     /// Geant4 material name as it appears in the material table.
     /// Returns false and fills \a error on any problem.
     G4bool LoadFile(const G4String& particleName,
@@ -119,6 +123,15 @@ public:
     /// Looks up a table.  Returns null when none was loaded for the pair.
     const SRIMStoppingTable* Find(const G4ParticleDefinition* particle,
                                   const G4Material* material) const;
+
+    /// Table for ions of atomic number \a Z (>= 3) in \a materialName, or
+    /// null; \a massNumber receives the mass number it was loaded for.
+    const SRIMStoppingTable* FindIon(G4int Z, const G4String& materialName,
+                                     G4int& massNumber) const;
+
+    /// Records an ion transported in \a material for the report.
+    void RecordIon(const G4ParticleDefinition* particle,
+                   const G4Material* material) const;
 
     /// Convenience used by the models: true when a table covers this point,
     /// in which case \a dedx receives the unrestricted electronic stopping
@@ -146,7 +159,11 @@ private:
 
     static G4String MakeKey(const G4String& particle, const G4String& material);
 
+    void Record(const G4String& key, G4bool served) const;
+
     std::map<G4String, SRIMStoppingTable*> fTables;
+    std::map<G4String, std::pair<G4int, G4int>> fIons;  ///< key -> (Z, A)
+    mutable G4Mutex fMutex = G4MUTEX_INITIALIZER;
     mutable std::set<G4String> fUsed;       ///< pairs served from a table
     mutable std::set<G4String> fFellBack;   ///< pairs served by Geant4
 };

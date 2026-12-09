@@ -90,10 +90,13 @@ To use SRIM's numbers instead:
 /run/initialize
 ```
 
-Tables must be loaded **before** `/run/initialize`. Use the Geant4 particle
-name (`proton`, `alpha`, `He3`, `deuteron`, `triton`, or `GenericIon` as a
-catch-all for every ion) and the Geant4 material name exactly as it appears in
-the material table. `/strata/physics/srim/list` reports what is loaded and,
+Tables must be loaded **before** `/run/initialize`. Name the projectile
+`proton`, `deuteron`, `triton`, `alpha` or `He3`, or give a heavier ion as
+element symbol and mass number (`B11`, `As75`), and give the Geant4 material
+name exactly as it appears in the material table. A table for a heavier ion
+serves every ion of that element in that material, recoils included, scaled
+by energy per nucleon; one isotope per element and material can be loaded.
+`/strata/physics/srim/list` reports what is loaded and,
 after a run, which particle/material pairs were actually served from a table
 and which quietly fell back to Geant4. Read it before trusting a comparison; a
 typo in a material name is otherwise invisible.

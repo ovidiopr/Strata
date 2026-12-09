@@ -27,8 +27,10 @@ SRIMMessenger::SRIMMessenger()
 
     fLoadCmd = new G4UIcommand("/strata/physics/srim/loadTable", this);
     fLoadCmd->SetGuidance("Load an electronic stopping-power table.");
-    fLoadCmd->SetGuidance("  particle: Geant4 particle name, e.g. proton, "
-                          "alpha, or GenericIon to cover every ion");
+    fLoadCmd->SetGuidance("  particle: proton, deuteron, triton, alpha, He3, "
+                          "or an ion such as B11 or As75");
+    fLoadCmd->SetGuidance("  an ion table serves every ion of that element "
+                          "in that material");
     fLoadCmd->SetGuidance("  material: Geant4 material name, e.g. "
                           "G4_SILICON_DIOXIDE");
     fLoadCmd->SetGuidance("  file: SRIM 'Stopping and Range Tables' output, "

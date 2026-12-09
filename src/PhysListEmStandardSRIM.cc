@@ -9,6 +9,7 @@
 #include "SRIMStoppingData.hh"
 
 #include "G4ScreenedNuclearRecoil.hh"
+#include "StrataIonIonisation.hh"
 #include "StrataIonMsc.hh"
 
 #include "G4ComptonScattering.hh"
@@ -131,8 +132,18 @@ void PhysListEmStandardSRIM::ConstructProcess() {
             ph->RegisterProcess(mup, particle);
             ph->RegisterProcess(new G4CoulombScattering(), particle);
 
-        } else if (particleName == "alpha" || particleName == "He3"
-                   || particleName == "GenericIon") {
+        } else if (particleName == "GenericIon") {
+
+            ph->RegisterProcess(StrataIonMsc::Make(particle, fScatteringLimit), particle);
+
+            // Loaded ion tables first, ICRU73 otherwise; step from the ion's own range
+            G4ionIonisation* ionIoni = new StrataIonIonisation(0.1, 1*um);
+            ionIoni->SetEmModel(new SRIMIonParametrisedLossModel());
+            ph->RegisterProcess(ionIoni, particle);
+
+            ph->RegisterProcess(nucr, particle);
+
+        } else if (particleName == "alpha" || particleName == "He3") {
 
             ph->RegisterProcess(StrataIonMsc::Make(particle, fScatteringLimit), particle);
 
@@ -174,7 +185,7 @@ void PhysListEmStandardSRIM::ConstructProcess() {
                << StrataIonMsc::kMinEnergyPerNucleon/MeV << " to "
                << fScatteringLimit/MeV << " MeV/u, Urban above"
                << "\n  electronic stopping : external table where loaded, "
-               << "Geant4 ICRU/ASTAR otherwise" << G4endl;
+               << "Geant4 ICRU49/ICRU73/ASTAR otherwise" << G4endl;
         SRIMStoppingData::Instance().Print();
     }
 }

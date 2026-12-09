@@ -35,6 +35,7 @@
 #include "SRIMStoppingData.hh"
 
 #include "G4EmCalculator.hh"
+#include "G4IonTable.hh"
 #include "G4Material.hh"
 #include "G4NistManager.hh"
 #include "G4ParticleDefinition.hh"
@@ -43,6 +44,7 @@
 #include "G4SystemOfUnits.hh"
 #include "G4UImanager.hh"
 
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -159,6 +161,14 @@ int main(int argc, char** argv) {
     }
     G4ParticleDefinition* particle =
         G4ParticleTable::GetParticleTable()->FindParticle(particleName);
+    if (particle == nullptr) {
+        // Ions as symbol plus mass number, e.g. As75
+        size_t i = 0;
+        while (i < particleName.size() && std::isalpha(static_cast<unsigned char>(particleName[i]))) ++i;
+        const G4int Z = G4NistManager::Instance()->GetZ(particleName.substr(0, i));
+        const G4int A = std::atoi(particleName.substr(i).c_str());
+        if (Z > 0 && A >= Z) particle = G4IonTable::GetIonTable()->GetIon(Z, A);
+    }
     if (particle == nullptr) {
         std::fprintf(stderr, "unknown particle '%s'\n", particleName.c_str());
         return 1;
