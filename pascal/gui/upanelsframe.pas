@@ -1825,8 +1825,10 @@ begin
   if aRow < 1 then Exit;
   // A button in the cell, which opens the material catalogue
   if aCol = colLayerMaterial then
+  begin
     if StrataLibraryLoaded and FEngine.IsOpen then
-      Editor := sgLayers.EditorByStyle(cbsEllipsis)
+      Editor := sgLayers.EditorByStyle(cbsEllipsis);
+  end
   // The value and its unit are one field now, so the cell is edited by the
   // same kind of box as the rest of the window
   else if aCol = colLayerThickness then
