@@ -9,6 +9,8 @@
 
 #include "RBSDetector.hh"
 
+#include "ChannelingModel.hh"
+
 #include "DetectorConstruction.hh"
 #include "HistoManager.hh"
 #include "RBSMessenger.hh"
@@ -703,6 +705,9 @@ void RBSDetector::AccumulateStep(const G4Step* step) {
         const G4double z2 = el->GetZ();
         const G4int iz2 = G4int(std::lround(z2));
         const G4int part = PartialIndex(layer, el);
+        // In a crystal, collisions happen as often as the nuclear density where the ion went
+        const G4double channeled = CurrentChannelingStep().Weight(track, track->GetCurrentStepNumber(), iz2);
+        if (channeled < 1e-9) continue;
 
         // The targets this element stands for: its isotopes, or one mean mass
         std::vector<G4double> mass, density, factor;
@@ -752,7 +757,7 @@ void RBSDetector::AccumulateStep(const G4Step* step) {
             if (sigma <= 0.) continue;
 
             // What reaches the detector, per incident ion
-            const G4double yield = density[i]*dx*sigma*fSolidAngle;
+            const G4double yield = channeled*density[i]*dx*sigma*fSolidAngle;
             if (yield <= 0.) continue;
 
             // Detected energy: K times the energy at the step, less the exit loss

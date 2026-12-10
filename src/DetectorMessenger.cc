@@ -57,6 +57,8 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det)
           fLayNbCmd(nullptr),
           fLayThickCmd(nullptr),
           fLayMatCmd(nullptr),
+          fCrystalCmd(nullptr),
+          fCrystalTurnCmd(nullptr),
           fVoxNbCmd(nullptr),
           fVoxDefCmd(nullptr),
           fVoxPosiCmd(nullptr) {
@@ -151,6 +153,43 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det)
     //
     fLayMatCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
 
+    fCrystalCmd = new G4UIcommand("/strata/geometry/crystal", this);
+    fCrystalCmd->SetGuidance("Make a layer a single crystal, channeling along the axis [u v w].");
+    fCrystalCmd->SetGuidance("Built-in crystals: Si, Ge, C (diamond), W, quartz; none makes it amorphous again.");
+    fCrystalCmd->SetGuidance("The layer keeps its material, which should have the crystal's composition.");
+    {
+        auto* layer = new G4UIparameter("layer", 'i', false);
+        layer->SetParameterRange("layer>=0");
+        fCrystalCmd->SetParameter(layer);
+        auto* name = new G4UIparameter("crystal", 's', false);
+        fCrystalCmd->SetParameter(name);
+        for (const char* c : {"u", "v", "w"}) {
+            auto* p = new G4UIparameter(c, 'i', true);
+            p->SetDefaultValue(c[0] == 'w' ? 1 : 0);
+            fCrystalCmd->SetParameter(p);
+        }
+    }
+    fCrystalCmd->AvailableForStates(G4State_PreInit);
+
+    fCrystalTurnCmd = new G4UIcommand("/strata/geometry/crystalOrientation", this);
+    fCrystalTurnCmd->SetGuidance("Tilt of a crystal layer's axis from the layer normal, and the direction");
+    fCrystalTurnCmd->SetGuidance("of the tilt measured from the axis' first transverse cell vector.");
+    {
+        auto* layer = new G4UIparameter("layer", 'i', false);
+        layer->SetParameterRange("layer>=0");
+        fCrystalTurnCmd->SetParameter(layer);
+        auto* tilt = new G4UIparameter("tilt", 'd', false);
+        fCrystalTurnCmd->SetParameter(tilt);
+        auto* azimuth = new G4UIparameter("azimuth", 'd', true);
+        azimuth->SetDefaultValue(0.);
+        fCrystalTurnCmd->SetParameter(azimuth);
+        auto* unit = new G4UIparameter("unit", 's', true);
+        unit->SetParameterCandidates(G4UIcommand::UnitsList(G4UIcommand::CategoryOf("deg")));
+        unit->SetDefaultValue("deg");
+        fCrystalTurnCmd->SetParameter(unit);
+    }
+    fCrystalTurnCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+
     fVoxNbCmd = new G4UIcmdWithAnInteger("/strata/geometry/voxelNumber", this);
     fVoxNbCmd->SetGuidance("Set number of voxels.");
     fVoxNbCmd->SetParameterName("voxelNb", false);
@@ -235,6 +274,8 @@ DetectorMessenger::~DetectorMessenger() {
     delete fLayNbCmd;
     delete fLayThickCmd;
     delete fLayMatCmd;
+    delete fCrystalCmd;
+    delete fCrystalTurnCmd;
     delete fVoxNbCmd;
     delete fVoxDefCmd;
     delete fVoxPosiCmd;
@@ -305,6 +346,36 @@ void DetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         dens *= G4UIcommand::ValueOf(unt);
         if (!LayerInStack(command, num)) return;
         fDetector->SetLayerMaterial(num, val, dens);
+    }
+
+    if (command == fCrystalCmd) {
+        G4int num, u = 0, v = 0, w = 1;
+        G4String name;
+        std::istringstream is(newValue);
+        is >> num >> name >> u >> v >> w;
+        if (!LayerInStack(command, num)) return;
+        if (u == 0 && v == 0 && w == 0) {
+            G4ExceptionDescription ed;
+            ed << "the axis [0 0 0] has no direction";
+            command->CommandFailed(ed);
+            return;
+        }
+        if (!fDetector->SetLayerCrystal(num, name, u, v, w)) {
+            G4ExceptionDescription ed;
+            ed << "unknown crystal " << name << "; built-in: Si, Ge, C, W, quartz, or none";
+            command->CommandFailed(ed);
+        }
+    }
+
+    if (command == fCrystalTurnCmd) {
+        G4int num;
+        G4double tilt, azimuth;
+        G4String unit;
+        std::istringstream is(newValue);
+        is >> num >> tilt >> azimuth >> unit;
+        if (!LayerInStack(command, num)) return;
+        const G4double factor = G4UIcommand::ValueOf(unit);
+        fDetector->SetLayerCrystalOrientation(num, tilt*factor, azimuth*factor);
     }
 
     if (command == fVoxNbCmd) {

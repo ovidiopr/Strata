@@ -19,6 +19,8 @@ The target is a stack of layers, each of one material, normal to the beam
 | `/strata/geometry/layerThickness <i> <t> <unit>` | the thickness of layer i (from 0) |
 | `/strata/geometry/layerMaterial <i> <material> [<density> <unit>]` | the material of layer i, optionally at another density |
 | `/strata/geometry/setField <Bz> <unit>` | a uniform magnetic field along z |
+| `/strata/geometry/crystal <i> <crystal> [<u> <v> <w>]` | layer i is a single crystal, channeling along [u v w] (default [0 0 1]) |
+| `/strata/geometry/crystalOrientation <i> <tilt> [<azimuth>] [<unit>]` | tilt of that axis from the layer normal, and its direction |
 
 The default is one layer of silica (amorphous SiO2), 20 um thick. The number
 of layers is set before their thicknesses and materials. Layer count,
@@ -34,6 +36,39 @@ integrate them:
 /strata/BField/setStepperType 4
 /strata/BField/setMinStep 0.01 mm
 ```
+
+### Crystal layers
+
+A layer can be a single crystal. Light ions (p, d, t, 3He, alpha) that move
+within five Lindhard angles of its axis are then followed in the crystal's
+continuum potential, and the backscattering detector weighs each element by
+how close to its atomic rows they pass (see [physics.md](physics.md#channeling)).
+
+```
+/strata/geometry/layerMaterial 0 G4_SILICON_DIOXIDE 2.65 g/cm3
+/strata/geometry/crystal 0 quartz 0 0 1
+/strata/geometry/crystalOrientation 0 0 0 deg
+```
+
+* Built-in crystals: `Si`, `Ge`, `C` (diamond), `W` and `quartz` (alpha);
+  `none` makes the layer amorphous again. The axis is given in the indices of
+  the crystal's cell vectors; for quartz [0 0 1] is the c axis, [0001].
+* The layer keeps its material, which gives the stopping power and the RBS
+  composition; give it the crystal's composition and density.
+* Untilted, the axis is the layer normal. The tilt turns it away from the beam
+  direction, towards the azimuth measured from the axis' first transverse
+  cell vector (printed by `strata_crystal`). A random spectrum is one taken
+  well off the axis, for example 5 degrees; an angular scan is a series of
+  runs at small tilts. The orientation can be changed between runs.
+* The thermal vibrations follow the target temperature
+  (`/strata/geometry/setTemperature`).
+* `crystal` is set before `/run/initialize`; the layer becomes a region of its
+  own then.
+
+The tool `strata_crystal <crystal> <u> <v> <w> [Z1] [energy MeV] [T K]` prints
+the projected cell, the atomic strings, the depth of the potential well and
+Lindhard's angle for an axis, and `--g4 <file>` compares the model with a
+G4CHANNELING data file.
 
 ### Test volumes
 

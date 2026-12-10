@@ -71,6 +71,8 @@ private:
     G4UIcmdWithAnInteger* fLayNbCmd;
     G4UIcommand* fLayThickCmd;
     G4UIcommand* fLayMatCmd;
+    G4UIcommand* fCrystalCmd;
+    G4UIcommand* fCrystalTurnCmd;
 
     G4UIcmdWithAnInteger* fVoxNbCmd;
     G4UIcommand* fVoxDefCmd;

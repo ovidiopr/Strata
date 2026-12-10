@@ -84,6 +84,45 @@ Ed is scored as:
 Both are binary-collision estimates of primary damage, not of the defects
 that survive.
 
+## Channeling
+
+In a crystal layer (`/strata/geometry/crystal`), a light ion within five
+Lindhard angles ψ1 [15] of the axis, and faster than 50 keV per nucleon, is
+taken over by Strata's channeling model. Further from the axis, or slower, it
+goes back to the amorphous physics of the list in use.
+
+* **Crystal.** The cell, the atomic sites and their thermal vibrations are
+  built in: Debye model for Si, Ge, diamond and W (Debye temperatures 543,
+  290, 1860 and 310 K, the values usual in channeling work; measurements on
+  Si suggest 490–510 K), and the measured anisotropic displacement tensors
+  for quartz [19].
+* **Continuum potential.** The atoms are projected on the plane transverse to
+  the axis. The potential of the strings is the Fourier sum of Molière atoms
+  [16] with Lindhard's screening length, smeared by the thermal vibrations;
+  the field and the electron density come from the same sum, and the nuclear
+  density of each element is a sum of Gaussians. Against the Geant4
+  G4CHANNELING data (Doyle–Turner atoms), the well depths for the ⟨100⟩,
+  ⟨110⟩ and ⟨111⟩ axes of Si, Ge and diamond and ⟨111⟩ of W agree within 10 %.
+* **Transport.** The transverse motion is integrated in the field. The
+  electronic stopping is half that of the random crystal and half scaled by
+  the local electron density (Lindhard's equipartition [15]), with Bohr
+  straggling at the local density. Electrons deflect the ion by (m/2M)·ΔE/E per
+  direction; nuclei scatter it at the local nuclear density, small angles as
+  a Gaussian and larger ones as single screened-Rutherford collisions [16].
+* **Backscattering.** Each element's yield in a channeled step is weighted by
+  its mean nuclear density along the step, relative to random.
+
+Checked against Barrett's calculations [17] and against measurement: for
+2 MeV He along Si⟨100⟩ the minimum yield is 3 % and the half-width of the dip
+0.40° (Barrett: 0.43°); for 3.035 MeV He along quartz [0001] the aligned to
+random ratio agrees with measured spectra within 0.01 down to about 1.2 µm,
+and grows faster than measured below that.
+
+Limits: axial channeling only (planar channeling is not modelled); light
+ions; the potential of neutral Molière atoms; and the collisions in channeled
+steps deposit their energy locally, without recoils, so no damage is counted
+there. See Gemmell [18] for a review of channeling.
+
 ## References
 
 1. Geant4 Collaboration, *Physics List Guide*,
@@ -124,3 +163,13 @@ that survive.
     https://doi.org/10.1016/j.nimb.2013.05.008
 14. K. Nordlund et al., Nat. Commun. 9 (2018) 1084,
     https://doi.org/10.1038/s41467-018-03415-5
+15. J. Lindhard, Mat. Fys. Medd. Dan. Vid. Selsk. 34 (14) (1965),
+    https://www.osti.gov/biblio/4546261 (no DOI)
+16. G. Molière, Z. Naturforsch. A 2 (1947) 133,
+    https://doi.org/10.1515/zna-1947-0302
+17. J. H. Barrett, Phys. Rev. B 3 (1971) 1527,
+    https://doi.org/10.1103/PhysRevB.3.1527
+18. D. S. Gemmell, Rev. Mod. Phys. 46 (1974) 129,
+    https://doi.org/10.1103/RevModPhys.46.129
+19. L. Levien, C. T. Prewitt, D. J. Weidner, Am. Mineral. 65 (1980) 920
+    (no DOI), https://rruff.geo.arizona.edu/AMS/minerals/Quartz

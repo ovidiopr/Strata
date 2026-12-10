@@ -85,6 +85,9 @@
 
 #include "G4ProcessManager.hh"
 
+#include "DetectorConstruction.hh"
+#include "G4FastSimulationPhysics.hh"
+#include "G4RunManager.hh"
 #include "StepMax.hh"
 
 #include "G4IonFluctuations.hh"
@@ -167,6 +170,16 @@ void PhysicsList::ConstructProcess() {
 
     // Step limitation (as a full process)
     AddStepMax();
+
+    // Crystal layers hand light ions near an axis to the channeling model
+    const auto* detector = dynamic_cast<const DetectorConstruction*>(
+            G4RunManager::GetRunManager()->GetUserDetectorConstruction());
+    if (detector != nullptr && detector->HasCrystals()) {
+        G4FastSimulationPhysics fast;
+        for (const char* name : {"proton", "deuteron", "triton", "He3", "alpha"})
+            fast.ActivateFastSimulation(name);
+        fast.ConstructProcess();
+    }
 }
 
 //==============================================================================

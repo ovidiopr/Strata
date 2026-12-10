@@ -43,6 +43,11 @@
 #include "G4Material.hh"
 #include "G4Box.hh"
 #include "G4LogicalVolume.hh"
+#include "CrystalStructure.hh"
+#include "ChannelingModel.hh"
+#include "G4FastSimulationManager.hh"
+#include "G4Region.hh"
+#include "G4RegionStore.hh"
 #include "G4PVPlacement.hh"
 #include "G4UniformMagField.hh"
 
@@ -344,6 +349,14 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
 
         fLLayers[i] = new G4LogicalVolume(solid, GetLayerMaterial(i), layerName + ".Logic");
 
+        // A crystal layer is its own region, where the channeling model takes over
+        if (!fLayerCrystal[i].name.empty()) {
+            const G4String regionName = "Crystal" + std::to_string(i);
+            fCrystalRegion[i] = G4RegionStore::GetInstance()->GetRegion(regionName, false);
+            if (fCrystalRegion[i] == nullptr) fCrystalRegion[i] = new G4Region(regionName);
+            fCrystalRegion[i]->AddRootLogicalVolume(fLLayers[i]);
+        }
+
         new G4PVPlacement(nullptr, G4ThreeVector(PositionX, 0., 0.),
                           fLLayers[i], layerName + ".Physical", fLWorld,
                           false, 0, checkOverlaps);
@@ -521,6 +534,13 @@ void DetectorConstruction::SetMagField(G4double fieldValue) {
 //==============================================================================
 
 void DetectorConstruction::ConstructSDandField() {
+    // One channeling model per crystal layer and thread
+    for (G4int i = 0; i < fLayerNumber; ++i) {
+        if (fCrystalRegion[i] == nullptr || fCrystalRegion[i]->GetFastSimulationManager() != nullptr) continue;
+        auto* model = new ChannelingModel("Channeling" + std::to_string(i), fCrystalRegion[i], this, i);
+        G4AutoDelete::Register(model);
+    }
+
     // Construct the field creator - this will register the field it creates
 
     if (!fBFieldSetup.Get()) {
@@ -534,6 +554,30 @@ void DetectorConstruction::ConstructSDandField() {
         G4AutoDelete::Register(EFSetup); //Kernel will delete the messenger
         fEFieldSetup.Put(EFSetup);
     }
+}
+
+//==============================================================================
+
+G4bool DetectorConstruction::SetLayerCrystal(G4int n, const G4String& name, G4int u, G4int v, G4int w) {
+    if (n < 0 || n >= nMaxLayer) return false;
+    if (!name.empty() && name != "none" && CrystalStructure::Find(name) == nullptr) return false;
+    fLayerCrystal[n].name = (name == "none") ? G4String() : name;
+    fLayerCrystal[n].axis[0] = u;
+    fLayerCrystal[n].axis[1] = v;
+    fLayerCrystal[n].axis[2] = w;
+    return true;
+}
+
+void DetectorConstruction::SetLayerCrystalOrientation(G4int n, G4double tilt, G4double azimuth) {
+    if (n < 0 || n >= nMaxLayer) return;
+    fLayerCrystal[n].tilt = tilt;
+    fLayerCrystal[n].azimuth = azimuth;
+}
+
+G4bool DetectorConstruction::HasCrystals() const {
+    for (G4int i = 0; i < fLayerNumber; ++i)
+        if (!fLayerCrystal[i].name.empty()) return true;
+    return false;
 }
 
 //==============================================================================

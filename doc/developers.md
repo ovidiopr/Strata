@@ -71,6 +71,8 @@ Strata (Geant4 UI, macros)                StrataGUI (Lazarus)
 * `RBSDetector`: RBS spectrum (`/strata/rbs/`).
 * `CrystalStructure` and `CrystalAxis`: built-in crystals and the continuum
   model of an axis (potential, field, electron and nuclear densities).
+* `ChannelingModel`: fast-simulation model of light ions near the axis of a
+  crystal layer (`/strata/geometry/crystal`).
 * `SRIMStoppingData` and `SRIMIonisationModel`: stopping tables for `srim`.
 * Each `*Messenger` holds the UI commands of its class.
 

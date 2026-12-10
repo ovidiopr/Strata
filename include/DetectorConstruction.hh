@@ -51,6 +51,14 @@ class EFieldSetup;
 const G4int nMaxLayer = 100;
 const G4int nMaxVoxel = 20;
 
+// A layer that is a single crystal: its structure, the channeling axis and how it is turned
+struct LayerCrystal {
+    G4String name;                 // built-in crystal, empty for amorphous
+    G4int axis[3] = {0, 0, 1};     // [u v w] in the cell vectors
+    G4double tilt = 0.;            // angle between the axis and the layer normal (+x)
+    G4double azimuth = 0.;         // direction of the tilt, from the axis' first transverse vector
+};
+
 //==============================================================================
 
 class DetectorConstruction : public G4VUserDetectorConstruction
@@ -73,6 +81,12 @@ public:
     void SetLayerNumber(G4int);
     void SetLayerThickness(G4int, G4double);
     void SetLayerMaterial(G4int, G4String, G4double);
+
+    // Makes layer n a crystal (empty name: amorphous again); false if the crystal is unknown
+    G4bool SetLayerCrystal(G4int n, const G4String& name, G4int u, G4int v, G4int w);
+    void SetLayerCrystalOrientation(G4int n, G4double tilt, G4double azimuth);
+    const LayerCrystal& GetLayerCrystal(G4int n) const { return fLayerCrystal[n]; }
+    G4bool HasCrystals() const;
 
     void SetVoxelNumber(G4int);
     void SetVoxelSize(G4int, const G4ThreeVector&);
@@ -150,6 +164,8 @@ private:
     RBSDetector* fRBS = nullptr;
     DamageCalculator* fDamage = nullptr;
     G4LogicalVolume* fLLayers[nMaxLayer]{};
+    LayerCrystal fLayerCrystal[nMaxLayer];
+    class G4Region* fCrystalRegion[nMaxLayer]{};
 
     G4int fVoxelNumber;
     G4ThreeVector fVoxelSize[nMaxVoxel];
