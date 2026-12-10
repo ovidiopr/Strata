@@ -97,7 +97,7 @@ instead. The defect commands can be used between runs.
 The tool `strata_crystal <crystal> <u> <v> <w> [Z1] [energy MeV] [T K]` prints
 the projected cell, the atomic strings, the depth of the potential well and
 Lindhard's angle for an axis, and `--g4 <file>` compares the model with a
-G4CHANNELING data file.
+G4CHANNELING data file. It is installed beside `strata_dedx`.
 
 ### Test volumes
 

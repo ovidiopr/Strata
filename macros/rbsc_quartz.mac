@@ -1,0 +1,57 @@
+#
+# Macro file for  Strata.cc
+# (can be run in batch, without graphic)
+#
+# Channeling (RBS/C) in quartz along its c axis, [0001]
+#
+# 3.035 MeV He on c-cut quartz, seen by a detector at 170 degrees in IBM
+# geometry. The first run has the beam along the axis (aligned spectrum),
+# the second has the axis tilted 5 degrees away (random spectrum). Their
+# ratio, channel by channel, is the minimum yield against depth
+#
+/control/verbose 0
+/run/verbose 0
+#
+/strata/geometry/setSizeYZ 100 um
+/strata/geometry/layerNumber 1
+/strata/geometry/layerThickness 0 10 um
+# The material carries the composition and density; the crystal the lattice
+/strata/geometry/layerMaterial 0 G4_SILICON_DIOXIDE 2.65 g/cm3 # Quartz
+/strata/geometry/crystal 0 quartz 0 0 1
+#
+/strata/physics/addPhysics standardNR
+/run/setCut 10 nm
+#
+/run/initialize
+#
+/gun/particle alpha
+/gun/energy 3.035 MeV
+#
+# limit the step size, so that each step spreads less than half the resolution
+/strata/stepMax 5 nm
+#
+/strata/rbs/enable true
+/strata/rbs/angle 170 deg
+/strata/rbs/geometry IBM
+/strata/rbs/solidAngle 1 msr
+/strata/rbs/resolution 15 keV
+/strata/rbs/straggling true
+/strata/rbs/screening true
+/strata/rbs/crossSection/load ibandl:o6a/o6aa0x.r33
+#
+# The spectrum binned like a detector: E = 2.27 keV per channel
+/analysis/h1/set 80 1455 0 3303 keV
+/analysis/h1/setAscii 80
+#
+/run/printProgress 1000
+#
+# Aligned: the beam along the axis
+/strata/geometry/crystalOrientation 0 0 0 deg
+/analysis/setFileName quartz_aligned
+/run/beamOn 5000
+#
+# Random: the axis tilted 5 degrees away from the beam
+# (the orientation can change between runs, the crystal cannot)
+/strata/geometry/crystalOrientation 0 5 0 deg
+/analysis/setFileName quartz_random
+/run/beamOn 5000

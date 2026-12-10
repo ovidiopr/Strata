@@ -44,7 +44,7 @@ cmake --build build --parallel
 ```
 
 This builds `Strata` (the batch program), `libstrata` (the library the
-window loads), `strata_engine` and the tools `strata_dedx`,
+window loads), `strata_engine` and the tools `strata_dedx`, `strata_crystal`,
 `strata_rbs_check` and `strata_dpa_check`. Options:
 
 | | |

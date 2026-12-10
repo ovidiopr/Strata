@@ -6,8 +6,8 @@ Unicode True
 ;  Installs the four things Strata is made of: the window (StrataGUI.exe),
 ;  the batch program (Strata.exe), the engine (strata_engine.exe) and the
 ;  backend the window drives it
-;  through (strata.dll), plus the stopping-power tool (strata_dedx.exe) and
-;  the example macros.
+;  through (strata.dll), plus the stopping-power tool (strata_dedx.exe), the
+;  crystal-axis tool (strata_crystal.exe) and the example macros.
 ;
 ;  Geant4 is NOT installed here.  It is a separate installer, because it is
 ;  shared with everything else built on it and because its data files are
@@ -37,6 +37,7 @@ Unicode True
 !define DLL_NAME "strata.dll"
 !define ENGINE_NAME "strata_engine.exe"
 !define DEDX_NAME "strata_dedx.exe"
+!define CRYSTAL_NAME "strata_crystal.exe"
 !define PRODUCT_PUBLISHER "Ovidio Y. Pena Rodriguez"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE_NAME}"
 !define PRODUCT_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
@@ -99,6 +100,7 @@ Section "!${PRODUCT_NAME}" SEC01
   File "${BUILD_DIR}\${DLL_NAME}"
   File "${BUILD_DIR}\${ENGINE_NAME}"
   File "${BUILD_DIR}\${DEDX_NAME}"
+  File "${BUILD_DIR}\${CRYSTAL_NAME}"
   File "..\images\strata.ico"
   ; The IBANDL cross-section tables for RBS
   File /r "..\data\ibandl"
@@ -191,6 +193,7 @@ Section Uninstall
   Delete "$INSTDIR\${DLL_NAME}"
   Delete "$INSTDIR\${ENGINE_NAME}"
   Delete "$INSTDIR\${DEDX_NAME}"
+  Delete "$INSTDIR\${CRYSTAL_NAME}"
   Delete "$INSTDIR\strata.ico"
   Delete "$INSTDIR\macros\*.mac"
   Delete "$INSTDIR\configs\*.scf"

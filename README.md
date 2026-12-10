@@ -7,6 +7,13 @@ ionizing and non-ionizing, the range of the projectile, the spectra of what
 leaves the target, displacement damage, the dose in test volumes, and
 Rutherford backscattering spectra. It started from Geant4's example *TestEm7*.
 
+The RBS spectra can use non-Rutherford cross-sections: the elastic-scattering
+tables of IBANDL are installed with Strata, and the RBS tab suggests one for
+each isotope of the sample. A layer can also be a single crystal (Si, Ge,
+diamond, W or quartz), in which light ions channel along a chosen axis; this
+gives aligned (RBS/C) spectra of virgin crystals and of crystals damaged by a
+previous irradiation.
+
 It can be used three ways: a window with panels for every setting, an editor
 for Geant4 macros with completion and help, and a batch program that runs
 macros.
@@ -86,6 +93,7 @@ Strata -g setup.mac          # run setup.mac, then open the viewer
 * [doc/physics.md](doc/physics.md): the physics models, where each applies,
   and references.
 * [doc/developers.md](doc/developers.md): how the code is organised.
+* [CHANGELOG.md](CHANGELOG.md): what changed in each version.
 
 ---
 

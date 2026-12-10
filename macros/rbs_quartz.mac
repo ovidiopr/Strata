@@ -1,0 +1,54 @@
+#
+# Macro file for  Strata.cc
+# (can be run in batch, without graphic)
+#
+# Rutherford backscattering from quartz, with the non-Rutherford oxygen
+# cross-section of IBANDL
+#
+# 3.035 MeV He, on the 16O(a,a) resonance, into quartz with no crystal set,
+# seen by a detector at 170 degrees in IBM geometry. The oxygen table is one
+# of the IBANDL tables installed with Strata
+#
+/control/verbose 0
+/run/verbose 0
+#
+/strata/geometry/setSizeYZ 100 um
+/strata/geometry/layerNumber 1
+/strata/geometry/layerThickness 0 10 um
+/strata/geometry/layerMaterial 0 G4_SILICON_DIOXIDE 2.65 g/cm3 # Quartz
+#
+# Nuclear stopping matters for the exit path of a helium ion this slow
+/strata/physics/addPhysics standardNR
+/run/setCut 10 nm
+#
+/run/initialize
+#
+/gun/particle alpha
+/gun/energy 3.035 MeV
+#
+# limit the step size, so that each step spreads less than half the resolution
+/strata/stepMax 5 nm
+#
+/strata/rbs/enable true
+/strata/rbs/angle 170 deg
+/strata/rbs/geometry IBM
+/strata/rbs/tilt 0 deg
+/strata/rbs/solidAngle 1 msr
+/strata/rbs/resolution 15 keV
+/strata/rbs/straggling true
+/strata/rbs/screening true
+#
+# Leavitt et al., 170 degrees, 1.77-5.03 MeV. If the tables are not where
+# Strata installed them, point to them first:
+# /strata/rbs/crossSection/ibandl "/path/to/ibandl"
+/strata/rbs/crossSection/load ibandl:o6a/o6aa0x.r33
+/strata/rbs/crossSection/list
+#
+# The spectrum binned like a detector: E = 125 keV + 2.27 keV per channel.
+# The total and the partial spectra of each element go to quartz_rbs_rbs.txt
+/analysis/setFileName quartz_rbs
+/analysis/h1/set 80 1400 125 3303 keV
+/analysis/h1/setAscii 80
+#
+/run/printProgress 1000
+/run/beamOn 5000

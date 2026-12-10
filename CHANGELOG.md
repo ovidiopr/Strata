@@ -1,0 +1,85 @@
+Changes
+=======
+
+## 1.2.0 (2026-12)
+
+Needs Geant4 11.4.3.
+
+### Rutherford backscattering
+
+* The spectrum uses the true scattering angle of each step, straggling on the
+  way out, the isotopes of each element at their own mass, and a detector
+  dead layer.
+* Partial spectra for each layer and element, written beside the total.
+* Non-Rutherford cross-sections from R33 files (IBANDL and SigmaCalc),
+  including EXFOR notation such as `8-O-16(A,EL)8-O-16`. A table is used as a
+  ratio to Rutherford at the true angle of each scattering, and Rutherford
+  with screening applies outside its energy range. New commands:
+  `/strata/rbs/crossSection/load`, `list`, `clear` and `ibandl`.
+* The 1460 elastic-scattering tables of the IBANDL release of 2024-09-25
+  (IAEA, CC BY 4.0) are installed with Strata. A macro names one as
+  `ibandl:o6a/o6aa0x.r33`, so it works on any machine.
+* An **RBS** tab of its own: detector, geometry, resolution and straggling;
+  the cross-section tables, with **Suggest from IBANDL...**, which ticks the
+  best table for each isotope of the sample; and the comparison with a
+  measured spectrum, with an energy calibration and a fit of the charge.
+  The spectrum is refreshed live during the run.
+* **Preferences → IBANDL Tables**, the environment variable `STRATA_IBANDL`
+  or `/strata/rbs/crossSection/ibandl` point to tables kept elsewhere.
+* Checked against two SIMNRA fits of Ag and Au implanted in silica: the
+  implant peaks agree within 1 %.
+
+### Channeling (RBS/C)
+
+* A layer can be a single crystal: Si, Ge, diamond (`C`), W or alpha-quartz,
+  along any axis [u v w], with a tilt and azimuth that can change between
+  runs. Strata computes the continuum potential, the field, the electron
+  density and the nuclear density of each element of the axis from the
+  crystal structure, with thermal vibrations at the target temperature.
+* Light ions (p, d, t, 3He, alpha) within five Lindhard angles of the axis
+  are followed through the crystal potential. Their stopping and scattering
+  depend on where they are in the channel, which gives dechanneling, and the
+  backscattering yield of each element is weighted by how close the ion
+  passes to its atomic rows.
+* Damaged crystals: a profile of displaced atoms against depth, typed in,
+  read from a file, or computed from the damage of a previous run with
+  `/strata/geometry/crystalDefectFromDamage`.
+* In the window: a **Crystal** column on the Geometry tab, whose dialog sets
+  the crystal, axis, orientation and displaced atoms. Crystals are saved in
+  `.scf` files and macros.
+* New tool `strata_crystal`, which prints an axis's atomic strings, well depth
+  and Lindhard angle, and compares the model with Geant4's G4CHANNELING data.
+* Checked against Si<100> with 2 MeV He (minimum yield 3 %, half-width 0.40
+  degrees against Barrett's 0.43), and against aligned and random spectra of
+  virgin and Br-irradiated quartz along [0001].
+
+### Other changes
+
+* `srim` physics list: stopping tables loaded for ions heavier than helium now
+  reach the transport; `strata_dedx` accepts ion names.
+* The window checks for new versions.
+* Isotopes and a material viewer; a start box for commands sent before the
+  set-up, with completion; remembered folders; configurations imported and
+  exported from the macro editor.
+* The layer grid edits thickness and density with unit boxes.
+* New example macros: `rbs_quartz.mac`, `rbsc_quartz.mac` and
+  `rbsc_damage.mac`.
+
+### Fixes
+
+* A tilted beam with a random spot (`/strata/gun/angle` with
+  `/strata/gun/rndBeam`) started some primaries outside the world and
+  crashed the run.
+* RBS: ions too slow to leave the sample were counted with almost no energy
+  loss, which gave a large false yield below 100 keV.
+* RBS: the R33 reader accepted a (d,p) table as deuteron elastic scattering.
+* Elements stored as `G4_Si` by earlier versions are read as `Si`.
+
+### Limitations
+
+* Only axial channeling; planar channeling is not modelled.
+* Heavy ions are never channeled, and no damage is counted along channeled
+  steps.
+* Dechanneling deep in quartz is too strong: beyond about 1.2 um the aligned
+  yield comes out higher than measured.
+* Only the five built-in crystals; no user-defined crystals yet.

@@ -1,0 +1,81 @@
+#
+# Macro file for  Strata.cc
+# (can be run in batch, without graphic)
+#
+# Channeling (RBS/C) of an ion-damaged crystal
+#
+# Silicon along <100>, measured with 2 MeV He at 170 degrees: first the
+# virgin crystal (aligned and random), then an irradiation with 100 keV Si
+# ions that scores the displacement damage, then the damaged crystal again.
+# The damage of the irradiation becomes the fraction of displaced atoms
+# against depth, which the last run sees as a surface peak and a higher
+# dechanneled yield behind it
+#
+/control/verbose 0
+/run/verbose 0
+#
+/strata/geometry/setSizeYZ 100 um
+/strata/geometry/layerNumber 1
+/strata/geometry/layerThickness 0 10 um
+/strata/geometry/layerMaterial 0 G4_Si
+/strata/geometry/crystal 0 Si 1 0 0
+#
+# standardNR is required: without nuclear recoils there is no damage
+/strata/physics/addPhysics standardNR
+/run/setCut 10 nm
+#
+/run/initialize
+#
+# The detector, the same for the three RBS runs
+/strata/rbs/angle 170 deg
+/strata/rbs/geometry IBM
+/strata/rbs/solidAngle 1 msr
+/strata/rbs/resolution 15 keV
+/strata/rbs/straggling true
+/strata/rbs/screening true
+/analysis/h1/set 80 900 0 2000 keV
+/analysis/h1/setAscii 80
+/run/printProgress 1000
+#
+# 1. The virgin crystal, the beam along <100>
+/strata/rbs/enable true
+/strata/stepMax 5 nm
+/gun/particle alpha
+/gun/energy 2 MeV
+/strata/geometry/crystalOrientation 0 0 0 deg
+/analysis/setFileName virgin_aligned
+/run/beamOn 2000
+#
+# 2. Random: the axis tilted 5 degrees away from the beam
+/strata/geometry/crystalOrientation 0 5 0 deg
+/analysis/setFileName random
+/run/beamOn 2000
+#
+# 3. The irradiation: 100 keV Si ions. Heavy ions are never channeled, so
+# the orientation does not matter here. The NRT dpa per unit fluence goes
+# to h1[4], which the next command reads
+/strata/rbs/enable false
+/strata/stepMax 1 mm
+/strata/damage/enable true
+/strata/damage/setEd G4_Si 15 eV
+/analysis/h1/set 4 200 0 1 um
+/gun/particle ion
+/gun/ion 14 28
+/gun/energy 100 keV
+/analysis/setFileName irradiation
+/run/beamOn 200
+#
+# Displaced atoms for 2e14 ions/cm2, with 30 % of the displacements
+# surviving: f = 1 - exp(-0.3 * fluence * dpa). Lower the fluence (5e13)
+# for a damage peak that is only partly amorphous
+/strata/geometry/crystalDefectFromDamage 0 2e14 0.3
+#
+# 4. The damaged crystal, the beam along <100>
+/strata/damage/enable false
+/strata/rbs/enable true
+/strata/stepMax 5 nm
+/gun/particle alpha
+/gun/energy 2 MeV
+/strata/geometry/crystalOrientation 0 0 0 deg
+/analysis/setFileName damaged_aligned
+/run/beamOn 2000
