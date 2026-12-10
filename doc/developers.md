@@ -42,7 +42,7 @@ Strata (Geant4 UI, macros)                StrataGUI (Lazarus)
 | --- | --- |
 | `src/`, `include/` | Geant4 application: geometry, physics lists, actions, messengers, histograms, damage, RBS, SRIM tables |
 | `api/` | C interface, engine process and client library, C test drivers |
-| `tools/` | Command-line tools built on StrataCore: stopping-power tables (`strata_dedx`), damage and RBS checks |
+| `tools/` | Command-line tools built on StrataCore: stopping-power tables (`strata_dedx`), crystal axes (`strata_crystal`), damage and RBS checks |
 | `pascal/src/` | Front-end units without widgets: binding, engine wrapper, configuration, macros, command tree, datasets |
 | `pascal/gui/` | Lazarus forms and frames |
 | `pascal/tests/` | Console checks of the Pascal units and of the forms |
@@ -69,6 +69,8 @@ Strata (Geant4 UI, macros)                StrataGUI (Lazarus)
   `HistoManager` defines the histograms.
 * `DamageCalculator`: NRT and arc-dpa from the recoils (`/strata/damage/`).
 * `RBSDetector`: RBS spectrum (`/strata/rbs/`).
+* `CrystalStructure` and `CrystalAxis`: built-in crystals and the continuum
+  model of an axis (potential, field, electron and nuclear densities).
 * `SRIMStoppingData` and `SRIMIonisationModel`: stopping tables for `srim`.
 * Each `*Messenger` holds the UI commands of its class.
 

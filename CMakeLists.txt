@@ -98,6 +98,11 @@ target_link_libraries(strata_rbs_check ${Geant4_LIBRARIES})
 add_executable(strata_dpa_check tools/strata_dpa_check.cc $<TARGET_OBJECTS:StrataCore>)
 target_link_libraries(strata_dpa_check ${Geant4_LIBRARIES})
 
+# strata_crystal: the continuum model of a crystal axis, and its comparison
+# with a G4CHANNELING data file.
+add_executable(strata_crystal tools/strata_crystal.cc $<TARGET_OBJECTS:StrataCore>)
+target_link_libraries(strata_crystal ${Geant4_LIBRARIES})
+
 #----------------------------------------------------------------------------
 # Shared library exposing the flat C API (api/strata_api.h).  This is what
 # the Free Pascal / Lazarus front end loads at run time; symbols are hidden
