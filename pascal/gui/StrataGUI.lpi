@@ -213,6 +213,14 @@
         <IsPartOfProject Value="True"/>
         <UnitName Value="uSynStrataMacro"/>
       </Unit>
+      <Unit>
+        <Filename Value="ucrystaldlg.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="CrystalDlg"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+        <UnitName Value="uCrystalDlg"/>
+      </Unit>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

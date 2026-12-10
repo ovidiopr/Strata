@@ -12,7 +12,7 @@ uses
   {$ENDIF}
   Interfaces, Forms, lazcontrols,
   uStrataApi, uMain, uOptions, uAbout, uDatasets, uMaterials, uStrataWidgets,
-  uPanelsFrame, uEditorFrame, uSynStrataMacro;
+  uPanelsFrame, uEditorFrame, uSynStrataMacro, uCrystalDlg;
 
 {$R *.res}
 
@@ -26,6 +26,7 @@ begin
   Application.CreateForm(TAboutBox, AboutBox);
   Application.CreateForm(TDatasetsDlg, DatasetsDlg);
   Application.CreateForm(TMaterialsDlg, MaterialsDlg);
+  Application.CreateForm(TCrystalDlg, CrystalDlg);
   Application.Run;
 
   // Exit Strata proccess

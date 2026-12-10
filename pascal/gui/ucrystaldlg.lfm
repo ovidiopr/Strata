@@ -1,0 +1,268 @@
+object CrystalDlg: TCrystalDlg
+  Left = 380
+  Height = 520
+  Top = 200
+  Width = 460
+  BorderStyle = bsSizeToolWin
+  Caption = 'Crystal of layer'
+  ClientHeight = 520
+  ClientWidth = 460
+  Constraints.MinHeight = 400
+  Constraints.MinWidth = 420
+  Position = poMainFormCenter
+  LCLVersion = '4.8.0.0'
+  OnCloseQuery = FormCloseQuery
+  OnCreate = FormCreate
+  object lblInfo: TLabel
+    Left = 8
+    Height = 32
+    Top = 8
+    Width = 444
+    Align = alTop
+    BorderSpacing.Around = 8
+    Caption = 'Light ions near the axis are followed in the crystal''s potential.'
+    WordWrap = True
+  end
+  object pnlCrystal: TPanel
+    Left = 0
+    Height = 132
+    Top = 48
+    Width = 460
+    Align = alTop
+    AutoSize = True
+    BevelOuter = bvNone
+    ClientHeight = 132
+    ClientWidth = 460
+    TabOrder = 0
+    object cbCrystal: TComboBox
+      AnchorSideLeft.Control = pnlCrystal
+      AnchorSideTop.Control = pnlCrystal
+      Left = 168
+      Height = 24
+      Top = 4
+      Width = 140
+      BorderSpacing.Left = 168
+      BorderSpacing.Top = 4
+      ItemHeight = 16
+      Style = csDropDownList
+      TabOrder = 0
+    end
+    object lblCrystal: TLabel
+      AnchorSideLeft.Control = pnlCrystal
+      AnchorSideTop.Control = cbCrystal
+      AnchorSideTop.Side = asrCenter
+      Left = 8
+      Height = 16
+      Top = 8
+      Width = 48
+      BorderSpacing.Left = 8
+      Caption = 'Crystal'
+    end
+    object seAxisU: TSpinEdit
+      AnchorSideLeft.Control = cbCrystal
+      AnchorSideTop.Control = cbCrystal
+      AnchorSideTop.Side = asrBottom
+      Left = 168
+      Height = 24
+      Top = 34
+      Width = 56
+      BorderSpacing.Top = 6
+      MaxValue = 9
+      MinValue = -9
+      TabOrder = 1
+    end
+    object seAxisV: TSpinEdit
+      AnchorSideLeft.Control = seAxisU
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = seAxisU
+      Left = 230
+      Height = 24
+      Top = 34
+      Width = 56
+      BorderSpacing.Left = 6
+      MaxValue = 9
+      MinValue = -9
+      TabOrder = 2
+    end
+    object seAxisW: TSpinEdit
+      AnchorSideLeft.Control = seAxisV
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = seAxisU
+      Left = 292
+      Height = 24
+      Top = 34
+      Width = 56
+      BorderSpacing.Left = 6
+      MaxValue = 9
+      MinValue = -9
+      TabOrder = 3
+      Value = 1
+    end
+    object lblAxis: TLabel
+      AnchorSideLeft.Control = pnlCrystal
+      AnchorSideTop.Control = seAxisU
+      AnchorSideTop.Side = asrCenter
+      Left = 8
+      Height = 16
+      Top = 38
+      Width = 80
+      BorderSpacing.Left = 8
+      Caption = 'Axis [u v w]'
+    end
+    object fseTilt: TFloatSpinEdit
+      AnchorSideLeft.Control = cbCrystal
+      AnchorSideTop.Control = seAxisU
+      AnchorSideTop.Side = asrBottom
+      Left = 168
+      Height = 24
+      Top = 64
+      Width = 100
+      BorderSpacing.Top = 6
+      DecimalPlaces = 3
+      Increment = 0.1
+      MaxValue = 90
+      TabOrder = 4
+    end
+    object lblTilt: TLabel
+      AnchorSideLeft.Control = pnlCrystal
+      AnchorSideTop.Control = fseTilt
+      AnchorSideTop.Side = asrCenter
+      Left = 8
+      Height = 16
+      Top = 68
+      Width = 140
+      BorderSpacing.Left = 8
+      Caption = 'Tilt from normal (deg)'
+    end
+    object fseAzimuth: TFloatSpinEdit
+      AnchorSideLeft.Control = cbCrystal
+      AnchorSideTop.Control = fseTilt
+      AnchorSideTop.Side = asrBottom
+      Left = 168
+      Height = 24
+      Top = 94
+      Width = 100
+      BorderSpacing.Top = 6
+      BorderSpacing.Bottom = 8
+      DecimalPlaces = 3
+      MaxValue = 360
+      MinValue = -360
+      TabOrder = 5
+    end
+    object lblAzimuth: TLabel
+      AnchorSideLeft.Control = pnlCrystal
+      AnchorSideTop.Control = fseAzimuth
+      AnchorSideTop.Side = asrCenter
+      Left = 8
+      Height = 16
+      Top = 98
+      Width = 136
+      BorderSpacing.Left = 8
+      Caption = 'Azimuth of tilt (deg)'
+    end
+  end
+  object lblDefects: TLabel
+    Left = 8
+    Height = 48
+    Top = 188
+    Width = 444
+    Align = alTop
+    BorderSpacing.Around = 8
+    Caption = 'Displaced atoms: fraction of the crystal''s atoms displaced at random, against depth from the layer''s front (linear between points, constant beyond). One point makes it uniform; none, a perfect crystal.'
+    WordWrap = True
+  end
+  object sgDefects: TStringGrid
+    Left = 8
+    Height = 182
+    Top = 244
+    Width = 444
+    Align = alClient
+    BorderSpacing.Around = 8
+    ColCount = 2
+    Columns = <
+      item
+        Title.Caption = 'Depth (nm)'
+        Width = 140
+      end
+      item
+        Title.Caption = 'Fraction'
+        Width = 140
+      end>
+    FixedCols = 0
+    Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRangeSelect, goColSizing, goEditing, goSmoothScroll]
+    RowCount = 1
+    TabOrder = 1
+  end
+  object pnlPoints: TPanel
+    Left = 0
+    Height = 36
+    Top = 434
+    Width = 460
+    Align = alBottom
+    BevelOuter = bvNone
+    ClientHeight = 36
+    ClientWidth = 460
+    TabOrder = 2
+    object btnAddPoint: TButton
+      AnchorSideLeft.Control = pnlPoints
+      AnchorSideTop.Control = pnlPoints
+      AnchorSideTop.Side = asrCenter
+      Left = 8
+      Height = 25
+      Top = 6
+      Width = 110
+      BorderSpacing.Left = 8
+      Caption = 'Add point'
+      TabOrder = 0
+      OnClick = btnAddPointClick
+    end
+    object btnRemovePoint: TButton
+      AnchorSideLeft.Control = btnAddPoint
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = btnAddPoint
+      Left = 124
+      Height = 25
+      Top = 6
+      Width = 110
+      BorderSpacing.Left = 6
+      Caption = 'Remove point'
+      TabOrder = 1
+      OnClick = btnRemovePointClick
+    end
+    object btnLoadPoints: TButton
+      AnchorSideLeft.Control = btnRemovePoint
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = btnAddPoint
+      Left = 240
+      Height = 25
+      Top = 6
+      Width = 110
+      BorderSpacing.Left = 6
+      Caption = 'Load file...'
+      TabOrder = 2
+      OnClick = btnLoadPointsClick
+    end
+  end
+  object ButtonPanel: TButtonPanel
+    Left = 6
+    Height = 38
+    Top = 476
+    Width = 448
+    OKButton.Name = 'OKButton'
+    OKButton.DefaultCaption = True
+    HelpButton.Name = 'HelpButton'
+    HelpButton.DefaultCaption = True
+    CloseButton.Name = 'CloseButton'
+    CloseButton.DefaultCaption = True
+    CancelButton.Name = 'CancelButton'
+    CancelButton.DefaultCaption = True
+    TabOrder = 3
+    ShowButtons = [pbOK, pbCancel]
+  end
+  object OpenDialog: TOpenDialog
+    Title = 'Profile of displaced atoms'
+    Filter = 'Text files (*.txt;*.dat;*.csv)|*.txt;*.dat;*.csv|All files|*'
+    Left = 384
+    Top = 8
+  end
+end

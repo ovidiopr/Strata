@@ -1828,7 +1828,7 @@ begin
   if ARow - 1 > High(FConfig.Layers) then Exit;
   def := FConfig.Layers[ARow - 1];
   initialised := (FEngine <> nil) and FEngine.IsOpen and (FEngine.State <> STRATA_STATE_IDLE);
-  if not EditLayerCrystal(def, ARow - 1, initialised) then Exit;
+  if not CrystalDlg.Execute(def, ARow - 1, initialised) then Exit;
   FConfig.Layers[ARow - 1] := def;
   sgLayers.Cells[colLayerCrystal, ARow] := CrystalSummary(def);
 end;

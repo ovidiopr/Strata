@@ -14,7 +14,8 @@
     * every frame a form embeds is one of the units checked here, and the
       form's state routine calls the frame's.
 
-  The main window and each frame are checked as a pair, listed in Checked.
+  The main window and each frame are checked as a pair, listed in Checked;
+  so is a dialog listed there, whose controls need no state routine.
 
   It is plain console Free Pascal: no LCL, no widgetset, nothing that needs a
   display.  (Instantiating the form would be a stronger check, but TForm
@@ -561,15 +562,17 @@ type
     UnitName: string;    { the .lfm and .pas share it }
     ClassName: string;
     State: string;       { where Enabled is set, empty for a frame with nothing to govern }
+    Dialog: Boolean;     { a modal dialog that only edits the configuration: no state to follow }
   end;
 
 const
-  Checked: array[0..4] of TChecked = (
-    (UnitName: 'umain';            ClassName: 'TMainForm';        State: 'UpdateControlState'),
-    (UnitName: 'upanelsframe';     ClassName: 'TPanelsFrame';     State: 'UpdateState'),
-    (UnitName: 'ueditorframe';     ClassName: 'TEditorFrame';     State: 'UpdateState'),
-    (UnitName: 'uresultsframe';    ClassName: 'TResultsFrame';    State: ''),
-    (UnitName: 'urbsframe';        ClassName: 'TRBSFrame';        State: 'UpdateState'));
+  Checked: array[0..5] of TChecked = (
+    (UnitName: 'umain';            ClassName: 'TMainForm';        State: 'UpdateControlState'; Dialog: False),
+    (UnitName: 'upanelsframe';     ClassName: 'TPanelsFrame';     State: 'UpdateState'; Dialog: False),
+    (UnitName: 'ueditorframe';     ClassName: 'TEditorFrame';     State: 'UpdateState'; Dialog: False),
+    (UnitName: 'uresultsframe';    ClassName: 'TResultsFrame';    State: ''; Dialog: False),
+    (UnitName: 'urbsframe';        ClassName: 'TRBSFrame';        State: 'UpdateState'; Dialog: False),
+    (UnitName: 'ucrystaldlg';      ClassName: 'TCrystalDlg';      State: ''; Dialog: True));
 
 function CheckedIndex(const AClass: string): Integer;
 var
@@ -681,7 +684,8 @@ begin
     end;
 
     { 4. every control that can be operated is governed in one place }
-    CheckStateCoverage(lfm, pas, AChecked.ClassName, AChecked.State, Components);
+    if not AChecked.Dialog then
+      CheckStateCoverage(lfm, pas, AChecked.ClassName, AChecked.State, Components);
 
     { 5. a closed list is never selected by assigning Text }
     CheckClosedLists(lfm, pas);
