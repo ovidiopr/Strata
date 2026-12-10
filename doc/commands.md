@@ -21,6 +21,10 @@ The target is a stack of layers, each of one material, normal to the beam
 | `/strata/geometry/setField <Bz> <unit>` | a uniform magnetic field along z |
 | `/strata/geometry/crystal <i> <crystal> [<u> <v> <w>]` | layer i is a single crystal, channeling along [u v w] (default [0 0 1]) |
 | `/strata/geometry/crystalOrientation <i> <tilt> [<azimuth>] [<unit>]` | tilt of that axis from the layer normal, and its direction |
+| `/strata/geometry/crystalDefect <i> <depth> <fraction> [<unit>]` | a point of the profile of displaced atoms of crystal layer i |
+| `/strata/geometry/crystalDefectFile <i> <file>` | that profile from a file |
+| `/strata/geometry/crystalDefectFromDamage <i> <fluence> [<survival>]` | that profile from the last run's damage |
+| `/strata/geometry/crystalDefectClear <i>` | no displaced atoms in layer i |
 
 The default is one layer of silica (amorphous SiO2), 20 um thick. The number
 of layers is set before their thicknesses and materials. Layer count,
@@ -64,6 +68,31 @@ how close to its atomic rows they pass (see [physics.md](physics.md#channeling))
   (`/strata/geometry/setTemperature`).
 * `crystal` is set before `/run/initialize`; the layer becomes a region of its
   own then.
+
+A damaged crystal has a fraction of its atoms displaced at random, given as
+a profile against depth from the layer's front: linear between the points and
+constant beyond them, so a single point makes it uniform. Displaced atoms
+backscatter like a random target and dechannel the ions, which is what an
+aligned spectrum of an irradiated sample shows.
+
+```
+/strata/geometry/crystalDefect 0 0 0.3 nm           # 30 % displaced at every depth
+/strata/geometry/crystalDefectFile 0 damage.txt     # depth (nm) and fraction per line
+/strata/geometry/crystalDefectClear 0
+```
+
+The profile can also come from a damage run in the same session: run the
+irradiation with `/strata/damage/enable true` and h1[4] covering the layer,
+then
+
+```
+/strata/geometry/crystalDefectFromDamage 0 2e14 0.3   # fluence (ions/cm2), surviving fraction
+```
+
+turns the NRT dpa of that run into 1 − exp(−survival × fluence × dpa). The
+surviving fraction accounts for the displacements that recombine. For swift
+heavy ions, whose damage is electronic (tracks), give the profile as a table
+instead. The defect commands can be used between runs.
 
 The tool `strata_crystal <crystal> <u> <v> <w> [Z1] [energy MeV] [T K]` prints
 the projected cell, the atomic strings, the depth of the potential well and

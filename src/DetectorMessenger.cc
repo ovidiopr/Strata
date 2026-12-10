@@ -59,6 +59,10 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det)
           fLayMatCmd(nullptr),
           fCrystalCmd(nullptr),
           fCrystalTurnCmd(nullptr),
+          fDefectCmd(nullptr),
+          fDefectFileCmd(nullptr),
+          fDefectDamageCmd(nullptr),
+          fDefectClearCmd(nullptr),
           fVoxNbCmd(nullptr),
           fVoxDefCmd(nullptr),
           fVoxPosiCmd(nullptr) {
@@ -170,6 +174,7 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det)
         }
     }
     fCrystalCmd->AvailableForStates(G4State_PreInit);
+    fCrystalCmd->SetToBeBroadcasted(false);   // the crystal settings live in the shared geometry
 
     fCrystalTurnCmd = new G4UIcommand("/strata/geometry/crystalOrientation", this);
     fCrystalTurnCmd->SetGuidance("Tilt of a crystal layer's axis from the layer normal, and the direction");
@@ -189,6 +194,70 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det)
         fCrystalTurnCmd->SetParameter(unit);
     }
     fCrystalTurnCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fCrystalTurnCmd->SetToBeBroadcasted(false);   // the crystal settings live in the shared geometry
+
+    fDefectCmd = new G4UIcommand("/strata/geometry/crystalDefect", this);
+    fDefectCmd->SetGuidance("Adds a point to the profile of displaced atoms of a crystal layer:");
+    fDefectCmd->SetGuidance("the fraction of its atoms displaced at random, at a depth from the layer's front.");
+    fDefectCmd->SetGuidance("The profile is linear between points and constant beyond them.");
+    {
+        auto* layer = new G4UIparameter("layer", 'i', false);
+        layer->SetParameterRange("layer>=0");
+        fDefectCmd->SetParameter(layer);
+        auto* depth = new G4UIparameter("depth", 'd', false);
+        depth->SetParameterRange("depth>=0.");
+        fDefectCmd->SetParameter(depth);
+        auto* fraction = new G4UIparameter("fraction", 'd', false);
+        fraction->SetParameterRange("fraction>=0. && fraction<=1.");
+        fDefectCmd->SetParameter(fraction);
+        auto* unit = new G4UIparameter("unit", 's', true);
+        unit->SetParameterCandidates(G4UIcommand::UnitsList(G4UIcommand::CategoryOf("nm")));
+        unit->SetDefaultValue("nm");
+        fDefectCmd->SetParameter(unit);
+    }
+    fDefectCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fDefectCmd->SetToBeBroadcasted(false);   // the crystal settings live in the shared geometry
+
+    fDefectFileCmd = new G4UIcommand("/strata/geometry/crystalDefectFile", this);
+    fDefectFileCmd->SetGuidance("Reads the profile of displaced atoms of a crystal layer from a file:");
+    fDefectFileCmd->SetGuidance("depth from the layer's front in nm and fraction, one point per line; # starts a comment.");
+    {
+        auto* layer = new G4UIparameter("layer", 'i', false);
+        layer->SetParameterRange("layer>=0");
+        fDefectFileCmd->SetParameter(layer);
+        auto* file = new G4UIparameter("file", 's', false);
+        fDefectFileCmd->SetParameter(file);
+    }
+    fDefectFileCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fDefectFileCmd->SetToBeBroadcasted(false);   // the crystal settings live in the shared geometry
+
+    fDefectDamageCmd = new G4UIcommand("/strata/geometry/crystalDefectFromDamage", this);
+    fDefectDamageCmd->SetGuidance("Profile of displaced atoms from the last run's NRT damage (h1[4]):");
+    fDefectDamageCmd->SetGuidance("1 - exp(-survival * fluence * dpa per ion/cm2). Run the irradiation first,");
+    fDefectDamageCmd->SetGuidance("with /strata/damage/enable true, then switch the beam to the analysing ions.");
+    {
+        auto* layer = new G4UIparameter("layer", 'i', false);
+        layer->SetParameterRange("layer>=0");
+        fDefectDamageCmd->SetParameter(layer);
+        auto* fluence = new G4UIparameter("fluence", 'd', false);
+        fluence->SetGuidance("ions/cm2");
+        fluence->SetParameterRange("fluence>=0.");
+        fDefectDamageCmd->SetParameter(fluence);
+        auto* survival = new G4UIparameter("survival", 'd', true);
+        survival->SetGuidance("fraction of the displacements that survive as random displaced atoms");
+        survival->SetParameterRange("survival>=0.");
+        survival->SetDefaultValue(1.);
+        fDefectDamageCmd->SetParameter(survival);
+    }
+    fDefectDamageCmd->AvailableForStates(G4State_Idle);
+    fDefectDamageCmd->SetToBeBroadcasted(false);   // the crystal settings live in the shared geometry
+
+    fDefectClearCmd = new G4UIcmdWithAnInteger("/strata/geometry/crystalDefectClear", this);
+    fDefectClearCmd->SetGuidance("Removes the displaced atoms of a crystal layer.");
+    fDefectClearCmd->SetParameterName("layer", false);
+    fDefectClearCmd->SetRange("layer>=0");
+    fDefectClearCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fDefectClearCmd->SetToBeBroadcasted(false);   // the crystal settings live in the shared geometry
 
     fVoxNbCmd = new G4UIcmdWithAnInteger("/strata/geometry/voxelNumber", this);
     fVoxNbCmd->SetGuidance("Set number of voxels.");
@@ -276,6 +345,10 @@ DetectorMessenger::~DetectorMessenger() {
     delete fLayMatCmd;
     delete fCrystalCmd;
     delete fCrystalTurnCmd;
+    delete fDefectCmd;
+    delete fDefectFileCmd;
+    delete fDefectDamageCmd;
+    delete fDefectClearCmd;
     delete fVoxNbCmd;
     delete fVoxDefCmd;
     delete fVoxPosiCmd;
@@ -376,6 +449,54 @@ void DetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         if (!LayerInStack(command, num)) return;
         const G4double factor = G4UIcommand::ValueOf(unit);
         fDetector->SetLayerCrystalOrientation(num, tilt*factor, azimuth*factor);
+    }
+
+    if (command == fDefectCmd) {
+        G4int num;
+        G4double depth, fraction;
+        G4String unit;
+        std::istringstream is(newValue);
+        is >> num >> depth >> fraction >> unit;
+        if (!LayerInStack(command, num)) return;
+        fDetector->AddLayerDefect(num, depth*G4UIcommand::ValueOf(unit), fraction);
+    }
+
+    if (command == fDefectFileCmd) {
+        G4int num;
+        std::istringstream is(newValue);
+        is >> num;
+        std::string line;
+        std::getline(is, line);
+        G4String file = line;
+        G4StrUtil::strip(file);
+        if (file.size() >= 2 && file.front() == '"' && file.back() == '"') file = file.substr(1, file.size() - 2);
+        if (!LayerInStack(command, num)) return;
+        G4String error;
+        if (!fDetector->LoadLayerDefects(num, file, error)) {
+            G4ExceptionDescription ed;
+            ed << error;
+            command->CommandFailed(ed);
+        }
+    }
+
+    if (command == fDefectDamageCmd) {
+        G4int num;
+        G4double fluence, survival;
+        std::istringstream is(newValue);
+        is >> num >> fluence >> survival;
+        if (!LayerInStack(command, num)) return;
+        G4String error;
+        if (!fDetector->LayerDefectsFromDamage(num, fluence, survival, error)) {
+            G4ExceptionDescription ed;
+            ed << error;
+            command->CommandFailed(ed);
+        }
+    }
+
+    if (command == fDefectClearCmd) {
+        const G4int num = G4UIcmdWithAnInteger::GetNewIntValue(newValue);
+        if (!LayerInStack(command, num)) return;
+        fDetector->ClearLayerDefects(num);
     }
 
     if (command == fVoxNbCmd) {

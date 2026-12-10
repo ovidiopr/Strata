@@ -56,7 +56,12 @@
 
 #include "G4NistManager.hh"
 
+#include "HistoManager.hh"
+#include "G4AnalysisManager.hh"
+
+#include <algorithm>
 #include <cmath>
+#include <fstream>
 #include <sstream>
 #include "G4UnitsTable.hh"
 
@@ -572,6 +577,79 @@ void DetectorConstruction::SetLayerCrystalOrientation(G4int n, G4double tilt, G4
     if (n < 0 || n >= nMaxLayer) return;
     fLayerCrystal[n].tilt = tilt;
     fLayerCrystal[n].azimuth = azimuth;
+}
+
+G4double DetectorConstruction::DefectFraction(G4int n, G4double depth) const {
+    const auto& d = fLayerCrystal[n].defects;
+    if (d.empty()) return 0.;
+    if (depth <= d.front().first) return d.front().second;
+    if (depth >= d.back().first) return d.back().second;
+    const auto it = std::upper_bound(d.begin(), d.end(), depth,
+                                     [](G4double x, const std::pair<G4double, G4double>& p) { return x < p.first; });
+    const auto& hi = *it;
+    const auto& lo = *(it - 1);
+    return lo.second + (hi.second - lo.second)*(depth - lo.first)/(hi.first - lo.first);
+}
+
+void DetectorConstruction::AddLayerDefect(G4int n, G4double depth, G4double fraction) {
+    auto& d = fLayerCrystal[n].defects;
+    fraction = std::min(1., std::max(0., fraction));
+    for (auto& p : d)
+        if (std::abs(p.first - depth) < 1e-9*nm) { p.second = fraction; return; }
+    d.emplace_back(depth, fraction);
+    std::sort(d.begin(), d.end());
+}
+
+void DetectorConstruction::ClearLayerDefects(G4int n) {
+    fLayerCrystal[n].defects.clear();
+}
+
+G4bool DetectorConstruction::LoadLayerDefects(G4int n, const G4String& file, G4String& aError) {
+    std::ifstream in(file);
+    if (!in) { aError = "cannot open " + file; return false; }
+    std::vector<std::pair<G4double, G4double>> points;
+    std::string line;
+    while (std::getline(in, line)) {
+        const std::size_t hash = line.find('#');
+        if (hash != std::string::npos) line.erase(hash);
+        std::istringstream s(line);
+        G4double depth, fraction;
+        if (!(s >> depth)) continue;
+        if (!(s >> fraction)) { aError = "a line of " + file + " has no fraction"; return false; }
+        if (fraction < 0. || fraction > 1.) { aError = "fractions must be between 0 and 1 in " + file; return false; }
+        points.emplace_back(depth*nm, fraction);
+    }
+    if (points.empty()) { aError = file + " has no points"; return false; }
+    std::sort(points.begin(), points.end());
+    fLayerCrystal[n].defects = points;
+    return true;
+}
+
+G4bool DetectorConstruction::LayerDefectsFromDamage(G4int n, G4double fluence, G4double survival, G4String& aError) {
+    auto* analysis = G4AnalysisManager::Instance();
+    auto* h1 = analysis->GetH1(kStrataH1DpaNrt, false);
+    if (h1 == nullptr || h1->entries() == 0) {
+        aError = "no damage profile: run the irradiation with /strata/damage/enable true first";
+        return false;
+    }
+    const G4double unit = analysis->GetH1Unit(kStrataH1DpaNrt);
+    const G4double front = GetLayerXmin(n) - GetLayerXmin(0);
+    std::vector<std::pair<G4double, G4double>> points;
+    for (unsigned int b = 0; b < h1->axis().bins(); ++b) {
+        const G4double depth = h1->axis().bin_center(b)*unit - front;
+        if (depth < 0. || depth > fLayerThickness[n]) continue;
+        // h1[4] holds dpa per ion/cm2
+        const G4double dpa = h1->bin_height(b)*fluence*cm2;
+        points.emplace_back(depth, 1. - std::exp(-survival*dpa));
+    }
+    if (points.empty()) { aError = "the damage histogram does not cover layer " + std::to_string(n); return false; }
+    fLayerCrystal[n].defects = points;
+    G4double top = 0., at = 0.;
+    for (const auto& p : points)
+        if (p.second > top) { top = p.second; at = p.first; }
+    G4cout << "Layer " << n << ": " << points.size() << " points of displaced atoms, at most "
+           << top << " at " << G4BestUnit(at, "Length") << G4endl;
+    return true;
 }
 
 G4bool DetectorConstruction::HasCrystals() const {

@@ -111,12 +111,19 @@ goes back to the amorphous physics of the list in use.
   a Gaussian and larger ones as single screened-Rutherford collisions [16].
 * **Backscattering.** Each element's yield in a channeled step is weighted by
   its mean nuclear density along the step, relative to random.
+* **Displaced atoms.** A damaged crystal has a fraction f of its atoms
+  displaced at random at each depth. The nuclear density becomes
+  (1 − f)·crystal + f·random, for backscattering and for nuclear scattering,
+  the electron density likewise, and the transverse force is scaled by 1 − f.
 
 Checked against Barrett's calculations [17] and against measurement: for
 2 MeV He along Si⟨100⟩ the minimum yield is 3 % and the half-width of the dip
 0.40° (Barrett: 0.43°); for 3.035 MeV He along quartz [0001] the aligned to
 random ratio agrees with measured spectra within 0.01 down to about 1.2 µm,
-and grows faster than measured below that.
+and grows faster than measured below that. For quartz irradiated with
+25 MeV Br (1 to 6 × 10^11 cm^-2), a uniform displaced fraction taken from each
+spectrum's surface yield reproduces the measured aligned to random ratio at
+depth within 0.08.
 
 Limits: axial channeling only (planar channeling is not modelled); light
 ions; the potential of neutral Molière atoms; and the collisions in channeled

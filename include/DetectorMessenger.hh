@@ -73,6 +73,10 @@ private:
     G4UIcommand* fLayMatCmd;
     G4UIcommand* fCrystalCmd;
     G4UIcommand* fCrystalTurnCmd;
+    G4UIcommand* fDefectCmd;
+    G4UIcommand* fDefectFileCmd;
+    G4UIcommand* fDefectDamageCmd;
+    G4UIcmdWithAnInteger* fDefectClearCmd;
 
     G4UIcmdWithAnInteger* fVoxNbCmd;
     G4UIcommand* fVoxDefCmd;

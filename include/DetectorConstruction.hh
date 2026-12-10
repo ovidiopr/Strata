@@ -39,6 +39,9 @@
 #include "G4ThreeVector.hh"
 #include "G4Colour.hh"
 
+#include <utility>
+#include <vector>
+
 class G4LogicalVolume;
 class G4Material;
 class G4UniformMagField;
@@ -57,6 +60,7 @@ struct LayerCrystal {
     G4int axis[3] = {0, 0, 1};     // [u v w] in the cell vectors
     G4double tilt = 0.;            // angle between the axis and the layer normal (+x)
     G4double azimuth = 0.;         // direction of the tilt, from the axis' first transverse vector
+    std::vector<std::pair<G4double, G4double>> defects;   // (depth in the layer, fraction of displaced atoms)
 };
 
 //==============================================================================
@@ -87,6 +91,14 @@ public:
     void SetLayerCrystalOrientation(G4int n, G4double tilt, G4double azimuth);
     const LayerCrystal& GetLayerCrystal(G4int n) const { return fLayerCrystal[n]; }
     G4bool HasCrystals() const;
+    // Fraction of the crystal's atoms displaced at random, at a depth from the layer's front
+    G4double DefectFraction(G4int n, G4double depth) const;
+    void AddLayerDefect(G4int n, G4double depth, G4double fraction);
+    void ClearLayerDefects(G4int n);
+    // Two columns, depth in nm and fraction; false and aError on a problem
+    G4bool LoadLayerDefects(G4int n, const G4String& file, G4String& aError);
+    // 1 - exp(-survival * fluence * dpa) from the last run's NRT profile (h1[4])
+    G4bool LayerDefectsFromDamage(G4int n, G4double fluence, G4double survival, G4String& aError);
 
     void SetVoxelNumber(G4int);
     void SetVoxelSize(G4int, const G4ThreeVector&);

@@ -272,6 +272,9 @@ void ChannelingModel::DoIt(const G4FastTrack& aFastTrack, G4FastStep& aFastStep)
     }
     const G4double electrons = material->GetElectronDensity();
     const G4double uMin = axis.GetSmallestAmplitude();
+    // Displaced atoms: a random fraction f of the crystal at each depth
+    const G4bool defects = !fDetector->GetLayerCrystal(fLayer).defects.empty();
+    const G4double front = fDetector->GetLayerXmin(fLayer);
 
     G4ThreeVector pos = track->GetPosition();
     G4ThreeVector dir = track->GetMomentumDirection();
@@ -299,11 +302,13 @@ void ChannelingModel::DoIt(const G4FastTrack& aFastTrack, G4FastStep& aFastStep)
         pos += 0.5*ds*dir;
         G4double x, y, fx, fy;
         Transverse(pos, e1, e2, offX, offY, x, y);
+        const G4double displaced = defects ? fDetector->DefectFraction(fLayer, pos.x() - front) : 0.;
+        const G4double ordered = 1. - displaced;
         axis.Force(x, y, fx, fy);
-        dir = (dir + (fx*e1 + fy*e2)*(ds/pv)).unit();
+        dir = (dir + ordered*(fx*e1 + fy*e2)*(ds/pv)).unit();
 
         // Electronic stopping: half everywhere, half with the local electron density
-        const G4double rhoE = axis.ElectronDensity(x, y);
+        const G4double rhoE = ordered*axis.ElectronDensity(x, y) + displaced;
         const G4double local = kUniformStopping + (1. - kUniformStopping)*rhoE;
         const G4double sE = ElectronicDEDX(energy, particle, material)*local;
         G4double loss = sE*ds;
@@ -314,6 +319,7 @@ void ChannelingModel::DoIt(const G4FastTrack& aFastTrack, G4FastStep& aFastStep)
         // Small-angle scattering: electrons (m/2M) dE/E per direction (Lindhard), nuclei below the hard angle
         G4double variance = 0.5*electron_mass_c2*sE*ds/(mass*std::max(energy, kStopEnergy));
         axis.NuclearDensities(x, y, rhoN.data());
+        for (G4double& r : rhoN) r = ordered*r + displaced;
         const G4double thetaCut = kHardFraction*psi1;
         const G4double pc = std::sqrt(energy*(energy + 2.*mass));
         G4ThreeVector u1, u2;
