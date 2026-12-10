@@ -106,30 +106,30 @@ void PrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent) {
     // beam from the point it has to hit
     const G4double xFace = fDetector->GetLayerXmin(0);
 
-    // Back off until the world ends, in x or in y, whichever comes first.
-    // Taking only the x face would put the gun outside the world at a
-    // grazing angle, where the y drift is the larger of the two
-    G4double back = (xFace + 0.5*fDetector->GetWorldSizeX())/std::max(cosA, 1e-9);
-    if (std::abs(sinA) > 1e-9)
-        back = std::min(back, 0.5*fDetector->GetWorldSizeYZ()/std::abs(sinA));
-
-    G4double x0 = xFace - back*cosA;
-    G4double y0 = -back*sinA;
+    // Point to hit on the entrance plane, moved across the beam for a random spot
+    G4double across = 0.;
     G4double z0 = 0.*um;
-
-    // Randomize the beam, if requested.
     if (fRndmBeam > 0.) {
         if (fRndmBeam > fDetector->GetMultiLayerSizeYZ())
             fRndmBeam = fDetector->GetMultiLayerSizeYZ();
-        G4double rbeam = 0.5*fRndmBeam;
-        // Across the beam, not across x, so that a tilted beam keeps its
-        // own cross-section and the footprint on the target stretches, as
-        // a real one does
-        const G4double across = (2*G4UniformRand() - 1.)*rbeam;
-        x0 += -across*sinA;
-        y0 += across*cosA;
+        const G4double rbeam = 0.5*fRndmBeam;
+        across = (2*G4UniformRand() - 1.)*rbeam;
         z0 = (2*G4UniformRand() - 1.)*rbeam;
     }
+    const G4double xHit = xFace - across*sinA;
+    const G4double yHit = across*cosA;
+
+    // Back off from that point to the world edge, in x or y, whichever comes first
+    const G4double halfX = 0.5*fDetector->GetWorldSizeX();
+    const G4double halfY = 0.5*fDetector->GetWorldSizeYZ();
+    G4double back = (xHit + halfX)/std::max(cosA, 1e-9);
+    if (sinA > 1e-9)
+        back = std::min(back, (yHit + halfY)/sinA);
+    else if (sinA < -1e-9)
+        back = std::min(back, (halfY - yHit)/(-sinA));
+
+    const G4double x0 = xHit - back*cosA;
+    const G4double y0 = yHit - back*sinA;
     fParticleGun->SetParticleMomentumDirection(along);
     fParticleGun->SetParticlePosition(G4ThreeVector(x0, y0, z0));
     if (fChargeStateSet) fParticleGun->SetParticleCharge(fChargeState*eplus);
