@@ -28,6 +28,13 @@ const
   StrataConfigVersion = '1';
 
 type
+  // A point of a crystal layer's profile of displaced atoms
+  TStrataDefectPoint = record
+    Depth: Double;       // nm from the layer's front
+    Fraction: Double;    // of the atoms, displaced at random
+  end;
+  TStrataDefectPoints = array of TStrataDefectPoint;
+
   // One layer of the target, beam enters at index 0
   TStrataLayerDef = record
     Thickness: Double;
@@ -36,6 +43,12 @@ type
     // Optional: overrides the material density
     Density: Double;
     DensityUnit: String;
+    // Optional: a single crystal, channeling along [u v w]
+    Crystal: String;
+    Axis: array[0..2] of Integer;
+    Tilt: Double;        // deg, of the axis from the layer normal
+    Azimuth: Double;     // deg, direction of the tilt
+    Defects: TStrataDefectPoints;
   end;
 
   // One constituent of a user-defined material
@@ -264,6 +277,9 @@ function StrataQuotedPath(const APath: String): String;
 procedure StrataSplitPathArgument(const AText: String; out APath, ARest: String);
 function StrataTextToNum(const AText: String; ADefault: Double): Double;
 
+// A profile of displaced atoms: depth in nm and fraction per line, # starts a comment
+function StrataReadDefectFile(const AFile: String; out APoints: TStrataDefectPoints; out AError: String): Boolean;
+
 
 // The editors accept almost any unit, but only a few are passed to Geant4
 type
@@ -422,6 +438,76 @@ end;
 function StrataNumToText(AValue: Double): String;
 begin
   Result := FloatToStrF(AValue, ffGeneral, 7, 0, CfgFmt);
+end;
+
+function StrataReadDefectFile(const AFile: String; out APoints: TStrataDefectPoints; out AError: String): Boolean;
+var
+  lines, words: TStringList;
+  i, k, hash: Integer;
+  line: String;
+  depth, fraction: Double;
+begin
+  Result := False;
+  AError := '';
+  SetLength(APoints, 0);
+  lines := TStringList.Create;
+  words := TStringList.Create;
+  try
+    try
+      lines.LoadFromFile(AFile);
+    except
+      on E: Exception do
+      begin
+        AError := 'Cannot read ' + AFile + ': ' + E.Message;
+        Exit;
+      end;
+    end;
+    words.Delimiter := ' ';
+    words.StrictDelimiter := False;
+    for i := 0 to lines.Count - 1 do
+    begin
+      line := lines[i];
+      hash := Pos('#', line);
+      if hash > 0 then line := Copy(line, 1, hash - 1);
+      line := Trim(StringReplace(StringReplace(line, #9, ' ', [rfReplaceAll]), ',', ' ', [rfReplaceAll]));
+      if line = '' then Continue;
+      words.DelimitedText := line;
+      if words.Count < 2 then
+      begin
+        AError := Format('Line %d of %s has no fraction', [i + 1, AFile]);
+        Exit;
+      end;
+      depth := StrataTextToNum(words[0], -1);
+      fraction := StrataTextToNum(words[1], -1);
+      if (depth < 0) or (fraction < 0) or (fraction > 1) then
+      begin
+        AError := Format('Line %d of %s: the depth must be positive and the fraction between 0 and 1',
+                         [i + 1, AFile]);
+        Exit;
+      end;
+      k := Length(APoints);
+      SetLength(APoints, k + 1);
+      APoints[k].Depth := depth;
+      APoints[k].Fraction := fraction;
+    end;
+    if Length(APoints) = 0 then
+    begin
+      AError := AFile + ' has no points';
+      Exit;
+    end;
+    Result := True;
+  finally
+    words.Free;
+    lines.Free;
+  end;
+end;
+
+// An angle as /strata commands write it, in degrees
+function AngleInDegrees(AValue: Double; const AUnit: String): Double;
+begin
+  if AUnit = 'rad' then Result := AValue*180/Pi
+  else if AUnit = 'mrad' then Result := AValue*0.18/Pi
+  else Result := AValue;
 end;
 
 function StrataTextToNum(const AText: String; ADefault: Double): Double;
@@ -712,6 +798,13 @@ begin
     Layers[i].Material := 'G4_SILICON_DIOXIDE';
     Layers[i].Density := 0;
     Layers[i].DensityUnit := 'g/cm3';
+    Layers[i].Crystal := '';
+    Layers[i].Axis[0] := 0;
+    Layers[i].Axis[1] := 0;
+    Layers[i].Axis[2] := 1;
+    Layers[i].Tilt := 0;
+    Layers[i].Azimuth := 0;
+    SetLength(Layers[i].Defects, 0);
   end;
 end;
 
@@ -807,8 +900,8 @@ end;
 procedure TStrataConfig.WriteXML(AStream: TStream; const AFileName: String);
 var
   doc: TXMLDocument;
-  root, node, sub, part: TDOMElement;
-  i, p: Integer;
+  root, node, sub, part, cry, def: TDOMElement;
+  i, j, p: Integer;
   stage: TStrataStage;
 
   function Elem(AParent: TDOMElement; const AName: String): TDOMElement;
@@ -864,6 +957,22 @@ begin
       begin
         AttrNum(sub, 'density', Layers[i].Density);
         Attr(sub, 'densityUnit', Layers[i].DensityUnit);
+      end;
+      if Layers[i].Crystal <> '' then
+      begin
+        cry := Elem(sub, 'crystal');
+        Attr(cry, 'name', Layers[i].Crystal);
+        AttrInt(cry, 'u', Layers[i].Axis[0]);
+        AttrInt(cry, 'v', Layers[i].Axis[1]);
+        AttrInt(cry, 'w', Layers[i].Axis[2]);
+        AttrNum(cry, 'tilt', Layers[i].Tilt);
+        AttrNum(cry, 'azimuth', Layers[i].Azimuth);
+        for j := 0 to High(Layers[i].Defects) do
+        begin
+          def := Elem(cry, 'defect');
+          AttrNum(def, 'depth', Layers[i].Defects[j].Depth);
+          AttrNum(def, 'fraction', Layers[i].Defects[j].Fraction);
+        end;
       end;
     end;
 
@@ -1140,6 +1249,47 @@ var
     Result := StrToInt64Def(Get(AElem, AName, ''), ADefault);
   end;
 
+  // The optional crystal of a layer, with its profile of displaced atoms
+  procedure ReadCrystal(ALayer: TDOMElement; var ADef: TStrataLayerDef);
+  var
+    n, d: TDOMNode;
+    k: Integer;
+  begin
+    ADef.Crystal := '';
+    ADef.Axis[0] := 0;
+    ADef.Axis[1] := 0;
+    ADef.Axis[2] := 1;
+    ADef.Tilt := 0;
+    ADef.Azimuth := 0;
+    SetLength(ADef.Defects, 0);
+    n := ALayer.FirstChild;
+    while n <> nil do
+    begin
+      if (n.NodeType = ELEMENT_NODE) and (n.NodeName = 'crystal') then
+      begin
+        ADef.Crystal := Get(TDOMElement(n), 'name', '');
+        ADef.Axis[0] := GetInt(TDOMElement(n), 'u', 0);
+        ADef.Axis[1] := GetInt(TDOMElement(n), 'v', 0);
+        ADef.Axis[2] := GetInt(TDOMElement(n), 'w', 1);
+        ADef.Tilt := GetNum(TDOMElement(n), 'tilt', 0);
+        ADef.Azimuth := GetNum(TDOMElement(n), 'azimuth', 0);
+        d := n.FirstChild;
+        while d <> nil do
+        begin
+          if (d.NodeType = ELEMENT_NODE) and (d.NodeName = 'defect') then
+          begin
+            k := Length(ADef.Defects);
+            SetLength(ADef.Defects, k + 1);
+            ADef.Defects[k].Depth := GetNum(TDOMElement(d), 'depth', 0);
+            ADef.Defects[k].Fraction := GetNum(TDOMElement(d), 'fraction', 0);
+          end;
+          d := d.NextSibling;
+        end;
+      end;
+      n := n.NextSibling;
+    end;
+  end;
+
   function Section(const AName: String): TDOMElement;
   var
     n: TDOMNode;
@@ -1188,6 +1338,7 @@ begin
           Layers[i].Density := GetNum(TDOMElement(child), 'density', 0);
           Layers[i].DensityUnit :=
             Get(TDOMElement(child), 'densityUnit', 'g/cm3');
+          ReadCrystal(TDOMElement(child), Layers[i]);
         end;
         child := child.NextSibling;
       end;
@@ -1529,6 +1680,24 @@ procedure TStrataConfig.SaveToMacro(const AFileName: String;
 var
   lines: TStringList;
   i: Integer;
+
+  // A layer's crystal, its orientation and its displaced atoms
+  procedure AddCrystalLines(AIndex: Integer);
+  var
+    j: Integer;
+  begin
+    with Layers[AIndex] do
+    begin
+      if Crystal = '' then Exit;
+      lines.Add(Format('/strata/geometry/crystal %d %s %d %d %d', [AIndex, Crystal, Axis[0], Axis[1], Axis[2]]));
+      if (Tilt <> 0) or (Azimuth <> 0) then
+        lines.Add(Format('/strata/geometry/crystalOrientation %d %s %s deg',
+                         [AIndex, StrataNumToText(Tilt), StrataNumToText(Azimuth)]));
+      for j := 0 to High(Defects) do
+        lines.Add(Format('/strata/geometry/crystalDefect %d %s %s nm',
+                         [AIndex, StrataNumToText(Defects[j].Depth), StrataNumToText(Defects[j].Fraction)]));
+    end;
+  end;
 begin
   lines := TStringList.Create;
   try
@@ -1575,6 +1744,7 @@ begin
                            StrataG4UnitSpelling(Layers[i].DensityUnit)]))
         else
           lines.Add(Format('/strata/geometry/layerMaterial %d %s', [i, Layers[i].Material]));
+      AddCrystalLines(i);
     end;
     lines.Add('');
 
@@ -1799,8 +1969,8 @@ end;
 function TStrataConfig.LoadFromMacro(const AFileName: String; AUnknown: TStrings): Integer;
 var
   lines, w: TStringList;
-  i, idx, p, physicsSeen, matIdx, partIdx: Integer;
-  factor: Double;
+  i, idx, p, physicsSeen, matIdx, partIdx, k: Integer;
+  factor, f: Double;
   line, code, cmd: String;
   openMaterial, setupSeen: Boolean;
   stage, lineStage: TStrataStage;
@@ -1866,6 +2036,52 @@ begin
           Layers[idx].Thickness := StrataTextToNum(WordAt(w, 2), 0);
           if WordAt(w, 3) <> '' then Layers[idx].Units := WordAt(w, 3);
         end;
+      end
+
+      else if cmd = '/strata/geometry/crystal' then
+      begin
+        idx := StrToIntDef(WordAt(w, 1), -1);
+        if idx >= 0 then
+        begin
+          if idx > High(Layers) then SetLayerCount(idx + 1);
+          Layers[idx].Crystal := WordAt(w, 2);
+          if Layers[idx].Crystal = 'none' then Layers[idx].Crystal := '';
+          Layers[idx].Axis[0] := StrToIntDef(WordAt(w, 3), 0);
+          Layers[idx].Axis[1] := StrToIntDef(WordAt(w, 4), 0);
+          Layers[idx].Axis[2] := StrToIntDef(WordAt(w, 5), 1);
+        end;
+      end
+
+      else if cmd = '/strata/geometry/crystalOrientation' then
+      begin
+        idx := StrToIntDef(WordAt(w, 1), -1);
+        if idx >= 0 then
+        begin
+          if idx > High(Layers) then SetLayerCount(idx + 1);
+          Layers[idx].Tilt := AngleInDegrees(StrataTextToNum(WordAt(w, 2), 0), WordAt(w, 4));
+          Layers[idx].Azimuth := AngleInDegrees(StrataTextToNum(WordAt(w, 3), 0), WordAt(w, 4));
+        end;
+      end
+
+      else if cmd = '/strata/geometry/crystalDefect' then
+      begin
+        idx := StrToIntDef(WordAt(w, 1), -1);
+        if idx >= 0 then
+        begin
+          if idx > High(Layers) then SetLayerCount(idx + 1);
+          k := Length(Layers[idx].Defects);
+          SetLength(Layers[idx].Defects, k + 1);
+          if WordAt(w, 4) <> '' then f := StrataUnitFactor(sqLength, WordAt(w, 4)) else f := 0;
+          if f <= 0 then f := StrataUnitFactor(sqLength, 'nm');
+          Layers[idx].Defects[k].Depth := StrataTextToNum(WordAt(w, 2), 0)*f/StrataUnitFactor(sqLength, 'nm');
+          Layers[idx].Defects[k].Fraction := StrataTextToNum(WordAt(w, 3), 0);
+        end;
+      end
+
+      else if cmd = '/strata/geometry/crystalDefectClear' then
+      begin
+        idx := StrToIntDef(WordAt(w, 1), -1);
+        if (idx >= 0) and (idx <= High(Layers)) then SetLength(Layers[idx].Defects, 0);
       end
 
       else if cmd = '/strata/geometry/layerMaterial' then

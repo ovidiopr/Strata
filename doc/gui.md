@@ -84,6 +84,16 @@ bio-chemical), plus the materials defined in this session, with a search
 box. Picking one shows its elements, their shares of the mass and of the
 atoms, the density and the number of atoms per cubic centimetre.
 
+The **Crystal** cell is empty for an amorphous layer. Its button opens a
+dialog that makes the layer a single crystal (Si, Ge, C, W or quartz), with
+the channeling axis [u v w], its tilt from the layer normal and the azimuth
+of that tilt, and the profile of displaced atoms: points of depth and
+fraction, typed in or loaded from a two-column file. The cell then shows a
+summary such as `Si [1 0 0], tilt 2 deg, damaged`. The crystal and its axis
+are fixed when the kernel is initialised; the tilt and the displaced atoms
+can be changed afterwards, between runs. The commands are listed in
+[commands.md](commands.md).
+
 **Test volumes for the dose** are boxes inside the target in which the dose
 is scored. Each one is given its three sides and the position of its centre
 in the frame of the target (the beam enters at -X/2), and has to lie inside

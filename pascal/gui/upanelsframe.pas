@@ -427,6 +427,8 @@ type
     procedure ApplyStoredSpectra;
     procedure RefreshResults;
     procedure KernelReady;
+    // The crystal of the layer in a grid row, edited in its own dialog
+    procedure EditCrystalOfRow(ARow: Integer);
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -472,7 +474,7 @@ implementation
 {$R *.lfm}
 
 uses
-  Math, uStrataMacro;
+  Math, uStrataMacro, uCrystalDlg;
 
 const
   // The steppers EFieldSetup knows, in its own numbering
@@ -513,6 +515,7 @@ const
   colLayerThickness = 1;
   colLayerMaterial = 2;
   colLayerDensity = 3;
+  colLayerCrystal = 4;
 
   colDmgMaterial = 0;
   colDmgEd = 1;
@@ -668,12 +671,13 @@ procedure TPanelsFrame.Start;
 var
   i: Integer;
 begin
-  sgLayers.ColCount := 4;
+  sgLayers.ColCount := 5;
   sgLayers.FixedRows := 1;
   sgLayers.Cells[colLayerIndex, 0] := 'Layer';
   sgLayers.Cells[colLayerThickness, 0] := 'Thickness';
   sgLayers.Cells[colLayerDensity, 0] := 'Density';
   sgLayers.Cells[colLayerMaterial, 0] := 'Material';
+  sgLayers.Cells[colLayerCrystal, 0] := 'Crystal';
 
   sgVoxelDefs.ColCount := 7;
   sgVoxelDefs.FixedRows := 1;
@@ -1092,6 +1096,10 @@ begin
     // The density is left empty on purpose: empty means the material's own
     if sgLayers.Cells[colLayerMaterial, r] = '' then
       sgLayers.Cells[colLayerMaterial, r] := 'G4_SILICON_DIOXIDE';
+    if r - 1 <= High(FConfig.Layers) then
+      sgLayers.Cells[colLayerCrystal, r] := CrystalSummary(FConfig.Layers[r - 1])
+    else
+      sgLayers.Cells[colLayerCrystal, r] := '';
   end;
 end;
 
@@ -1481,6 +1489,7 @@ begin
       sgLayers.Cells[colLayerDensity, i + 1] := StrataQuantityText(FConfig.Layers[i].Density, FConfig.Layers[i].DensityUnit)
     else
       sgLayers.Cells[colLayerDensity, i + 1] := '';
+    sgLayers.Cells[colLayerCrystal, i + 1] := CrystalSummary(FConfig.Layers[i]);
   end;
 
   seVoxelCount.OnChange := nil;
@@ -1801,9 +1810,27 @@ end;
 // The button in the material cell of the layer grid
 procedure TPanelsFrame.sgLayersButtonClick(Sender: TObject; aCol, aRow: Integer);
 begin
-  if (aRow < 1) or (aCol <> colLayerMaterial) then Exit;
+  if aRow < 1 then Exit;
   sgLayers.Row := aRow;
-  PickMaterialInto(sgLayers, colLayerMaterial, aRow);
+  if aCol = colLayerMaterial then
+    PickMaterialInto(sgLayers, colLayerMaterial, aRow)
+  else if aCol = colLayerCrystal then
+    EditCrystalOfRow(aRow);
+end;
+
+// The crystal is kept in the configuration's layer; the cell only shows it
+procedure TPanelsFrame.EditCrystalOfRow(ARow: Integer);
+var
+  def: TStrataLayerDef;
+  initialised: Boolean;
+begin
+  if ARow - 1 > High(FConfig.Layers) then FConfig.SetLayerCount(seLayerCount.Value);
+  if ARow - 1 > High(FConfig.Layers) then Exit;
+  def := FConfig.Layers[ARow - 1];
+  initialised := (FEngine <> nil) and FEngine.IsOpen and (FEngine.State <> STRATA_STATE_IDLE);
+  if not EditLayerCrystal(def, ARow - 1, initialised) then Exit;
+  FConfig.Layers[ARow - 1] := def;
+  sgLayers.Cells[colLayerCrystal, ARow] := CrystalSummary(def);
 end;
 
 // The catalogue, grouped the way Geant4 groups it, writing back into a cell
@@ -1824,7 +1851,9 @@ procedure TPanelsFrame.sgLayersSelectEditor(Sender: TObject; aCol, aRow: Integer
 begin
   if aRow < 1 then Exit;
   // A button in the cell, which opens the material catalogue
-  if aCol = colLayerMaterial then
+  if aCol = colLayerCrystal then
+    Editor := sgLayers.EditorByStyle(cbsButton)
+  else if aCol = colLayerMaterial then
   begin
     if StrataLibraryLoaded and FEngine.IsOpen then
       Editor := sgLayers.EditorByStyle(cbsEllipsis);
@@ -2541,7 +2570,7 @@ end;
 
 procedure TPanelsFrame.actApplyGeometryExecute(Sender: TObject);
 var
-  r: Integer;
+  r, d: Integer;
   shapeFixed: Boolean;
   layerValue, vx, vy, vz: Double;
   lengthUnit: String;
@@ -2586,6 +2615,25 @@ begin
       else
         FEngine.ApplyFmt('/strata/geometry/layerMaterial %d %s', [r - 1, Trim(sgLayers.Cells[colLayerMaterial, r])]);
   end;
+
+  // The crystal only before initialisation; its orientation and displaced atoms at any time
+  for r := 0 to Min(seLayerCount.Value, Length(FConfig.Layers)) - 1 do
+    with FConfig.Layers[r] do
+    begin
+      if Crystal = '' then
+      begin
+        // So that a crystal removed in the dialog leaves the engine too
+        if not shapeFixed then FEngine.ApplyFmt('/strata/geometry/crystal %d none', [r]);
+        Continue;
+      end;
+      if not shapeFixed then
+        FEngine.ApplyFmt('/strata/geometry/crystal %d %s %d %d %d', [r, Crystal, Axis[0], Axis[1], Axis[2]]);
+      FEngine.ApplyFmt('/strata/geometry/crystalOrientation %d %s %s deg', [r, NumToG4(Tilt), NumToG4(Azimuth)]);
+      FEngine.ApplyFmt('/strata/geometry/crystalDefectClear %d', [r]);
+      for d := 0 to High(Defects) do
+        FEngine.ApplyFmt('/strata/geometry/crystalDefect %d %s %s nm',
+                         [r, NumToG4(Defects[d].Depth), NumToG4(Defects[d].Fraction)]);
+    end;
 
   // Voxels can only be declared before the kernel is initialized
   if not shapeFixed then

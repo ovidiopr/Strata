@@ -81,6 +81,13 @@ begin
   // One layer with its density overridden and one without, so both branches of
   // the optional density are exercised
   c.Layers[1].Density := 2.32; c.Layers[1].DensityUnit := 'g/cm3';
+  // The last layer a tilted crystal with displaced atoms, the others amorphous
+  c.Layers[2].Crystal := 'Si';
+  c.Layers[2].Axis[0] := 1; c.Layers[2].Axis[1] := 1; c.Layers[2].Axis[2] := 0;
+  c.Layers[2].Tilt := 5; c.Layers[2].Azimuth := 22.5;
+  SetLength(c.Layers[2].Defects, 2);
+  c.Layers[2].Defects[0].Depth := 0;   c.Layers[2].Defects[0].Fraction := 0.3;
+  c.Layers[2].Defects[1].Depth := 250; c.Layers[2].Defects[1].Fraction := 0.05;
 
   i := c.AddMaterial;
   c.Materials[i].Name := 'Borosilicate';
@@ -205,7 +212,7 @@ end;
 procedure Compare(const AVia: string; ARef, AGot: TStrataConfig;
                   AAll: Boolean = False);
 var
-  i, p, q: Integer;
+  i, j, p, q: Integer;
   stage: TStrataStage;
 begin
   for stage := Low(TStrataStage) to High(TStrataStage) do
@@ -231,6 +238,26 @@ begin
       if ARef.Layers[i].Density > 0 then
         CheckStr(Format('%s: layer %d density unit', [AVia, i]),
           ARef.Layers[i].DensityUnit, AGot.Layers[i].DensityUnit);
+      CheckStr(Format('%s: layer %d crystal', [AVia, i]),
+        ARef.Layers[i].Crystal, AGot.Layers[i].Crystal);
+      if ARef.Layers[i].Crystal <> '' then
+      begin
+        CheckInt(Format('%s: layer %d axis u', [AVia, i]), ARef.Layers[i].Axis[0], AGot.Layers[i].Axis[0]);
+        CheckInt(Format('%s: layer %d axis v', [AVia, i]), ARef.Layers[i].Axis[1], AGot.Layers[i].Axis[1]);
+        CheckInt(Format('%s: layer %d axis w', [AVia, i]), ARef.Layers[i].Axis[2], AGot.Layers[i].Axis[2]);
+        CheckNum(Format('%s: layer %d tilt', [AVia, i]), ARef.Layers[i].Tilt, AGot.Layers[i].Tilt);
+        CheckNum(Format('%s: layer %d azimuth', [AVia, i]), ARef.Layers[i].Azimuth, AGot.Layers[i].Azimuth);
+        CheckInt(Format('%s: layer %d defect points', [AVia, i]),
+          Length(ARef.Layers[i].Defects), Length(AGot.Layers[i].Defects));
+        if Length(ARef.Layers[i].Defects) = Length(AGot.Layers[i].Defects) then
+          for j := 0 to High(ARef.Layers[i].Defects) do
+          begin
+            CheckNum(Format('%s: layer %d defect %d depth', [AVia, i, j]),
+              ARef.Layers[i].Defects[j].Depth, AGot.Layers[i].Defects[j].Depth);
+            CheckNum(Format('%s: layer %d defect %d fraction', [AVia, i, j]),
+              ARef.Layers[i].Defects[j].Fraction, AGot.Layers[i].Defects[j].Fraction);
+          end;
+      end;
     end;
 
   CheckInt(AVia + ': material count', Length(ARef.Materials),
@@ -459,6 +486,9 @@ var
   probe, macroDir: String;
   stage: TStrataStage;
   sr: TSearchRec;
+  defectFile, defectError: String;
+  defectOk: Boolean;
+  defectPoints: TStrataDefectPoints;
 begin
   dir := ParamStr(1);
   if dir = '' then dir := GetTempDir;
@@ -962,6 +992,48 @@ begin
     Check('an empty base directory is not', not StrataDatasetPresent('', kStrataDatasets[0]));
 
     ScrubDatasetProbe(probe, kStrataDatasets[0].Directory);
+
+    // Profiles of displaced atoms read from a file
+    defectFile := GetTempDir + 'strata-defects-check.txt';
+    with TStringList.Create do
+      try
+        Add('# depth (nm) and fraction');
+        Add('0   0.30');
+        Add('');
+        Add('250'#9'0.05   # tab-separated');
+        Add('500, 0');
+        SaveToFile(defectFile);
+      finally
+        Free;
+      end;
+    defectOk := StrataReadDefectFile(defectFile, defectPoints, defectError);
+    Check('a profile of displaced atoms is read', defectOk, defectError);
+    CheckInt('with every point', 3, Length(defectPoints));
+    if Length(defectPoints) = 3 then
+    begin
+      CheckNum('the second depth', 250, defectPoints[1].Depth);
+      CheckNum('the second fraction', 0.05, defectPoints[1].Fraction);
+      CheckNum('the last depth', 500, defectPoints[2].Depth);
+    end;
+    with TStringList.Create do
+      try
+        Add('0 1.5');
+        SaveToFile(defectFile);
+      finally
+        Free;
+      end;
+    defectOk := StrataReadDefectFile(defectFile, defectPoints, defectError);
+    Check('a fraction above 1 is refused', not defectOk);
+    with TStringList.Create do
+      try
+        Add('100');
+        SaveToFile(defectFile);
+      finally
+        Free;
+      end;
+    defectOk := StrataReadDefectFile(defectFile, defectPoints, defectError);
+    Check('a point without a fraction is refused', not defectOk);
+    DeleteFile(defectFile);
 
     CheckStr('sizes read the way a person would', '350 MB',
              StrataBytesText(350393595));

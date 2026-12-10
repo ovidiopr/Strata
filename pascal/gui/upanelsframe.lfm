@@ -127,7 +127,7 @@ object PanelsFrame: TPanelsFrame
             Width = 444
             Anchors = [akTop, akLeft, akRight, akBottom]
             BorderSpacing.Top = 3
-            ColCount = 4
+            ColCount = 5
             FixedCols = 0
             Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRangeSelect, goColSizing, goEditing, goSmoothScroll]
             RowCount = 2
