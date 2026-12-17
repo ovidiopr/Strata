@@ -42,6 +42,7 @@
 #include "G4Track.hh"
 #include "G4DynamicParticle.hh"
 #include "G4PrimaryParticle.hh"
+#include "G4Gamma.hh"
 #include "G4Neutron.hh"
 #include "G4PhysicalConstants.hh"
 #include "G4SystemOfUnits.hh"
@@ -114,26 +115,42 @@ void TrackingAction::PostUserTrackingAction(const G4Track* aTrack) {
     if (transmit) fEventAction->SetTransmitFlag(flag);
     if (reflect) fEventAction->SetReflectFlag(flag);
 
-    // Histograms
+    // Histograms: a track is counted in every group it belongs to
+    const G4ParticleDefinition* particle = aTrack->GetDefinition();
+    const G4bool charged = (charge != 0.);
+    const G4bool electron = StrataIsElectron(particle);
+    const G4bool ion = StrataIsIon(particle);
 
-    G4bool charged = (charge != 0.);
-    // Neutrons are counted on their own, not among the neutrals.  One set
-    // of spectra for both put the capture gammas of a hydrogenous target
-    // in with the neutrons that made them, a third of the entries
-    G4bool neutron = (aTrack->GetDefinition() == G4Neutron::Neutron());
-    G4bool neutral = !charged && !neutron;
+    // The first id of each group: energy, fluence, space angle and projected angle follow it
+    G4int blocks[3];
+    G4int nBlocks = 0;
+    if (transmit) {
+        if (charged) {
+            blocks[nBlocks++] = 20;
+            if (electron) blocks[nBlocks++] = kStrataH1ElectronTransmitted;
+            else if (ion) blocks[nBlocks++] = kStrataH1IonTransmitted;
+        } else {
+            blocks[nBlocks++] = kStrataH1NeutralTransmitted;
+            if (particle == G4Gamma::Gamma()) blocks[nBlocks++] = 30;
+            else if (particle == G4Neutron::Neutron())
+                blocks[nBlocks++] = kStrataH1NeutronTransmitted;
+        }
+    } else if (reflect) {
+        if (charged) {
+            blocks[nBlocks++] = 40;
+            if (electron) blocks[nBlocks++] = kStrataH1ElectronReflected;
+            else if (ion) blocks[nBlocks++] = kStrataH1IonReflected;
+        } else {
+            blocks[nBlocks++] = kStrataH1NeutralReflected;
+            if (particle == G4Gamma::Gamma()) blocks[nBlocks++] = 50;
+            else if (particle == G4Neutron::Neutron())
+                blocks[nBlocks++] = kStrataH1NeutronReflected;
+        }
+    }
 
     // Energy spectrum at exit
-    // zero energy charged particle are not taken into account
-    G4int id = 0;
-    if (transmit && charged) id = 20;
-    else if (transmit && neutral) id = 30;
-    else if (transmit && neutron) id = kStrataH1NeutronTransmitted + 0;
-    else if (reflect && charged) id = 40;
-    else if (reflect && neutral) id = 50;
-    else if (reflect && neutron) id = kStrataH1NeutronReflected + 0;
-
-    if (id > 0) { analysisManager->FillH1(id, energy); }
+    for (G4int b = 0; b < nBlocks; ++b)
+        analysisManager->FillH1(blocks[b], energy);
 
     // Energy leakage
     if (notabsor) {
@@ -146,84 +163,59 @@ void TrackingAction::PostUserTrackingAction(const G4Track* aTrack) {
         run->AddEnergyLeak(eleak, index);
     }
 
-    // Space angle distribution at exit : dN/dOmega
     const G4ThreeVector& direction = aTrack->GetMomentumDirection();
-    id = 0;
-    if (transmit && charged) id = 22;
-    else if (transmit && neutral) id = 32;
-    else if (transmit && neutron) id = kStrataH1NeutronTransmitted + 2;
-    else if (reflect && charged) id = 42;
-    else if (reflect && neutral) id = 52;
-    else if (reflect && neutron) id = kStrataH1NeutronReflected + 2;
+    const G4double theta = std::acos(direction.x());
+    for (G4int b = 0; b < nBlocks; ++b) {
+        if (theta <= 0.0) break;
+        // Space angle at exit, dN/dOmega: the width in radians is width*unit, per steradian in any unit
+        G4int id = blocks[b] + 2;
+        G4double dteta = analysisManager->GetH1Width(id)*analysisManager->GetH1Unit(id);
+        analysisManager->FillH1(id, theta, 1./(twopi*std::sin(theta)*dteta));
 
-    if (id > 0) {
-        G4double theta = std::acos(direction.x());
-        if (theta > 0.0) {
-            // The width comes in the axis unit; in radians it is width*unit,
-            // so the spectrum is per steradian whatever the axis is in
-            G4double dteta = analysisManager->GetH1Width(id)*analysisManager->GetH1Unit(id);
-            G4double weight = 1./(twopi*std::sin(theta)*dteta);
-
-            analysisManager->FillH1(id, theta, weight);
-        }
-    }
-
-    // Energy fluence at exit : dE(MeV)/dOmega
-    id = 0;
-    if (transmit && charged) id = 21;
-    else if (transmit && neutral) id = 31;
-    else if (transmit && neutron) id = kStrataH1NeutronTransmitted + 1;
-    else if (reflect && charged) id = 41;
-    else if (reflect && neutral) id = 51;
-    else if (reflect && neutron) id = kStrataH1NeutronReflected + 1;
-
-    if (id > 0) {
-        G4double theta = std::acos(direction.x());
-        if (theta > 0.0) {
-            // The width comes in the axis unit; in radians it is width*unit,
-            // so the spectrum is per steradian whatever the axis is in
-            G4double dteta = analysisManager->GetH1Width(id)*analysisManager->GetH1Unit(id);
-            G4double weight = 1./(twopi*std::sin(theta)*dteta);
-            weight *= (aTrack->GetKineticEnergy()/MeV);
-            analysisManager->FillH1(id, theta, weight);
-        }
+        // Energy fluence at exit : dE(MeV)/dOmega
+        id = blocks[b] + 1;
+        dteta = analysisManager->GetH1Width(id)*analysisManager->GetH1Unit(id);
+        G4double weight = 1./(twopi*std::sin(theta)*dteta);
+        weight *= (energy/MeV);
+        analysisManager->FillH1(id, theta, weight);
     }
 
     // Projected angles distribution at exit
-    id = 0;
-    if (transmit && charged) id = 23;
-    else if (transmit && neutral) id = 33;
-    else if (transmit && neutron) id = kStrataH1NeutronTransmitted + 3;
-    else if (reflect && charged) id = 43;
-    else if (reflect && neutral) id = 53;
-    else if (reflect && neutron) id = kStrataH1NeutronReflected + 3;
-
-    if (id > 0) {
-        if (direction.x() != 0.0) {
-            G4double tet = std::atan(direction.y()/std::fabs(direction.x()));
-            analysisManager->FillH1(id, tet);
-            if (transmit && (flag == 2)) run->AddMscProjTheta(tet);
-
-            tet = std::atan(direction.z()/std::fabs(direction.x()));
-            analysisManager->FillH1(id, tet);
-            if (transmit && (flag == 2)) run->AddMscProjTheta(tet);
+    if (direction.x() != 0.0) {
+        const G4double tetY = std::atan(direction.y()/std::fabs(direction.x()));
+        const G4double tetZ = std::atan(direction.z()/std::fabs(direction.x()));
+        for (G4int b = 0; b < nBlocks; ++b) {
+            analysisManager->FillH1(blocks[b] + 3, tetY);
+            analysisManager->FillH1(blocks[b] + 3, tetZ);
+        }
+        if (transmit && (flag == 2) && nBlocks > 0) {
+            run->AddMscProjTheta(tetY);
+            run->AddMscProjTheta(tetZ);
         }
     }
 
-    // Projected position and radius at exit
-    if (transmit && energy > 0.0) {
-        G4double y = position.y(), z = position.z();
-        G4double r = std::sqrt(y*y + z*z);
-        analysisManager->FillH1(24, y);
-        analysisManager->FillH1(24, z);
-        analysisManager->FillH1(25, r);
+    // Projected position and radius at exit, of charged particles
+    if (transmit && charged) {
+        const G4double y = position.y(), z = position.z();
+        const G4double r = std::sqrt(y*y + z*z);
+        for (G4int b = 0; b < nBlocks; ++b) {
+            analysisManager->FillH1(blocks[b] + 4, y);
+            analysisManager->FillH1(blocks[b] + 4, z);
+            analysisManager->FillH1(blocks[b] + 5, r);
+        }
     }
 
-    // X-vertex of charged secondaries
+    // X-vertex of charged secondaries, and of the e-/e+ and ions among them
     if ((aTrack->GetParentID() == 1) && charged && energy > 0.0) {
-        G4double xVertex = (aTrack->GetVertexPosition()).x();
+        const G4double xVertex = (aTrack->GetVertexPosition()).x();
         analysisManager->FillH1(15, xVertex);
         if (notabsor) analysisManager->FillH1(16, xVertex);
+        G4int id = electron ? kStrataH1ElectronVertex
+                            : (ion ? kStrataH1IonVertex : 0);
+        if (id > 0) {
+            analysisManager->FillH1(id, xVertex);
+            if (notabsor) analysisManager->FillH1(id + 1, xVertex);
+        }
     }
 }
 

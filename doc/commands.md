@@ -299,20 +299,37 @@ a range:
 | 6 | Energy of primary knock-on atoms |
 | 10 | Energy deposited in the target |
 | 11, 13 | Energy of charged secondaries at creation (linear, log10) |
-| 12, 14 | Energy of gamma secondaries at creation (linear, log10) |
+| 12, 14 | Energy of photon secondaries at creation (linear, log10) |
 | 15 | x vertex of charged secondaries (all) |
 | 16 | x vertex of charged secondaries (not absorbed) |
 | 17, 18 | Energy of neutron secondaries at creation (linear, log10) |
 | 20 to 25 | Charged particles transmitted: energy, dE/dOmega, dN/dOmega, projected angle, projected position, radius |
-| 30 to 33 | Neutral particles transmitted (not neutrons): energy, dE/dOmega, dN/dOmega, projected angle |
+| 30 to 33 | Photons transmitted: energy, dE/dOmega, dN/dOmega, projected angle |
 | 34 to 37 | Neutrons transmitted: energy, dE/dOmega, dN/dOmega, projected angle |
 | 40 to 43 | Charged particles reflected: energy, dE/dOmega, dN/dOmega, projected angle |
-| 50 to 53 | Neutral particles reflected (not neutrons): energy, dE/dOmega, dN/dOmega, projected angle |
+| 50 to 53 | Photons reflected: energy, dE/dOmega, dN/dOmega, projected angle |
 | 54 to 57 | Neutrons reflected: energy, dE/dOmega, dN/dOmega, projected angle |
 | 60 to 63 | Auger electrons and fluorescence gammas at creation (linear, log) |
 | 64 to 67 | PIXE Auger electrons and gammas at creation (linear, log) |
 | 68 to 71 | Geant4-DNA Auger electrons and gammas at creation (linear, log) |
 | 80 | Rutherford backscattering spectrum |
+| 90 to 93 | Neutral particles transmitted (photons, neutrons and the rest): energy, dE/dOmega, dN/dOmega, projected angle |
+| 94 to 97 | Neutral particles reflected: energy, dE/dOmega, dN/dOmega, projected angle |
+| 100 to 105 | Electrons and positrons transmitted: energy, dE/dOmega, dN/dOmega, projected angle, projected position, radius |
+| 106 to 109 | Electrons and positrons reflected: energy, dE/dOmega, dN/dOmega, projected angle |
+| 110 to 115 | Ions (protons and heavier nuclei) transmitted: energy, dE/dOmega, dN/dOmega, projected angle, projected position, radius |
+| 116 to 119 | Ions reflected: energy, dE/dOmega, dN/dOmega, projected angle |
+| 120, 121 | Energy of e-/e+ secondaries at creation (linear, log10) |
+| 122, 123 | Energy of ion secondaries at creation (linear, log10) |
+| 124, 125 | x vertex of e-/e+ secondaries (all, not absorbed) |
+| 126, 127 | x vertex of ion secondaries (all, not absorbed) |
+
+A particle is counted in every group it belongs to: an electron leaving
+the target is in "charged" (20 to 25) and in "e-/e+" (100 to 105), a photon
+in "neutral" (90 to 93) and in "photon" (30 to 33). Charged particles that
+are neither, such as muons and pions, appear only in "charged". Before
+1.3.0, 30 to 33 and 50 to 53 counted every neutral particle except
+neutrons, and 24 and 25 counted every transmitted particle.
 
 dN/dOmega and dE/dOmega are per steradian, whatever the unit of the angle
 axis.

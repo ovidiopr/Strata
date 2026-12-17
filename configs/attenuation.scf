@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <strata-configuration version="1">
-  <engine threads="2"/>
+  <engine threads="4"/>
   <geometry temperature="293.15" worldMaterial="G4_Galactic" transverseSize="40" transverseSizeUnit="cm">
     <layer unit="cm" index="0" material="G4_Al" thickness="5"/>
   </geometry>
@@ -16,7 +16,7 @@
   <spectra>
     <spectrum id="30" fcn="" max="700" min="0" bins="700" unit="keV"/>
     <spectrum id="10" fcn="" max="700" min="0" bins="200" unit="keV"/>
-    <spectrum id="11" fcn="" max="700" min="0" bins="200" unit="keV"/>
+    <spectrum id="120" fcn="" max="700" min="0" bins="200" unit="keV"/>
   </spectra>
   <commands stage="run">/run/printProgress 20000
 </commands>

@@ -29,9 +29,9 @@
 /gun/energy 2.25 MeV
 #
 /analysis/setFileName kulchitsky
-/analysis/h1/set 22 100 0. 25. deg #space angle
-/analysis/h1/set 23 100 -25. +25. deg #projected angle
-/analysis/h1/setAscii 22
-/analysis/h1/setAscii 23
+/analysis/h1/set 102 100 0. 25. deg #space angle
+/analysis/h1/set 103 100 -25. +25. deg #projected angle
+/analysis/h1/setAscii 102
+/analysis/h1/setAscii 103
 #
 /run/beamOn 1000000

@@ -26,10 +26,10 @@
 /gun/energy 174.664 GeV #momentum 175 GeV/c
 #
 /analysis/setFileName shen2
-/analysis/h1/set 22 100 0.00 0.004 deg #space angle
-/analysis/h1/setAscii 22
-/analysis/h1/set 23 100 -0.004 +0.004 deg #projected angle
-/analysis/h1/setAscii 23
+/analysis/h1/set 112 100 0.00 0.004 deg #space angle
+/analysis/h1/setAscii 112
+/analysis/h1/set 113 100 -0.004 +0.004 deg #projected angle
+/analysis/h1/setAscii 113
 #
 /strata/stack/killSecondaries
 #

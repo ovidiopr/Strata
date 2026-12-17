@@ -31,8 +31,8 @@
 /gun/energy 15.7 MeV
 #
 /analysis/setFileName hanson_19um-local
-/analysis/h1/set 22 120 0 30 deg #space angle
-/analysis/h1/setAscii 22
+/analysis/h1/set 102 120 0 30 deg #space angle
+/analysis/h1/setAscii 102
 #
 /run/printProgress 100000
 /run/beamOn 1000000

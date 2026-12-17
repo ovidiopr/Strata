@@ -45,6 +45,10 @@
 #include <vector>
 
 #include <cstring>
+#include "G4Electron.hh"
+#include "G4ParticleDefinition.hh"
+#include "G4Positron.hh"
+#include "G4Proton.hh"
 #include "G4UnitsTable.hh"
 
 //==============================================================================
@@ -78,9 +82,9 @@ const char* const kTitle[] =
          // Secondaries
          "Energy deposited in the target: dN/dE",                           //10
          "Energy of charged secondaries at creation",                       //11
-         "Energy of gamma secondaries at creation",                         //12
-         "Energy of charged at creation: log10(Ekin)",                      //13
-         "Energy of gammas at creation: log10(Ekin)",                       //14
+         "Energy of photon secondaries at creation",                        //12
+         "Energy of charged secondaries at creation: log10(Ekin)",          //13
+         "Energy of photon secondaries at creation: log10(Ekin)",           //14
          "X vertex of charged secondaries (all)",                           //15
          "X vertex of charged secondaries (not absorbed)",                  //16
          "Energy of neutron secondaries at creation",                       //17
@@ -94,11 +98,11 @@ const char* const kTitle[] =
          "Projected position at exit of target (transmitted, charged)",     //24
          "Radius at exit of target (transmitted, charged)",                 //25
          "dummy", "dummy", "dummy", "dummy",                                //26-29
-         // Transmitted (neutral)
-         "Kinetic energy at exit of target (transmitted, neutral): dN/dE",  //30
-         "Energy fluence (transmitted, neutral): dE/dOmega",                //31
-         "Space angle (transmitted, neutral): dN/dOmega",                   //32
-         "Projected angle at exit of target (transmitted, neutral)",        //33
+         // Transmitted (photon)
+         "Kinetic energy at exit of target (transmitted, photon): dN/dE",  //30
+         "Energy fluence (transmitted, photon): dE/dOmega",                //31
+         "Space angle (transmitted, photon): dN/dOmega",                   //32
+         "Projected angle at exit of target (transmitted, photon)",        //33
          // Transmitted (neutron)
          "Kinetic energy at exit of target (transmitted, neutron): dN/dE",  //34
          "Energy fluence (transmitted, neutron): dE/dOmega",                //35
@@ -111,11 +115,11 @@ const char* const kTitle[] =
          "Space angle (reflected, charged): dN/dOmega",                     //42
          "Projected angle at exit of target (reflected, charged)",          //43
          "dummy", "dummy", "dummy", "dummy", "dummy", "dummy",              //44-49
-         // Reflected (neutral)
-         "Kinetic energy at exit of target (reflected, neutral): dN/dE",    //50
-         "Energy fluence (reflected, neutral): dE/dOmega",                  //51
-         "Space angle (reflected, neutral): dN/dOmega",                     //52
-         "Projected angle at exit of target (reflected, neutral)",          //53
+         // Reflected (photon)
+         "Kinetic energy at exit of target (reflected, photon): dN/dE",    //50
+         "Energy fluence (reflected, photon): dE/dOmega",                  //51
+         "Space angle (reflected, photon): dN/dOmega",                     //52
+         "Projected angle at exit of target (reflected, photon)",          //53
          // Reflected (neutron)
          "Kinetic energy at exit of target (reflected, neutron): dN/dE",    //54
          "Energy fluence (reflected, neutron): dE/dOmega",                  //55
@@ -139,7 +143,50 @@ const char* const kTitle[] =
          "dummy", "dummy",                                                  //78-79
          // Forced detection: what a detector at the chosen angle would
          // count, per incident ion
-         "RBS spectrum"                                                     //80
+         "RBS spectrum",                                                    //80
+         "dummy", "dummy", "dummy", "dummy", "dummy",                       //81-85
+         "dummy", "dummy", "dummy", "dummy",                                //86-89
+         // Transmitted and reflected (neutral: every particle without a charge)
+         "Kinetic energy at exit of target (transmitted, neutral): dN/dE",  //90
+         "Energy fluence (transmitted, neutral): dE/dOmega",                //91
+         "Space angle (transmitted, neutral): dN/dOmega",                   //92
+         "Projected angle at exit of target (transmitted, neutral)",        //93
+         "Kinetic energy at exit of target (reflected, neutral): dN/dE",    //94
+         "Energy fluence (reflected, neutral): dE/dOmega",                  //95
+         "Space angle (reflected, neutral): dN/dOmega",                     //96
+         "Projected angle at exit of target (reflected, neutral)",          //97
+         "dummy", "dummy",                                                  //98-99
+         // Transmitted and reflected (e-/e+)
+         "Kinetic energy at exit of target (transmitted, e-/e+): dN/dE",    //100
+         "Energy fluence (transmitted, e-/e+): dE/dOmega",                  //101
+         "Space angle (transmitted, e-/e+): dN/dOmega",                     //102
+         "Projected angle at exit of target (transmitted, e-/e+)",          //103
+         "Projected position at exit of target (transmitted, e-/e+)",       //104
+         "Radius at exit of target (transmitted, e-/e+)",                   //105
+         "Kinetic energy at exit of target (reflected, e-/e+): dN/dE",      //106
+         "Energy fluence (reflected, e-/e+): dE/dOmega",                    //107
+         "Space angle (reflected, e-/e+): dN/dOmega",                       //108
+         "Projected angle at exit of target (reflected, e-/e+)",            //109
+         // Transmitted and reflected (ions: protons and heavier nuclei)
+         "Kinetic energy at exit of target (transmitted, ion): dN/dE",      //110
+         "Energy fluence (transmitted, ion): dE/dOmega",                    //111
+         "Space angle (transmitted, ion): dN/dOmega",                       //112
+         "Projected angle at exit of target (transmitted, ion)",            //113
+         "Projected position at exit of target (transmitted, ion)",         //114
+         "Radius at exit of target (transmitted, ion)",                     //115
+         "Kinetic energy at exit of target (reflected, ion): dN/dE",        //116
+         "Energy fluence (reflected, ion): dE/dOmega",                      //117
+         "Space angle (reflected, ion): dN/dOmega",                         //118
+         "Projected angle at exit of target (reflected, ion)",              //119
+         // Secondaries, split as the exit spectra are
+         "Energy of e-/e+ secondaries at creation",                         //120
+         "Energy of e-/e+ secondaries at creation: log10(Ekin)",            //121
+         "Energy of ion secondaries at creation",                           //122
+         "Energy of ion secondaries at creation: log10(Ekin)",              //123
+         "X vertex of e-/e+ secondaries (all)",                             //124
+         "X vertex of e-/e+ secondaries (not absorbed)",                    //125
+         "X vertex of ion secondaries (all)",                               //126
+         "X vertex of ion secondaries (not absorbed)"                       //127
         };
 
 const StrataH1Axis kAxis[] = {
@@ -170,7 +217,18 @@ const StrataH1Axis kAxis[] = {
     kH1Energy, kH1Energy, kH1Energy, kH1Energy,                               //68-71
     kH1None, kH1None, kH1None, kH1None, kH1None, kH1None,                         //72-77
     kH1None, kH1None,                                                     //78-79
-    kH1Energy                                                           //80
+    kH1Energy,                                                          //80
+    kH1None, kH1None, kH1None, kH1None, kH1None,                                //81-85
+    kH1None, kH1None, kH1None, kH1None,                                       //86-89
+    kH1Energy, kH1FwdAngle, kH1FwdAngle, kH1FwdAngle,                         //90-93
+    kH1Energy, kH1BackAngle, kH1BackAngle, kH1BackAngle,                      //94-97
+    kH1None, kH1None,                                                     //98-99
+    kH1Energy, kH1FwdAngle, kH1FwdAngle, kH1FwdAngle, kH1Length, kH1Length,       //100-105
+    kH1Energy, kH1BackAngle, kH1BackAngle, kH1BackAngle,                      //106-109
+    kH1Energy, kH1FwdAngle, kH1FwdAngle, kH1FwdAngle, kH1Length, kH1Length,       //110-115
+    kH1Energy, kH1BackAngle, kH1BackAngle, kH1BackAngle,                      //116-119
+    kH1Energy, kH1Energy, kH1Energy, kH1Energy,                               //120-123
+    kH1Length, kH1Length, kH1Length, kH1Length                                //124-127
 };
 
 // What the y axis counts.  Geant4 keeps one axis annotation per dimension
@@ -205,7 +263,24 @@ const char* const kYLabel[] = {
     "electrons/event", "photons/event", "electrons/event", "photons/event",
     "", "", "", "", "", "",                                           //72-77
     "", "",                                                           //78-79
-    "counts/ion"                                                        //80
+    "counts/ion",                                                       //80
+    "", "", "", "", "", "", "", "", "",                               //81-89
+    "dN/dE (1/%s)", "dE/dOmega (MeV/sr/event)", "dN/dOmega (1/sr/event)",
+    "projections/event",                                              //90-93
+    "dN/dE (1/%s)", "dE/dOmega (MeV/sr/event)", "dN/dOmega (1/sr/event)",
+    "projections/event", "", "",                                      //94-99
+    "dN/dE (1/%s)", "dE/dOmega (MeV/sr/event)", "dN/dOmega (1/sr/event)",
+    "projections/event", "tracks", "tracks",                          //100-105
+    "dN/dE (1/%s)", "dE/dOmega (MeV/sr/event)", "dN/dOmega (1/sr/event)",
+    "projections/event",                                              //106-109
+    "dN/dE (1/%s)", "dE/dOmega (MeV/sr/event)", "dN/dOmega (1/sr/event)",
+    "projections/event", "tracks", "tracks",                          //110-115
+    "dN/dE (1/%s)", "dE/dOmega (MeV/sr/event)", "dN/dOmega (1/sr/event)",
+    "projections/event",                                              //116-119
+    "secondaries/event", "secondaries/event",                         //120-121
+    "secondaries/event", "secondaries/event",                         //122-123
+    "secondaries/event", "secondaries/event",                         //124-125
+    "secondaries/event", "secondaries/event"                          //126-127
 };
 
 static_assert(sizeof(kTitle)/sizeof(kTitle[0]) == kStrataH1Count,
@@ -241,7 +316,16 @@ const StrataH1Norm kNorm[] = {
     // events are divided out
     kH1Raw, kH1Raw, kH1Raw, kH1Raw, kH1Raw, kH1Raw,                               //72-77
     kH1Raw, kH1Raw,                                                         //78-79
-    kH1PerEvent                                                         //80
+    kH1PerEvent,                                                        //80
+    kH1Raw, kH1Raw, kH1Raw, kH1Raw, kH1Raw, kH1Raw, kH1Raw, kH1Raw, kH1Raw,           //81-89
+    kH1PerEventPerWidth, kH1PerEvent, kH1PerEvent, kH1PerEvent,                 //90-93
+    kH1PerEventPerWidth, kH1PerEvent, kH1PerEvent, kH1PerEvent, kH1Raw, kH1Raw,     //94-99
+    kH1PerEventPerWidth, kH1PerEvent, kH1PerEvent, kH1PerEvent, kH1Raw, kH1Raw,     //100-105
+    kH1PerEventPerWidth, kH1PerEvent, kH1PerEvent, kH1PerEvent,                 //106-109
+    kH1PerEventPerWidth, kH1PerEvent, kH1PerEvent, kH1PerEvent, kH1Raw, kH1Raw,     //110-115
+    kH1PerEventPerWidth, kH1PerEvent, kH1PerEvent, kH1PerEvent,                 //116-119
+    kH1PerEvent, kH1PerEvent, kH1PerEvent, kH1PerEvent,                         //120-123
+    kH1PerEvent, kH1PerEvent, kH1PerEvent, kH1PerEvent                          //124-127
 };
 
 static_assert(sizeof(kNorm)/sizeof(kNorm[0]) == kStrataH1Count,
@@ -249,6 +333,17 @@ static_assert(sizeof(kNorm)/sizeof(kNorm[0]) == kStrataH1Count,
 
 static_assert(sizeof(kYLabel)/sizeof(kYLabel[0]) == kStrataH1Count,
               "one y-axis label per histogram");
+
+G4bool StrataIsIon(const G4ParticleDefinition* aParticle) {
+    // d, t, 3He, alpha and the generic ion are of type "nucleus"; the proton is a baryon, so it is named
+    return aParticle == G4Proton::Proton()
+           || aParticle->GetParticleType() == "nucleus";
+}
+
+G4bool StrataIsElectron(const G4ParticleDefinition* aParticle) {
+    return aParticle == G4Electron::Electron()
+           || aParticle == G4Positron::Positron();
+}
 
 // Geant4 does not give a title back until the histogram has been activated
 const char* StrataH1TitleOf(G4int id) {
@@ -334,15 +429,7 @@ void HistoManager::Book() {
 
     // Define histograms start values
     const G4int kMaxHisto = kStrataH1Count;
-    const G4String id[] = {"0",  "1",  "2",  "3",  "4",  "5",  "6",  "7",  "8",  "9",
-                           "10", "11", "12", "13", "14", "15", "16", "17", "18", "19",
-                           "20", "21", "22", "23", "24", "25", "26", "27", "28", "29",
-                           "30", "31", "32", "33", "34", "35", "36", "37", "38", "39",
-                           "40", "41", "42", "43", "44", "45", "46", "47", "48", "49",
-                           "50", "51", "52", "53", "54", "55", "56", "57", "58", "59",
-                           "60", "61", "62", "63", "64", "65", "66", "67", "68", "69",
-                           "70", "71", "72", "73", "74", "75", "76", "77", "78", "79",
-                           "80"};
+
 
 
     // Default values (to be reset via /analysis/h1/set command)
@@ -352,7 +439,7 @@ void HistoManager::Book() {
 
     // Create all histograms as inactivated, as we have not yet set nbins, vmin, vmax
     for (G4int k = 0; k < kMaxHisto; k++) {
-        G4int ih = analysisManager->CreateH1("h" + id[k], kTitle[k], nbins, vmin, vmax);
+        G4int ih = analysisManager->CreateH1("h" + std::to_string(k), kTitle[k], nbins, vmin, vmax);
         analysisManager->SetH1Activation(ih, false);
     }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <strata-configuration version="1">
-  <engine threads="2"/>
+  <engine threads="4"/>
   <geometry temperature="293.15" worldMaterial="G4_Galactic" transverseSize="1" transverseSizeUnit="cm">
     <layer unit="mm" index="0" material="Aluminium" thickness="0.8"/>
   </geometry>
@@ -14,13 +14,13 @@
   </beam>
   <physics list="standardNR"/>
   <spectra>
-    <spectrum id="22" fcn="" max="0.6" min="0" bins="100" unit="deg"/>
-    <spectrum id="23" fcn="" max="0.6" min="-0.6" bins="100" unit="deg"/>
+    <spectrum id="112" fcn="" max="0.6" min="0" bins="100" unit="deg"/>
+    <spectrum id="113" fcn="" max="0.6" min="-0.6" bins="100" unit="deg"/>
   </spectra>
   <commands stage="beam">/strata/gun/setDefault
 </commands>
-  <commands stage="run">/analysis/h1/setAscii 22
-/analysis/h1/setAscii 23
+  <commands stage="run">/analysis/h1/setAscii 112
+/analysis/h1/setAscii 113
 </commands>
   <output folder="" fileName="gottsch"/>
 </strata-configuration>

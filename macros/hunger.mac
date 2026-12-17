@@ -27,8 +27,8 @@
 /gun/energy 41 keV
 #
 /analysis/setFileName hunger
-/analysis/h1/set 40 50 0.0 50 keV #energy reflected_charged
-/analysis/h1/setAscii 40
+/analysis/h1/set 106 50 0.0 50 keV #energy reflected e-/e+
+/analysis/h1/setAscii 106
 #
 #/strata/stepMax 1 um
 #

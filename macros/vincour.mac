@@ -26,8 +26,8 @@
 /gun/energy 6.56 MeV
 #
 /analysis/setFileName vincour
-/analysis/h1/set 22 60 0. 6. deg #space angle
-/analysis/h1/setAscii 22
+/analysis/h1/set 112 60 0. 6. deg #space angle
+/analysis/h1/setAscii 112
 #
 /strata/stack/killSecondaries
 #

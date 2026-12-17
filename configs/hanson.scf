@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <strata-configuration version="1">
-  <engine threads="2"/>
+  <engine threads="4"/>
   <geometry temperature="293.15" worldMaterial="G4_Galactic" transverseSize="1" transverseSizeUnit="cm">
     <layer unit="um" index="0" material="Gold" thickness="19.296"/>
   </geometry>
@@ -14,13 +14,13 @@
   </beam>
   <physics list="local"/>
   <spectra>
-    <spectrum id="22" fcn="" max="30" min="0" bins="120" unit="deg"/>
+    <spectrum id="102" fcn="" max="30" min="0" bins="120" unit="deg"/>
   </spectra>
   <commands stage="start">/control/cout/ignoreThreadsExcept 0
 </commands>
   <commands stage="beam">/strata/gun/setDefault
 </commands>
-  <commands stage="run">/analysis/h1/setAscii 22
+  <commands stage="run">/analysis/h1/setAscii 102
 /run/printProgress 100000
 </commands>
   <output folder="" fileName="hanson_19um-local"/>

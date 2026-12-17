@@ -30,7 +30,7 @@
 /analysis/h1/set 30 700 0 700 keV
 # What the absorbed photons left behind
 /analysis/h1/set 10 200 0 700 keV
-/analysis/h1/set 11 200 0 700 keV
+/analysis/h1/set 120 200 0 700 keV
 #
 /run/printProgress 20000
 /run/beamOn 1000000

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <strata-configuration version="1">
-  <engine threads="2"/>
+  <engine threads="4"/>
   <geometry temperature="293.15" worldMaterial="G4_Galactic" transverseSize="60" transverseSizeUnit="um">
     <layer unit="um" index="0" material="Silver" thickness="50"/>
   </geometry>
@@ -14,13 +14,13 @@
   </beam>
   <physics list="standardNR"/>
   <spectra>
-    <spectrum id="40" fcn="" max="40" min="0" bins="40" unit="keV"/>
+    <spectrum id="106" fcn="" max="40" min="0" bins="40" unit="keV"/>
   </spectra>
   <commands stage="start">/control/cout/ignoreThreadsExcept 0
 </commands>
   <commands stage="beam">/strata/gun/setDefault
 </commands>
-  <commands stage="run">/analysis/h1/setAscii 40
+  <commands stage="run">/analysis/h1/setAscii 106
 /run/printProgress 10000
 </commands>
   <output folder="" fileName="tavora"/>

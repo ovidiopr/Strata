@@ -22,8 +22,8 @@
 /gun/energy 35 keV
 #
 /analysis/setFileName tavora
-/analysis/h1/set 40 40 0.0 40 keV #energy reflected_charged
-/analysis/h1/setAscii 40
+/analysis/h1/set 106 40 0.0 40 keV #energy reflected e-/e+
+/analysis/h1/setAscii 106
 #
 /strata/stepMax 50 nm
 #

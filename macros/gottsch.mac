@@ -25,11 +25,11 @@
 /gun/energy 158.6 MeV
 #
 /analysis/setFileName gottsch
-/analysis/h1/set 22 100 0.0 0.6 deg #space angle
-/analysis/h1/set 23 100 -0.6 +0.6 deg #projected angle
+/analysis/h1/set 112 100 0.0 0.6 deg #space angle
+/analysis/h1/set 113 100 -0.6 +0.6 deg #projected angle
 #
-/analysis/h1/setAscii 22
-/analysis/h1/setAscii 23
+/analysis/h1/setAscii 112
+/analysis/h1/setAscii 113
 #
 /strata/stack/killSecondaries
 #

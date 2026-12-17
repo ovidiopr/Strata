@@ -88,6 +88,13 @@ StackingAction::ClassifyNewTrack(const G4Track* aTrack) {
     if (charge != 0.) {
         analysisManager->FillH1(11, energy);
         analysisManager->FillH1(13, energy);
+        // and again among the e-/e+ or the ions
+        G4int id = StrataIsElectron(aTrack->GetDefinition()) ? kStrataH1ElectronBorn
+                 : (StrataIsIon(aTrack->GetDefinition()) ? kStrataH1IonBorn : 0);
+        if (id > 0) {
+            analysisManager->FillH1(id, energy);
+            analysisManager->FillH1(id + 1, energy);
+        }
         if (procID >= 51 && procID <= 65) {
             analysisManager->FillH1(68, energy);
             analysisManager->FillH1(70, energy);
@@ -100,8 +107,7 @@ StackingAction::ClassifyNewTrack(const G4Track* aTrack) {
         }
     }
 
-    // Neutrons have their own pair.  12 and 14 were always gammas only,
-    // whatever their titles used to say
+    // Neutrons have their own pair; 12 and 14 are photons only
     if (aTrack->GetDefinition() == G4Neutron::Neutron()) {
         analysisManager->FillH1(kStrataH1NeutronBorn, energy);
         analysisManager->FillH1(kStrataH1NeutronBornLog, energy);

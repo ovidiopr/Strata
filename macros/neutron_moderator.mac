@@ -32,7 +32,7 @@
 /analysis/h1/set 34 200 0 2.5 MeV
 /analysis/h1/set 54 200 0 2.5 MeV
 #
-# The neutral spectra beside them hold the gammas, which in polyethylene
+# The photon spectra beside them hold the gammas, which in polyethylene
 # means the 2.223 MeV line of H(n,gamma)D: roughly half of what reaches
 # either face
 /analysis/h1/set 30 200 0 2.5 MeV
@@ -41,9 +41,9 @@
 # Every scatter off a hydrogen nucleus can hand over the whole of the
 # neutron's energy, and the recoil proton carries it off; this is the
 # spectrum of those protons, and the energy deposited with them
-/analysis/h1/set 11 200 0 2 MeV
+/analysis/h1/set 122 200 0 2 MeV
 /analysis/h1/set 10 200 0 2 MeV
-/analysis/h1/set 13 200 1e-9 2 MeV log10
+/analysis/h1/set 123 200 1e-9 2 MeV log10
 
 /run/printProgress 2000
 /run/beamOn 10000

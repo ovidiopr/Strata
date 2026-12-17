@@ -38,6 +38,8 @@
 
 #include "G4AnalysisManager.hh"
 
+class G4ParticleDefinition;
+
 //==============================================================================
 
 // What the x axis of one histogram measures.  A front end needs this to put
@@ -86,16 +88,35 @@ const G4int kStrataH1Pka    = 6;
 // block sits in the same decade as the neutral one it was split out of,
 // in the holes that were already there, and the order inside an exit block
 // repeats the neutral one: energy, energy fluence, space angle, projected
-// angle.  "Neutral" now means every neutral that is not a neutron.
-const G4int kStrataH1NeutronBorn        = 17;   // beside h1[12], the gammas
+// angle.
+const G4int kStrataH1NeutronBorn        = 17;   // beside h1[12], the photons
 const G4int kStrataH1NeutronBornLog     = 18;   // beside h1[14]
 const G4int kStrataH1NeutronTransmitted = 34;   // beside h1[30] to h1[33]
 const G4int kStrataH1NeutronReflected   = 54;   // beside h1[50] to h1[53]
 
+// Exit spectra by particle (charged 20 and 40, photon 30 and 50, neutron 34 and 54, and these)
+const G4int kStrataH1NeutralTransmitted  = 90;    // every particle without a charge
+const G4int kStrataH1NeutralReflected    = 94;
+const G4int kStrataH1ElectronTransmitted = 100;   // with position and radius, as 24 and 25
+const G4int kStrataH1ElectronReflected   = 106;
+const G4int kStrataH1IonTransmitted      = 110;   // the proton and heavier nuclei
+const G4int kStrataH1IonReflected        = 116;
+
+// Secondaries at creation, split as the exit spectra are; 11, 13, 15 and 16 keep every charged one
+const G4int kStrataH1ElectronBorn        = 120;   // and 121, log10
+const G4int kStrataH1IonBorn             = 122;   // and 123, log10
+const G4int kStrataH1ElectronVertex      = 124;   // and 125, not absorbed
+const G4int kStrataH1IonVertex           = 126;   // and 127, not absorbed
+
 /// The RBS spectrum, which is not one of TestEm7's
 const G4int kStrataH1RBS = 80;
 
-const G4int kStrataH1Count = 81;
+const G4int kStrataH1Count = 128;
+
+/// True for the particles counted as ions: the proton and every nucleus
+G4bool StrataIsIon(const G4ParticleDefinition* aParticle);
+/// True for the electron and the positron
+G4bool StrataIsElectron(const G4ParticleDefinition* aParticle);
 
 // Live-store ids of the RBS partial spectra start here
 const G4int kStrataRBSPartialBase = 1000;

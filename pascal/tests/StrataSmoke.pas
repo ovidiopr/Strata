@@ -618,9 +618,9 @@ begin
       Inc(Reals);
       if (H.Title = '') or (H.YAxisTitle = '') then Inc(Untitled);
     end;
-    Check(Engine.HistogramCount = 81, Format('%d spectra booked', [Engine.HistogramCount]));
-    Check(Reals = 54, Format('%d of them are real', [Reals]));
-    Check(Dummies = 27, Format('and %d are placeholders', [Dummies]));
+    Check(Engine.HistogramCount = 128, Format('%d spectra booked', [Engine.HistogramCount]));
+    Check(Reals = 90, Format('%d of them are real', [Reals]));
+    Check(Dummies = 38, Format('and %d are placeholders', [Dummies]));
     Check(Untitled = 0, 'every real one has a title and a y-axis label');
     Check(Engine.Histogram(1, False).Axis = akLength,
       'h1[1], the stopping power, is plotted against depth');

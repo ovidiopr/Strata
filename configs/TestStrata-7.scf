@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <strata-configuration version="1">
-  <engine threads="2"/>
+  <engine threads="4"/>
   <geometry temperature="293.15" worldMaterial="G4_Galactic" transverseSize="20" transverseSizeUnit="um">
     <layer unit="um" index="0" material="Water_1.05" thickness="20"/>
   </geometry>

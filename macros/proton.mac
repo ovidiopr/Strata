@@ -28,11 +28,11 @@
 /analysis/setFileName proton
 /analysis/h1/set 1 100 70 80 mm
 /analysis/h1/set 3 100 70 80 mm
-/analysis/h1/set 11 100 1 10 keV
+/analysis/h1/set 120 100 1 10 keV
 /analysis/h1/set 12 100 1 10 keV
 /analysis/h1/setAscii 1
 /analysis/h1/setAscii 3
-/analysis/h1/setAscii 11
+/analysis/h1/setAscii 120
 /analysis/h1/setAscii 12
 #
 /run/printProgress 1000

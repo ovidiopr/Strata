@@ -3,6 +3,37 @@ Changes
 
 ## 1.3.0 (unreleased)
 
+### Histograms by particle
+
+* The exit spectra now come in six groups, each with energy, energy
+  fluence, space angle and projected angle (plus position and radius for
+  transmitted charged particles):
+
+  | Group | Transmitted | Reflected |
+  |---|---|---|
+  | charged (anything with a charge) | 20-25 | 40-43 |
+  | photon | 30-33 | 50-53 |
+  | neutron | 34-37 | 54-57 |
+  | neutral (anything without a charge) | 90-93 | 94-97 |
+  | e-/e+ | 100-105 | 106-109 |
+  | ion (proton and heavier nuclei) | 110-115 | 116-119 |
+
+  A particle is counted in every group it belongs to.
+* Secondaries at creation are split the same way: e-/e+ (120, 121) and ions
+  (122, 123), and the x vertex of each (124 to 127).
+* **Changed meaning:** 30 to 33 and 50 to 53, which counted every neutral
+  particle except neutrons, now count photons only; 24 and 25 now count
+  charged particles only, as their titles always said.
+* The example macros and configurations use the new groups where they
+  meant electrons or ions (for example the backscattered electrons of
+  `hunger.mac` are now h1[106]), and the configurations run on 4 threads.
+
+### Code
+
+* The C++ sources are in one folder per module (`run`, `geometry`,
+  `materials`, `physics`, `source`, `analysis`, `rbs`, `channeling`,
+  `external`), the same under `src/` and `include/`.
+
 ## 1.2.0 (2026-12)
 
 Needs Geant4 11.4.3.

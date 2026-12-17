@@ -24,7 +24,7 @@
 /gun/energy 20 keV
 #
 /analysis/setFileName acosta
-/analysis/h1/set 50 40 0 20 keV	#energy at exit. (reflected, neutral)
+/analysis/h1/set 50 40 0 20 keV	#energy at exit. (reflected, photon)
 /analysis/h1/setAscii 50
 #
 /run/setCut 1 um

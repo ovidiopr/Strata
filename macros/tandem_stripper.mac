@@ -34,10 +34,10 @@
 /gun/energy 2.01 MeV
 /strata/gun/rndBeam 1 mm
 #
-/analysis/h1/set 20 300 1.8 2.1 MeV
-/analysis/h1/set 23 200 -2 2 deg
-/analysis/h1/set 11 200 0 20 keV
-/analysis/h1/set 13 200 1e-3 20 keV log10
+/analysis/h1/set 110 300 1.8 2.1 MeV
+/analysis/h1/set 113 200 -2 2 deg
+/analysis/h1/set 120 200 0 20 keV
+/analysis/h1/set 121 200 1e-3 20 keV log10
 #
 # The projectile and every secondary the gas produced
 /strata/files/savePrimaries true

@@ -44,15 +44,15 @@
 /analysis/h1/set 65 1000 0 100 keV #pixe
 /analysis/h1/setAscii 65
 #
-/analysis/h1/set 11 500 0 50 keV #all e-: energy at vertex
-/analysis/h1/setAscii 11
+/analysis/h1/set 120 500 0 50 keV #all e-: energy at vertex
+/analysis/h1/setAscii 120
 /analysis/h1/set 60 200 0 20 keV #deexcitation
 /analysis/h1/setAscii 60
 /analysis/h1/set 64 200 0 20 keV #pixe
 /analysis/h1/setAscii 64
 #
-/analysis/h1/set 13 500 0.01 50 keV log10 #all e-: energy at vertex
-/analysis/h1/setAscii 13
+/analysis/h1/set 121 500 0.01 50 keV log10 #all e-: energy at vertex
+/analysis/h1/setAscii 121
 /analysis/h1/set 62 200 0.01 20 keV log10 #deexcitation
 /analysis/h1/setAscii 62
 /analysis/h1/set 66 200 0.01 20 keV log10 #pixe
