@@ -25,8 +25,8 @@
 // high because the beam does slow a little and the path through the film
 // is a little longer than its thickness; a per-cent tolerance covers it.
 
-#include "RBSCrossSection.hh"
-#include "RBSDetector.hh"
+#include "rbs/RBSCrossSection.hh"
+#include "rbs/RBSDetector.hh"
 
 #include "G4PhysicalConstants.hh"
 #include "G4SystemOfUnits.hh"

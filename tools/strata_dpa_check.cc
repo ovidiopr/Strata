@@ -7,7 +7,7 @@
 // \file Strata/tools/strata_dpa_check.cc
 // \brief Checks the displacement counting against the paper it comes from.
 
-#include "DamageCalculator.hh"
+#include "analysis/DamageCalculator.hh"
 
 #include "G4SystemOfUnits.hh"
 

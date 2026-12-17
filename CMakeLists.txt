@@ -61,8 +61,11 @@ include_directories(${PROJECT_SOURCE_DIR}/include
 # so a source file added afterwards (by a patch, or by a branch switch)
 # is silently left out and only shows up as an undefined symbol at link
 # time.  It costs one directory scan per build.
-file(GLOB sources CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/*.cc)
-file(GLOB headers CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/include/*.hh)
+# The sources are kept in one folder per module (src/physics, src/rbs, ...),
+# and their headers in the same folders under include/, named with the
+# folder in #include ("physics/PhysicsList.hh")
+file(GLOB_RECURSE sources CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/*.cc)
+file(GLOB_RECURSE headers CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/include/*.hh)
 
 #----------------------------------------------------------------------------
 # The physics code is compiled once, into an object library, and reused by

@@ -11,8 +11,8 @@
 ///   strata_crystal <crystal> <u> <v> <w> [Z1] [energy MeV] [temperature K]
 ///                  [--map file.csv] [--g4 file.dat]
 
-#include "CrystalAxis.hh"
-#include "CrystalStructure.hh"
+#include "channeling/CrystalAxis.hh"
+#include "channeling/CrystalStructure.hh"
 
 #include "G4ChannelingFastSimCrystalData.hh"
 #include "G4Material.hh"

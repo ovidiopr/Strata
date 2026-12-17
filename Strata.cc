@@ -53,15 +53,15 @@
 
 #include "G4UImanager.hh"
 #include "Randomize.hh"
-#include "RandomSetup.hh"
+#include "run/RandomSetup.hh"
 
-#include "DetectorConstruction.hh"
-#include "PhysicsList.hh"
-#include "PrimaryGeneratorAction.hh"
+#include "geometry/DetectorConstruction.hh"
+#include "physics/PhysicsList.hh"
+#include "source/PrimaryGeneratorAction.hh"
 
-#include "ActionInitialization.hh"
-#include "Run.hh"
-#include "SteppingVerbose.hh"
+#include "run/ActionInitialization.hh"
+#include "run/Run.hh"
+#include "run/SteppingVerbose.hh"
 
 #include "G4UIExecutive.hh"
 #include "G4VisExecutive.hh"

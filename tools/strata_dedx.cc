@@ -30,9 +30,9 @@
 /// rather than to stdout because Geant4 prints its banner there.
 //==============================================================================
 
-#include "DetectorConstruction.hh"
-#include "PhysicsList.hh"
-#include "SRIMStoppingData.hh"
+#include "geometry/DetectorConstruction.hh"
+#include "physics/PhysicsList.hh"
+#include "physics/srim/SRIMStoppingData.hh"
 
 #include "G4EmCalculator.hh"
 #include "G4IonTable.hh"

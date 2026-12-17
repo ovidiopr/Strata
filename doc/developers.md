@@ -40,7 +40,17 @@ Strata (Geant4 UI, macros)                StrataGUI (Lazarus)
 
 | Path | Contents |
 | --- | --- |
-| `src/`, `include/` | Geant4 application: geometry, physics lists, actions, messengers, histograms, damage, RBS, SRIM tables |
+| `src/`, `include/` | Geant4 application, one folder per module, the same under both (headers are included as `"physics/PhysicsList.hh"`): |
+| `run/` | run, event, tracking, stepping and stacking actions; random seeds; paths and run results |
+| `geometry/` | layered target, voxels, electric and magnetic fields |
+| `materials/` | user materials |
+| `physics/` | physics lists, step limit, Strata's ion ionisation and scattering |
+| `physics/srim/` | SRIM stopping tables |
+| `source/` | primary generator |
+| `analysis/` | histograms, displacement damage |
+| `rbs/` | RBS detector and cross-sections |
+| `channeling/` | crystal structures, continuum model, channeling transport |
+| `external/` | code taken from Geant4's examples (c2_function, screened nuclear recoil, Lindhard partition) |
 | `api/` | C interface, engine process and client library, C test drivers |
 | `tools/` | Command-line tools built on StrataCore: stopping-power tables (`strata_dedx`), crystal axes (`strata_crystal`), damage and RBS checks |
 | `pascal/src/` | Front-end units without widgets: binding, engine wrapper, configuration, macros, command tree, datasets |
@@ -96,7 +106,7 @@ and the pages are refilled from what the engine reports.
 
 ## Adding a command
 
-1. Add it to the messenger in `src/` and implement it.
+1. Add it to the messenger of its module under `src/` and implement it.
 2. If the panels should show it, add the field to `uStrataConfig` (XML and
    macro), the widgets to `upanelsframe.lfm/.pas`, and a case to
    `pascal/tests/StrataConfigCheck.pas`.
