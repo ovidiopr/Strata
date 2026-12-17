@@ -63,7 +63,8 @@ function StrataHistogramBase(const AOutputName, ADocument: String): String;
 function StrataHistogramCSVName(const ABase: String; AId: Integer): String;
 
 // Writes a histogram as comma-separated values, always with a '.' decimal point
-procedure WriteHistogramCSV(const AHistogram: TStrataHistogram; const AFileName: String);
+procedure WriteHistogramCSV(const AHistogram: TStrataHistogram; const AFileName: String;
+  const AKept: TStrataKeptHistograms = nil);
 
 implementation
 
@@ -260,19 +261,41 @@ begin
   Result := Format('%s_h1_%d.csv', [ABase, AId]);
 end;
 
-procedure WriteHistogramCSV(const AHistogram: TStrataHistogram; const AFileName: String);
+procedure WriteHistogramCSV(const AHistogram: TStrataHistogram; const AFileName: String;
+  const AKept: TStrataKeptHistograms);
 var
   f: TStringList;
-  i: Integer;
+  i, k: Integer;
+  header, line: String;
+  fits: array of Boolean;
 begin
   f := TStringList.Create;
   try
     f.Add(Format('# h1[%d] %s', [AHistogram.Id, AHistogram.Title]));
     f.Add(Format('# bins=%d range=[%.17g,%.17g] width=%.17g entries=%.17g',
       [AHistogram.NBins, AHistogram.XMin, AHistogram.XMax, AHistogram.Width, AHistogram.Entries], G4Fmt));
-    f.Add('bin_centre,height');
+    // Kept copies go in as more columns when they have the same bins as the last run
+    SetLength(fits, Length(AKept));
+    header := 'bin_centre,height';
+    for k := 0 to High(AKept) do
+    begin
+      fits[k] := Length(AKept[k].Y) = Length(AHistogram.Y);
+      for i := 0 to High(AHistogram.X) do
+        if fits[k] and (Abs(AKept[k].X[i] - AHistogram.X[i]) > 1e-9*Abs(AHistogram.Width)) then
+          fits[k] := False;
+      if fits[k] then
+        header := header + ',"kept: ' + AKept[k].Label_ + '"'
+      else
+        f.Add(Format('# kept "%s" left out: its bins differ from the last run''s', [AKept[k].Label_]));
+    end;
+    f.Add(header);
     for i := 0 to High(AHistogram.Y) do
-      f.Add(Format('%.17g,%.17g', [AHistogram.X[i], AHistogram.Y[i]], G4Fmt));
+    begin
+      line := Format('%.17g,%.17g', [AHistogram.X[i], AHistogram.Y[i]], G4Fmt);
+      for k := 0 to High(AKept) do
+        if fits[k] then line := line + Format(',%.17g', [AKept[k].Y[i]], G4Fmt);
+      f.Add(line);
+    end;
     f.SaveToFile(AFileName);
   finally
     f.Free;

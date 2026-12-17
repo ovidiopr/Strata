@@ -185,6 +185,39 @@ end;
   elastic scatter continues the same track.  neutron_moderator.mac looked
   broken for exactly this reason, so the window explains it rather than
   reporting nothing. }
+// Copies kept with /strata/analysis/h1/keep hold the run's numbers and outlast the next run
+procedure CheckKeptHistograms(AEngine: TStrataEngine);
+var
+  h: TStrataHistogram;
+  kept: TStrataKeptHistograms;
+  err: String;
+  i: Integer;
+  same: Boolean;
+begin
+  h := AEngine.Histogram(80, True);
+  Check(AEngine.TryApply('/strata/analysis/h1/keep 80 "first run"', err), 'h1[80] is kept ' + err);
+  Check(not AEngine.TryApply('/strata/analysis/h1/keep 30', err), 'an inactive histogram is not kept');
+  kept := AEngine.KeptHistograms;
+  Check(Length(kept) = 1, Format('%d kept copy', [Length(kept)]));
+  if Length(kept) <> 1 then Exit;
+  Check((kept[0].Id = 80) and (kept[0].Label_ = 'first run'), 'with its id and label: ' + kept[0].Label_);
+  same := Length(kept[0].Y) = Length(h.Y);
+  for i := 0 to High(h.Y) do
+    if same and ((kept[0].Y[i] <> h.Y[i]) or (kept[0].X[i] <> h.X[i])) then same := False;
+  Check(same, 'the copy holds the numbers of h1[80]');
+
+  AEngine.BeamOn(10);
+  Check(AEngine.WaitForRun(120000), 'another run');
+  kept := AEngine.KeptHistograms;
+  Check((Length(kept) = 1) and (Length(kept[0].Y) = Length(h.Y)), 'the copy outlasts the next run');
+  Check(AEngine.TryApply('/strata/analysis/h1/keep 80 "first run"', err)
+        and (Length(AEngine.KeptHistograms) = 1), 'the same label replaces the copy');
+  Check(AEngine.TryApply('/strata/analysis/h1/keep 80', err)
+        and (Length(AEngine.KeptHistograms) = 2), 'no label adds one named after the run');
+  Check(AEngine.TryApply('/strata/analysis/h1/clearKept 80', err)
+        and (Length(AEngine.KeptHistograms) = 0), 'clearKept removes them');
+end;
+
 // One Si layer gives one RBS partial spectrum, equal to h1[80]
 procedure CheckRBSPartials(AEngine: TStrataEngine);
 var
@@ -782,6 +815,7 @@ begin
     Check(Engine.WaitForRun(120000), 'the second engine finishes its run');
     Check(Engine.Stats.edep > 0., 'the second engine deposits energy');
     CheckRBSPartials(Engine);
+    CheckKeptHistograms(Engine);
     Engine.Close;
     Check(not Engine.IsOpen, 'the second engine closes too');
   finally

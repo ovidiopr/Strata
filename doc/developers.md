@@ -76,7 +76,9 @@ Strata (Geant4 UI, macros)                StrataGUI (Lazarus)
   screened nuclear recoil process and of its NIEL partition.
 * `RunAction`, `EventAction`, `TrackingAction`, `SteppingAction`,
   `StackingAction`: scoring. `Run` and `StrataResults` hold run statistics;
-  `HistoManager` defines the histograms.
+  `HistoManager` defines the histograms; `KeptHistograms` keeps copies of
+  them across runs (`/strata/analysis/h1/`), which the GUI draws with
+  `uKeptSeries`.
 * `DamageCalculator`: NRT and arc-dpa from the recoils (`/strata/damage/`).
 * `RBSDetector`: RBS spectrum (`/strata/rbs/`).
 * `CrystalStructure` and `CrystalAxis`: built-in crystals and the continuum

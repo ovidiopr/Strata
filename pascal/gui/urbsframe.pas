@@ -13,7 +13,7 @@ interface
 uses
   Classes, SysUtils, Math, Forms, Controls, ExtCtrls, StdCtrls, Grids, Spin,
   CheckLst, Dialogs, Graphics, TAGraph, TASeries, uSciEdit,
-  uStrataApi, uStrataEngine, uStrataConfig, uStrataWidgets;
+  uStrataApi, uStrataEngine, uStrataConfig, uStrataWidgets, uKeptSeries;
 
 type
   TDoubleArray = array of Double;
@@ -81,6 +81,8 @@ type
     lblRBSAxis: TLabel;
     cbRBSAxis: TComboBox;
     btnRBSRefresh: TButton;
+    btnRBSKeep: TButton;
+    btnRBSClearKept: TButton;
     clbRBSPartials: TCheckListBox;
     chtRBS: TChart;
     lsRBSTotal: TLineSeries;
@@ -94,6 +96,8 @@ type
     procedure btnRBSMeasuredClick(Sender: TObject);
     procedure btnRBSFitClick(Sender: TObject);
     procedure btnRBSRefreshClick(Sender: TObject);
+    procedure btnRBSKeepClick(Sender: TObject);
+    procedure btnRBSClearKeptClick(Sender: TObject);
     procedure ComparisonChange(Sender: TObject);
     procedure clbRBSPartialsClickCheck(Sender: TObject);
   private
@@ -114,12 +118,23 @@ type
     FPartNames: TStringList;
     FHidden: TStringList;
     FPartSeries: array of TLineSeries;
+    // Kept copies of h1[80], read while the engine is idle, with their own bin edges in keV
+    FKept: TStrataKeptHistograms;
+    FKeptLo, FKeptHi: array of TDoubleArray;
+    FKeptSeries: TKeptSeries;
+    // How Redraw is drawing, for FillKept
+    FDrawByChannel: Boolean;
+    FDrawScale: Double;
+    FDrawC0, FDrawC1: Integer;
     function CalOffset: Double;
     function CalGain: Double;
     function Ions: Double;
     function MeasuredLoaded: Boolean;
     function MeasuredCounts: TDoubleArray;
     function Rebinned(const AY: array of Double; AChannel: Integer): Double;
+    function RebinnedOn(const ALo, AHi, AY: array of Double; AChannel: Integer): Double;
+    procedure ReadKept;
+    procedure FillKept(const ACopy: TStrataKeptHistogram; ASeries: TLineSeries);
     procedure LoadMeasured(const AFileName: String; AColumn: Integer);
     procedure ReadSimulation;
     procedure Redraw;
@@ -220,6 +235,8 @@ begin
   btnRBSFit.Enabled := MeasuredLoaded and (cbRBSAxis.ItemIndex = 1) and (not ARunning);
   cbRBSAxis.Enabled := True;
   btnRBSRefresh.Enabled := True;
+  btnRBSKeep.Enabled := not ARunning;
+  btnRBSClearKept.Enabled := not ARunning;
   clbRBSPartials.Enabled := True;
 end;
 
@@ -732,6 +749,7 @@ begin
   end
   else
   begin
+    ReadKept;
     h := FEngine.Histogram(kStrataH1RBSId, True);
     FH1Info := h;
     FH1InfoValid := True;
@@ -770,6 +788,12 @@ end;
 
 // Counts per ion that fall in one detector channel, from bins spread evenly in energy
 function TRBSFrame.Rebinned(const AY: array of Double; AChannel: Integer): Double;
+begin
+  Result := RebinnedOn(FSimLo, FSimHi, AY, AChannel);
+end;
+
+// The same, for bins with the edges given
+function TRBSFrame.RebinnedOn(const ALo, AHi, AY: array of Double; AChannel: Integer): Double;
 var
   lo, hi, a, b: Double;
   i: Integer;
@@ -777,13 +801,75 @@ begin
   Result := 0;
   lo := CalOffset + CalGain*AChannel;
   hi := lo + CalGain;
-  for i := 0 to High(AY) do
+  for i := 0 to Min(High(AY), Min(High(ALo), High(AHi))) do
   begin
-    if (FSimHi[i] <= lo) or (FSimLo[i] >= hi) or (FSimHi[i] <= FSimLo[i]) then Continue;
-    a := Max(lo, FSimLo[i]);
-    b := Min(hi, FSimHi[i]);
-    Result := Result + AY[i]*(b - a)/(FSimHi[i] - FSimLo[i]);
+    if (AHi[i] <= lo) or (ALo[i] >= hi) or (AHi[i] <= ALo[i]) then Continue;
+    a := Max(lo, ALo[i]);
+    b := Min(hi, AHi[i]);
+    Result := Result + AY[i]*(b - a)/(AHi[i] - ALo[i]);
   end;
+end;
+
+// The kept copies of h1[80], each with bin edges in keV from its own centres and unit
+procedure TRBSFrame.ReadKept;
+var
+  k, i, n: Integer;
+  toKeV, w, c: Double;
+begin
+  if (FEngine = nil) or (not FEngine.IsOpen) then
+  begin
+    FKept := nil;
+    Exit;
+  end;
+  FKept := KeptOf(FEngine.KeptHistograms, kStrataH1RBSId);
+  SetLength(FKeptLo, Length(FKept));
+  SetLength(FKeptHi, Length(FKept));
+  for k := 0 to High(FKept) do
+  begin
+    case FKept[k].XUnit of
+      'eV':  toKeV := 1e-3;
+      'MeV': toKeV := 1e3;
+      'GeV': toKeV := 1e6;
+    else
+      toKeV := 1;
+    end;
+    n := Length(FKept[k].X);
+    w := 0;
+    if n > 1 then w := FKept[k].X[1] - FKept[k].X[0];
+    SetLength(FKeptLo[k], n);
+    SetLength(FKeptHi[k], n);
+    for i := 0 to n - 1 do
+    begin
+      c := FKept[k].X[i];
+      if FKept[k].LogX then
+      begin
+        FKeptLo[k][i] := Power(10, c - 0.5*w)*toKeV;
+        FKeptHi[k][i] := Power(10, c + 0.5*w)*toKeV;
+      end
+      else
+      begin
+        FKeptLo[k][i] := (c - 0.5*w)*toKeV;
+        FKeptHi[k][i] := (c + 0.5*w)*toKeV;
+      end;
+    end;
+  end;
+end;
+
+// One kept copy, on the axis Redraw is drawing
+procedure TRBSFrame.FillKept(const ACopy: TStrataKeptHistogram; ASeries: TLineSeries);
+var
+  k, j, ch: Integer;
+begin
+  k := -1;
+  for j := 0 to High(FKept) do
+    if FKept[j].Index = ACopy.Index then k := j;
+  if (k < 0) or (k > High(FKeptLo)) then Exit;
+  if FDrawByChannel then
+    for ch := FDrawC0 to FDrawC1 do
+      ASeries.AddXY(ch, FDrawScale*RebinnedOn(FKeptLo[k], FKeptHi[k], ACopy.Y, ch))
+  else
+    for j := 0 to High(ACopy.Y) do
+      ASeries.AddXY(0.5*(FKeptLo[k][j] + FKeptHi[k][j]), ACopy.Y[j]);
 end;
 
 procedure TRBSFrame.Redraw;
@@ -842,6 +928,12 @@ begin
 
     lsRBSTotal.Clear;
     if Length(FSimTotal) > 0 then Fill(lsRBSTotal, FSimTotal);
+
+    FDrawByChannel := byChannel;
+    FDrawScale := scale;
+    FDrawC0 := c0;
+    FDrawC1 := c1;
+    ShowKept(chtRBS, FKeptSeries, FKept, @FillKept);
 
     // The same partial spectra as last time are refilled; otherwise their series are made again
     same := (Length(FPartSeries) = Length(FSimParts))
@@ -956,9 +1048,35 @@ begin
   FH1InfoValid := True;
 end;
 
+// A copy of h1[80] as the last run left it, drawn over the next runs
+procedure TRBSFrame.btnRBSKeepClick(Sender: TObject);
+var
+  copyName, err: String;
+begin
+  if (FEngine = nil) or (not FEngine.IsOpen) then Exit;
+  copyName := '';
+  if not InputQuery('Keep a copy', 'Name of the copy of the RBS spectrum (empty: run number):', copyName) then Exit;
+  if not FEngine.TryApply(KeepCommand(kStrataH1RBSId, copyName), err) then
+    MessageDlg('Strata', 'The spectrum was not kept: ' + err, mtWarning, [mbOK], 0);
+  ReadKept;
+  Redraw;
+end;
+
+procedure TRBSFrame.btnRBSClearKeptClick(Sender: TObject);
+var
+  err: String;
+begin
+  if (FEngine = nil) or (not FEngine.IsOpen) then Exit;
+  FEngine.TryApply(ClearKeptCommand(kStrataH1RBSId), err);
+  ReadKept;
+  Redraw;
+end;
+
 procedure TRBSFrame.Clear;
 begin
   FH1InfoValid := False;
+  // The copies lived in the engine, so they went with it
+  FKept := nil;
   SetLength(FSimLo, 0);
   SetLength(FSimHi, 0);
   SetLength(FSimTotal, 0);

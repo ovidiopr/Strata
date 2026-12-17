@@ -113,6 +113,17 @@ type
     Element: String;
   end;
 
+  // A copy of a histogram kept with /strata/analysis/h1/keep
+  TStrataKeptHistogram = record
+    Index, Id, RunId: Integer;
+    Label_, XUnit, Title, YAxisTitle: String;
+    LogX: Boolean;
+    Entries: Double;
+    X: array of Double;      // bin centres, as Geant4 holds them
+    Y: array of Double;      // bin heights
+  end;
+  TStrataKeptHistograms = array of TStrataKeptHistogram;
+
   { TStrataEngine }
 
   TStrataEngine = class
@@ -209,6 +220,8 @@ type
     function RBSPartialCount: Integer;
     function RBSPartial(AIndex: Integer): TStrataRBSPartial;
     function RBSPartialSpectrum(AIndex: Integer; var AHistogram: TStrataHistogram): Boolean;
+    // Every kept copy, with its points; these calls do not wait for a run to end
+    function KeptHistograms: TStrataKeptHistograms;
 
     property IsOpen: Boolean read GetOpen;
     property State: Integer read GetState;
@@ -961,6 +974,45 @@ begin
   AHistogram.NBins := n;
   AHistogram.Entries := entries;
   Result := True;
+end;
+
+function TStrataEngine.KeptHistograms: TStrataKeptHistograms;
+var
+  i, n, m, got: Integer;
+  info: TStrataKeptH1C;
+begin
+  Result := nil;
+  if (FSession = nil) or (strata_kept_h1_count = nil) then Exit;
+  n := strata_kept_h1_count(FSession);
+  if n <= 0 then Exit;
+  SetLength(Result, n);
+  got := 0;
+  for i := 0 to n - 1 do
+  begin
+    info := Default(TStrataKeptH1C);
+    if strata_get_kept_h1_info(FSession, i, @info) <> STRATA_OK then Continue;
+    if info.bins <= 0 then Continue;
+    with Result[got] do
+    begin
+      Index := i;
+      Id := info.id;
+      RunId := info.runId;
+      Label_ := BufToStr(info.label_);
+      XUnit := BufToStr(info.xUnit);
+      Title := BufToStr(info.title);
+      YAxisTitle := BufToStr(info.yAxisTitle);
+      LogX := info.logX <> 0;
+      Entries := info.entries;
+      SetLength(X, info.bins);
+      SetLength(Y, info.bins);
+      m := strata_get_kept_h1(FSession, i, @X[0], @Y[0], nil, info.bins);
+      if m < 0 then m := 0;
+      SetLength(X, m);
+      SetLength(Y, m);
+    end;
+    if Length(Result[got].X) > 0 then Inc(got);
+  end;
+  SetLength(Result, got);
 end;
 
 function TStrataEngine.RBSPartialCount: Integer;

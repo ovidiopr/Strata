@@ -88,6 +88,9 @@ enum Op : std::uint32_t {
     kBusy,
     kCommandStatus,
     kCommandWait,
+    kKeptH1Count,
+    kGetKeptH1Info,
+    kGetKeptH1,
     kOpCount
 };
 

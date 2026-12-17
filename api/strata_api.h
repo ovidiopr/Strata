@@ -177,6 +177,20 @@ typedef struct {
     char element[16];         // symbol, e.g. "Si"
 } StrataRBSPartialC;
 
+// One histogram kept with /strata/analysis/h1/keep
+typedef struct {
+    int    index;
+    int    id;                // the histogram it is a copy of
+    int    runId;             // the run it came from
+    int    bins;
+    int    logX;              // 1 if the centres are log10 of the x value
+    double entries;
+    char   label[64];
+    char   xUnit[16];         // e.g. "keV"
+    char   title[256];
+    char   yAxisTitle[128];
+} StrataKeptH1C;
+
 // One Geant4 dataset, as Geant4 itself resolves it
 typedef struct {
     char variable[32];        // e.g. "G4LEDATA"
@@ -195,7 +209,8 @@ typedef enum {
     STRATA_SIZE_DATASET       = 5,
     STRATA_SIZE_MATERIAL_INFO = 6,
     STRATA_SIZE_ELEMENT_FRACTION = 7,
-    STRATA_SIZE_RBS_PARTIAL   = 8
+    STRATA_SIZE_RBS_PARTIAL   = 8,
+    STRATA_SIZE_KEPT_H1       = 9
 } StrataStructId;
 
 // sizeof() the struct named by a StrataStructId, or STRATA_ERR_RANGE
@@ -415,6 +430,16 @@ STRATA_API int STRATA_CALL strata_get_rbs_partial(StrataSession* s, int index,
                                                   double* centres, double* heights,
                                                   double* errors, int maxBins,
                                                   double* entries);
+
+// Histograms kept with /strata/analysis/h1/keep, for this session only
+STRATA_API int STRATA_CALL strata_kept_h1_count(StrataSession* s);
+STRATA_API int STRATA_CALL strata_get_kept_h1_info(StrataSession* s, int index,
+                                                   StrataKeptH1C* out);
+
+// Points of one kept copy, as strata_get_h1_data() gave them for its run
+STRATA_API int STRATA_CALL strata_get_kept_h1(StrataSession* s, int index,
+                                              double* centres, double* heights,
+                                              double* errors, int maxBins);
 
 // Errors
 STRATA_API const char* STRATA_CALL strata_last_error(StrataSession* s);

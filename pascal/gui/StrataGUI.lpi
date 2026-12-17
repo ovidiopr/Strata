@@ -221,6 +221,11 @@
         <ResourceBaseClass Value="Form"/>
         <UnitName Value="uCrystalDlg"/>
       </Unit>
+      <Unit>
+        <Filename Value="ukeptseries.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="uKeptSeries"/>
+      </Unit>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

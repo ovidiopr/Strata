@@ -334,6 +334,22 @@ neutrons, and 24 and 25 counted every transmitted particle.
 dN/dOmega and dE/dOmega are per steradian, whatever the unit of the angle
 axis.
 
+**Keeping a histogram across runs.** Each run starts its histograms from
+zero. To compare runs of one session (aligned and random RBS, a crystal
+before and after an irradiation), keep a copy after each:
+
+```
+/strata/analysis/h1/keep <id> [label]   # a copy of h1[id] as the last run left it
+/strata/analysis/h1/clearKept [id]      # remove the copies of h1[id], or all of them
+```
+
+The label is one word or in quotes; without one the copy is named after the
+run (`run 2`). A copy with the same id and label replaces the old one. Each
+copy is also written beside the analysis output as
+`<file>_h1_<id>_<label>.txt` (x, height, error). The window draws the
+copies over the same histogram of later runs. Copies last until they are
+cleared or the engine stops, and are not saved in configurations.
+
 **When a histogram stays empty or flat.** Each histogram collects only what
 the run produces:
 

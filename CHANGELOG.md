@@ -28,6 +28,17 @@ Changes
   meant electrons or ions (for example the backscattered electrons of
   `hunger.mac` are now h1[106]), and the configurations run on 4 threads.
 
+### Keeping histograms across runs
+
+* `/strata/analysis/h1/keep <id> [label]` keeps a copy of a histogram as
+  the last run left it, and `/strata/analysis/h1/clearKept [id]` removes
+  copies. The Histograms and RBS tabs draw the copies over the same
+  histogram of later runs, with **Keep copy** and **Clear copies** buttons,
+  and **Export CSV** adds them as columns. Each copy is also written as
+  `<file>_h1_<id>_<label>.txt`. Copies last for the session.
+* `rbsc_quartz.mac` and `rbsc_damage.mac` keep their aligned, random and
+  damaged spectra this way.
+
 ### Code
 
 * The C++ sources are in one folder per module (`run`, `geometry`,

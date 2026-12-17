@@ -1473,6 +1473,33 @@ object PanelsFrame: TPanelsFrame
           Caption = 'may be changed between runs'
           ParentColor = False
         end
+        object btnH1Keep: TSpeedButton
+          AnchorSideLeft.Control = lblH1Hint
+          AnchorSideLeft.Side = asrBottom
+          AnchorSideTop.Control = btnH1Off
+          AnchorSideTop.Side = asrCenter
+          Left = 905
+          Height = 25
+          Top = 6
+          Width = 80
+          Action = actKeepHistogram
+          AutoSize = True
+          BorderSpacing.Left = 14
+          BorderSpacing.Around = 6
+        end
+        object btnH1ClearKept: TSpeedButton
+          AnchorSideLeft.Control = btnH1Keep
+          AnchorSideLeft.Side = asrBottom
+          AnchorSideTop.Control = btnH1Off
+          AnchorSideTop.Side = asrCenter
+          Left = 991
+          Height = 25
+          Top = 6
+          Width = 90
+          Action = actClearKeptHistogram
+          AutoSize = True
+          BorderSpacing.Around = 6
+        end
         object chbH1Log: TCheckBox
           AnchorSideLeft.Control = seH1Max
           AnchorSideLeft.Side = asrBottom
@@ -2929,6 +2956,18 @@ object PanelsFrame: TPanelsFrame
       Hint = 'Export all histograms|Export every active histogram to its own CSV file'
       ImageIndex = 43
       OnExecute = actExportAllHistogramsExecute
+    end
+    object actKeepHistogram: TAction
+      Category = 'Histograms'
+      Caption = 'Keep copy'
+      Hint = 'Keep a copy|Keep a copy of this histogram as the last run left it, to draw it over the next runs'
+      OnExecute = actKeepHistogramExecute
+    end
+    object actClearKeptHistogram: TAction
+      Category = 'Histograms'
+      Caption = 'Clear copies'
+      Hint = 'Clear copies|Remove the kept copies of this histogram'
+      OnExecute = actClearKeptHistogramExecute
     end
   end
   object StrataTableDlg: TSciPeriodicTableDlg

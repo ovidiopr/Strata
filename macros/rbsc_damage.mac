@@ -45,11 +45,14 @@
 /strata/geometry/crystalOrientation 0 0 0 deg
 /analysis/setFileName virgin_aligned
 /run/beamOn 2000
+# keep each RBS spectrum, so that the window draws the three together
+/strata/analysis/h1/keep 80 virgin
 #
 # 2. Random: the axis tilted 5 degrees away from the beam
 /strata/geometry/crystalOrientation 0 5 0 deg
 /analysis/setFileName random
 /run/beamOn 2000
+/strata/analysis/h1/keep 80 random
 #
 # 3. The irradiation: 100 keV Si ions. Heavy ions are never channeled, so
 # the orientation does not matter here. The NRT dpa per unit fluence goes
@@ -79,3 +82,4 @@
 /strata/geometry/crystalOrientation 0 0 0 deg
 /analysis/setFileName damaged_aligned
 /run/beamOn 2000
+/strata/analysis/h1/keep 80 damaged

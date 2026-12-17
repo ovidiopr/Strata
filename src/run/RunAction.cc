@@ -52,6 +52,7 @@
 #include "rbs/RBSDetector.hh"
 #include "source/PrimaryGeneratorAction.hh"
 #include "analysis/HistoManager.hh"
+#include "analysis/KeptHistograms.hh"
 #include "run/StrataResults.hh"
 #include "run/Run.hh"
 
@@ -111,6 +112,9 @@ RunAction::RunAction(DetectorConstruction* det, PrimaryGeneratorAction* kin)
 
     // Create messenger
     fRunMessenger = new RunActionMessenger(this);
+
+    // The kept copies are taken from the merged histograms, which only the master has
+    if (G4Threading::IsMasterThread()) fKeptMessenger = new KeptHistogramsMessenger();
 }
 
 //==============================================================================
@@ -126,6 +130,7 @@ RunAction::~RunAction() {
     if (fCascFile.is_open()) fCascFile.close();
 
     delete fRunMessenger;
+    delete fKeptMessenger;
 }
 
 //==============================================================================

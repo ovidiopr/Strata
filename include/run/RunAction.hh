@@ -41,6 +41,7 @@
 
 class Run;
 class RunActionMessenger;
+class KeptHistogramsMessenger;
 class DetectorConstruction;
 class PrimaryGeneratorAction;
 class HistoManager;
@@ -89,6 +90,7 @@ private:
     HistoManager* fHistoManager;
 
     RunActionMessenger* fRunMessenger;
+    KeptHistogramsMessenger* fKeptMessenger = nullptr;   // master only
 
     /// Did OpenFile() succeed for this run?  Geant4 only warns when it
     /// cannot create the analysis file and then crashes inside Write(),

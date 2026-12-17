@@ -147,6 +147,13 @@ the output name, or the configuration's name when the output name is empty
 or still `strata`. The macro editor's **Histograms** tab does the same, with
 the macro's `/analysis/setFileName` and the macro's name.
 
+**Keep copy** keeps the spectrum shown as the last run left it, under a name
+you give, and the chart draws it over the same spectrum of the next runs;
+**Clear copies** removes the copies of that spectrum. They are
+`/strata/analysis/h1/keep` and `clearKept` (see *Histograms* in
+[commands.md](commands.md)). **Export CSV** adds the copies as columns when
+they have the same bins as the last run.
+
 A spectrum that is switched on can still be drawn flat: either the quantity
 is zero for the physics chosen, or every value fell outside the range and
 went to the underflow and overflow bins. The status line says which. See
@@ -186,7 +193,10 @@ The chart shows the simulation per incident ion against energy, or, with a
 measurement and the **Channel** axis, both in counts per channel. The list
 beside it shows or hides the total and each partial spectrum (one per layer
 and element). The chart follows a running simulation and is
-redrawn at the end of the run; **Refresh** reads it again.
+redrawn at the end of the run; **Refresh** reads it again. **Keep copy**
+and **Clear copies** keep the spectrum of the last run, to draw it with the
+next ones, as on the Histograms tab; with the **Channel** axis each copy is
+rebinned onto the channels like the simulation.
 
 The detector settings go to the engine with the physics. The comparison is
 kept only in the configuration file, not in macros.

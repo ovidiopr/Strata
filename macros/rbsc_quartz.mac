@@ -49,9 +49,12 @@
 /strata/geometry/crystalOrientation 0 0 0 deg
 /analysis/setFileName quartz_aligned
 /run/beamOn 5000
+# keep it, so that the window draws it with the random spectrum
+/strata/analysis/h1/keep 80 aligned
 #
 # Random: the axis tilted 5 degrees away from the beam
 # (the orientation can change between runs, the crystal cannot)
 /strata/geometry/crystalOrientation 0 5 0 deg
 /analysis/setFileName quartz_random
 /run/beamOn 5000
+/strata/analysis/h1/keep 80 random

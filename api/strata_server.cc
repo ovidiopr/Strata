@@ -386,6 +386,34 @@ void Dispatch(std::uint32_t op, Reader& in, Writer& out) {
         break;
     }
 
+    case kKeptH1Count: out.I32(strata_kept_h1_count(gSession)); break;
+
+    case kGetKeptH1Info: {
+        const int index = in.I32();
+        const bool want = in.I32() != 0;
+        StrataKeptH1C k{};
+        const int rc = strata_get_kept_h1_info(gSession, index, want ? &k : nullptr);
+        out.I32(rc);
+        if (want) out.Raw(&k, sizeof(k));
+        break;
+    }
+
+    case kGetKeptH1: {
+        const int index = in.I32();
+        const int maxBins = in.I32();
+        const std::size_t cap = maxBins > 0 ? static_cast<std::size_t>(maxBins) : 1;
+        std::vector<double> c(cap), h(cap), e(cap);
+        const int rc = strata_get_kept_h1(gSession, index, c.data(), h.data(), e.data(), maxBins);
+        out.I32(rc);
+        if (rc > 0) {
+            const std::size_t n = sizeof(double)*static_cast<std::size_t>(rc);
+            out.Raw(c.data(), n);
+            out.Raw(h.data(), n);
+            out.Raw(e.data(), n);
+        }
+        break;
+    }
+
     case kLastError:       out.Str(strata_last_error(gSession)); break;
 
     case kExitProcess:

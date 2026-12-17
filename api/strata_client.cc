@@ -729,6 +729,35 @@ extern "C" int strata_get_rbs_partial(StrataSession* s, int index, double* centr
 
 //==============================================================================
 
+extern "C" int strata_kept_h1_count(StrataSession* s) {
+    if (!Valid(s)) return STRATA_ERR_HANDLE;
+    return CallInt(kKeptH1Count, Writer());
+}
+
+extern "C" int strata_get_kept_h1_info(StrataSession* s, int index, StrataKeptH1C* out) {
+    if (!Valid(s)) return STRATA_ERR_HANDLE;
+    Writer w;
+    w.I32(index);
+    return CallStruct(kGetKeptH1Info, w, out, sizeof(*out));
+}
+
+extern "C" int strata_get_kept_h1(StrataSession* s, int index, double* centres,
+                                  double* heights, double* errors, int maxBins) {
+    if (!Valid(s)) return STRATA_ERR_HANDLE;
+
+    Writer w;
+    w.I32(index);
+    w.I32(maxBins);
+    std::vector<unsigned char> reply;
+    if (!Call(kGetKeptH1, w, reply)) return STRATA_ERR_STATE;
+
+    Reader in(reply.data(), reply.size());
+    const int rc = in.I32();
+    return ReadBins(in, rc, centres, heights, errors, maxBins);
+}
+
+//==============================================================================
+
 extern "C" const char* strata_last_error(StrataSession* s) {
     static std::string value;
     if (gChild == kNoProcess) {

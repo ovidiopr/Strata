@@ -19,7 +19,7 @@ uses
   ImgList, uSciEdit, uSciPeriodicTableDlg, uStrataConfig, DividerBevel,
   BCTrackbarUpdown, uStrataApi, uStrataEngine, uStrataApp, uUnitParser,
   uSciGrid, uMaterials, uStrataWidgets, uResultsFrame, uRBSFrame, TAGraph, TASeries, FileUtil,
-  SynEdit, uStrataCommands, uStrataMacroAssist;
+  SynEdit, uStrataCommands, uStrataMacroAssist, uKeptSeries;
 
 type
   // A yes/no question the window answers
@@ -220,12 +220,16 @@ type
     actActivateHistogram: TAction;
     actDeactivateHistogram: TAction;
     actExportHistogram: TAction;
+    actKeepHistogram: TAction;
+    actClearKeptHistogram: TAction;
     actExportAllHistograms: TAction;
     actRefreshHistograms: TAction;
     btnExportHistogram: TSpeedButton;
     btnExportAllHistograms: TSpeedButton;
     btnH1Apply: TSpeedButton;
     btnH1Off: TSpeedButton;
+    btnH1Keep: TSpeedButton;
+    btnH1ClearKept: TSpeedButton;
     btnRefreshHistograms: TSpeedButton;
     chbH1Log: TCheckBox;
     chkOnlyActiveHistograms: TCheckBox;
@@ -247,6 +251,8 @@ type
     procedure actActivateHistogramExecute(Sender: TObject);
     procedure actDeactivateHistogramExecute(Sender: TObject);
     procedure actExportHistogramExecute(Sender: TObject);
+    procedure actKeepHistogramExecute(Sender: TObject);
+    procedure actClearKeptHistogramExecute(Sender: TObject);
     procedure actExportAllHistogramsExecute(Sender: TObject);
     procedure actRefreshHistogramsExecute(Sender: TObject);
     procedure lbHistogramSelectionChange(Sender: TObject; User: boolean);
@@ -311,6 +317,9 @@ type
     FHistogramActive: array of Boolean;
     // What each spectrum is, indexed by id and read while the engine could still answer
     FHistogramCache: array of TStrataHistogram;
+    // Copies kept with /strata/analysis/h1/keep, read while the engine is idle
+    FKept: TStrataKeptHistograms;
+    FKeptSeries: TKeptSeries;
     FLivePolls: Integer;             // so the chart is redrawn every other poll
     FH1Units: TStringList;           // unit last applied, per histogram id
     FH1Fcns: TStringList;            // binning function, per histogram id
@@ -896,6 +905,8 @@ begin
   actRefreshHistograms.Enabled := ready and (not running);
   actExportHistogram.Enabled := ready and (not running);
   actExportAllHistograms.Enabled := ready and (not running);
+  actKeepHistogram.Enabled := ready and (not running);
+  actClearKeptHistogram.Enabled := ready and (not running);
 
   // The command box
   actSendCommand.Enabled := open and (not running);
@@ -3642,6 +3653,12 @@ var
   why: String;
 begin
   chtHistogramSeries.Clear;
+  // The copies are read only while the engine is idle; during a run the last ones read are drawn
+  if (FEngine <> nil) and FEngine.IsOpen and (not RunningOrAborting) then
+    FKept := FEngine.KeptHistograms;
+  ShowKept(chtHistogram, FKeptSeries, KeptOf(FKept, AId), nil);
+  chtHistogram.Legend.Visible := Length(FKeptSeries) > 0;
+  chtHistogramSeries.Title := 'last run';
   if AId < 0 then Exit;
 
   DoStage(Format('reading histogram %d', [AId]));
@@ -3832,8 +3849,40 @@ begin
   if OutputFolder <> '' then dlgExportHistogram.InitialDir := OutputFolder;
   Result := dlgExportHistogram.Execute;
   if not Result then Exit;
-  WriteHistogramCSV(AHistogram, dlgExportHistogram.FileName);
+  WriteHistogramCSV(AHistogram, dlgExportHistogram.FileName, KeptOf(FKept, AHistogram.Id));
   DoStatus('exported ' + dlgExportHistogram.FileName);
+end;
+
+// A copy of the selected histogram as the last run left it, drawn over the next runs
+procedure TPanelsFrame.actKeepHistogramExecute(Sender: TObject);
+var
+  id: Integer;
+  copyName, err: String;
+begin
+  id := CurrentHistogramId;
+  if id < 0 then Exit;
+  copyName := '';
+  if not InputQuery('Keep a copy', Format('Name of the copy of h1[%d] (empty: run number):', [id]), copyName) then Exit;
+  if FEngine.TryApply(KeepCommand(id, copyName), err) then
+    DoStatus(Format('h1[%d] kept', [id]))
+  else
+  begin
+    DoStatus(Format('h1[%d] not kept: %s', [id, err]));
+    DoLog(err);
+  end;
+  ShowHistogram(id);
+end;
+
+procedure TPanelsFrame.actClearKeptHistogramExecute(Sender: TObject);
+var
+  id: Integer;
+  err: String;
+begin
+  id := CurrentHistogramId;
+  if id < 0 then Exit;
+  if not FEngine.TryApply(ClearKeptCommand(id), err) then DoLog(err);
+  ShowHistogram(id);
+  DoStatus(Format('kept copies of h1[%d] removed', [id]));
 end;
 
 procedure TPanelsFrame.actExportHistogramExecute(Sender: TObject);

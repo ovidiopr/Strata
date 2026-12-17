@@ -874,6 +874,42 @@ object RBSFrame: TRBSFrame
         TabOrder = 1
         OnClick = btnRBSRefreshClick
       end
+      object btnRBSKeep: TButton
+        AnchorSideLeft.Control = btnRBSRefresh
+        AnchorSideLeft.Side = asrBottom
+        AnchorSideTop.Control = btnRBSRefresh
+        AnchorSideTop.Side = asrCenter
+        Left = 263
+        Height = 26
+        Top = 4
+        Width = 80
+        AutoSize = True
+        BorderSpacing.Around = 4
+        Caption = 'Keep copy'
+        Hint = 'Keep a copy of this spectrum as the last run left it, to draw it over the next runs'
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 2
+        OnClick = btnRBSKeepClick
+      end
+      object btnRBSClearKept: TButton
+        AnchorSideLeft.Control = btnRBSKeep
+        AnchorSideLeft.Side = asrBottom
+        AnchorSideTop.Control = btnRBSRefresh
+        AnchorSideTop.Side = asrCenter
+        Left = 347
+        Height = 26
+        Top = 4
+        Width = 90
+        AutoSize = True
+        BorderSpacing.Around = 4
+        Caption = 'Clear copies'
+        Hint = 'Remove the kept copies of the RBS spectrum'
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 3
+        OnClick = btnRBSClearKeptClick
+      end
     end
     object clbRBSPartials: TCheckListBox
       Left = 487

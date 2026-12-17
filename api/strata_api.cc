@@ -35,6 +35,7 @@
 #include "G4Version.hh"
 #include "G4SystemOfUnits.hh"
 #include "analysis/HistoManager.hh"
+#include "analysis/KeptHistograms.hh"
 #include "G4EnvironmentUtils.hh"
 #include "G4VSteppingVerbose.hh"
 #include "G4AnalysisManager.hh"
@@ -392,6 +393,7 @@ extern "C" int strata_struct_size(int which) {
         case STRATA_SIZE_MATERIAL_INFO: return static_cast<int>(sizeof(StrataMaterialInfoC));
         case STRATA_SIZE_ELEMENT_FRACTION: return static_cast<int>(sizeof(StrataElementFractionC));
         case STRATA_SIZE_RBS_PARTIAL:  return static_cast<int>(sizeof(StrataRBSPartialC));
+        case STRATA_SIZE_KEPT_H1:      return static_cast<int>(sizeof(StrataKeptH1C));
         default:                       return STRATA_ERR_RANGE;
     }
 }
@@ -1440,6 +1442,50 @@ extern "C" int strata_get_rbs_partial(StrataSession* s, int index, double* centr
     if (index >= strata_rbs_partial_count(s)) return STRATA_ERR_RANGE;
     return StrataResultStore::Instance().ReadH1(kStrataRBSPartialBase + index, centres,
                                                 heights, errors, maxBins, entries);
+}
+
+//==============================================================================
+// Kept histograms
+//==============================================================================
+
+// No Post in these either: the store has its own lock, so they answer during a run
+extern "C" int strata_kept_h1_count(StrataSession* s) {
+    if (!Valid(s)) return STRATA_ERR_HANDLE;
+    return KeptHistograms::Instance().Count();
+}
+
+extern "C" int strata_get_kept_h1_info(StrataSession* s, int index, StrataKeptH1C* out) {
+    if (!Valid(s)) return STRATA_ERR_HANDLE;
+    if (out == nullptr) return STRATA_ERR_RANGE;
+    KeptH1 k;
+    if (!KeptHistograms::Instance().Get(index, k)) return STRATA_ERR_RANGE;
+    *out = StrataKeptH1C{};
+    out->index = index;
+    out->id = k.id;
+    out->runId = k.runId;
+    out->bins = static_cast<int>(k.centres.size());
+    out->logX = k.logX ? 1 : 0;
+    out->entries = k.entries;
+    CopyOut(k.label, out->label, sizeof(out->label));
+    CopyOut(k.xUnit, out->xUnit, sizeof(out->xUnit));
+    CopyOut(k.title, out->title, sizeof(out->title));
+    CopyOut(k.yLabel, out->yAxisTitle, sizeof(out->yAxisTitle));
+    return STRATA_OK;
+}
+
+extern "C" int strata_get_kept_h1(StrataSession* s, int index, double* centres,
+                                  double* heights, double* errors, int maxBins) {
+    if (!Valid(s)) return STRATA_ERR_HANDLE;
+    if (centres == nullptr || heights == nullptr || maxBins <= 0) return STRATA_ERR_RANGE;
+    KeptH1 k;
+    if (!KeptHistograms::Instance().Get(index, k)) return STRATA_ERR_RANGE;
+    const int n = std::min(static_cast<int>(k.centres.size()), maxBins);
+    for (int i = 0; i < n; ++i) {
+        centres[i] = k.centres[static_cast<std::size_t>(i)];
+        heights[i] = k.heights[static_cast<std::size_t>(i)];
+        if (errors != nullptr) errors[i] = k.errors[static_cast<std::size_t>(i)];
+    }
+    return n;
 }
 
 //==============================================================================
