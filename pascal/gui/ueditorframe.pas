@@ -16,7 +16,8 @@ uses
   ComCtrls, ActnList, StdActns, Buttons, ImgList, SynEdit, TAGraph, TASeries,
   uStrataApi, uStrataEngine, uStrataApp, uStrataMacro, SynEditMiscClasses,
   SynEditTypes, SynEditKeyCmds, SynCompletion, LCLType, uStrataCommands,
-  uSynStrataMacro, uStrataWidgets, uResultsFrame, uStrataMacroAssist, uStrataConfig;
+  uSynStrataMacro, uStrataWidgets, uResultsFrame, uStrataMacroAssist, uStrataConfig,
+  uKeptSeries;
 
 type
   // Starts an engine of its own for a run, False when it could not
@@ -97,6 +98,8 @@ type
     FStopLine: Integer;              // stop before reaching this line, 0 never
     FHistogramIds: array of Integer; // what the list shows
     FHistogramCache: array of TStrataHistogram;  // their descriptions
+    FKept: TStrataKeptHistograms;  // copies kept by the macro, read while the engine is idle
+    FKeptSeries: TKeptSeries;
     FLivePolls: Integer;
     FOnStatus: TStrataNotify;
     FOnLog: TStrataNotify;
@@ -959,6 +962,8 @@ procedure TEditorFrame.FinishRun(const AText: String);
 begin
   FBusy := False;
   FPaused := False;
+  // A copy kept after the last run is drawn only from here
+  if (FEngine <> nil) and FEngine.IsOpen then ShowHistogram;
   if FPauseLine > 0 then
   begin
     FPauseLine := 0;
@@ -1033,12 +1038,20 @@ var
   i, k: Integer;
 begin
   chtEdHistogramSeries.Clear;
+  chtEdHistogramSeries.Title := 'last run';
   k := lbEdHistograms.ItemIndex;
+  if (FEngine <> nil) and FEngine.IsOpen
+     and not (FEngine.State in [STRATA_STATE_RUNNING, STRATA_STATE_ABORTING]) then
+    FKept := FEngine.KeptHistograms;
   if (k < 0) or (k > High(FHistogramIds)) then
   begin
+    ShowKept(chtEdHistogram, FKeptSeries, nil, nil);
+    chtEdHistogram.Legend.Visible := False;
     chtEdHistogram.Title.Text.Text := 'Histogram';
     Exit;
   end;
+  ShowKept(chtEdHistogram, FKeptSeries, KeptOf(FKept, FHistogramIds[k]), nil);
+  chtEdHistogram.Legend.Visible := Length(FKeptSeries) > 0;
   if FEngine.State in [STRATA_STATE_RUNNING, STRATA_STATE_ABORTING] then
   begin
     h := FHistogramCache[k];
@@ -1116,7 +1129,7 @@ begin
     dlgEdExportHistogram.InitialDir := ExtractFileDir(FFileName);
   Result := dlgEdExportHistogram.Execute;
   if not Result then Exit;
-  WriteHistogramCSV(AHistogram, dlgEdExportHistogram.FileName);
+  WriteHistogramCSV(AHistogram, dlgEdExportHistogram.FileName, KeptOf(FKept, AHistogram.Id));
   DoStatus('exported ' + dlgEdExportHistogram.FileName);
 end;
 
