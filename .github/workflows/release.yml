@@ -30,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-24.04
+          - os: ubuntu-latest
             artifact_name: Strata-Debian
             pattern: "*.deb"
             G4_PLATFORM: linux-amd64
@@ -86,6 +86,13 @@ jobs:
     # ==========================================
     # 1. Native Lazarus Installation
     # ==========================================
+
+    # The runner image lists Microsoft's package repository, which now refuses apt; Strata needs nothing from it
+    - name: Remove the Microsoft package list (Linux)
+      if: runner.os == 'Linux'
+      run: |
+        grep -rl packages.microsoft.com /etc/apt/sources.list.d/ 2>/dev/null | xargs -r sudo rm -f
+        ls /etc/apt/sources.list.d/
 
     - name: Install Lazarus (Ubuntu, Raspberry Pi)
       if: runner.os == 'Linux'
