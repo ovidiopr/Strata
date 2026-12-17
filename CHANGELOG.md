@@ -1,7 +1,7 @@
 Changes
 =======
 
-## 1.3.0 (unreleased)
+## 1.3.0 (2026-12-17)
 
 ### Histograms by particle
 
