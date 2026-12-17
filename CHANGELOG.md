@@ -1,6 +1,8 @@
 Changes
 =======
 
+## 1.3.0 (unreleased)
+
 ## 1.2.0 (2026-12)
 
 Needs Geant4 11.4.3.

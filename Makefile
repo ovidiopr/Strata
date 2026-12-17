@@ -16,7 +16,7 @@
 #=============================================================================
 
 APP            := Strata
-VERSION        ?= 1.2.0
+VERSION        ?= 1.3.0
 PKGROOT        := strata_$(VERSION)
 
 UNAME_S        := $(shell uname -s)
