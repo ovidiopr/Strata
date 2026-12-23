@@ -103,8 +103,11 @@ Strata (Geant4 UI, macros)                StrataGUI (Lazarus)
   mode: `TPanelsFrame` (set-up pages, `.scf` document) and `TEditorFrame`
   (macro editor, `.mac` document).
 
-The panels hold no state of their own: Apply turns widgets into UI commands
-and the pages are refilled from what the engine reports.
+The panels hold no state of their own: Apply, Initialize and Beam on turn
+widgets into UI commands and the pages are refilled from what the engine
+reports. Beam on sends a block of commands (`TSentBlock`) only if it differs
+from the last one sent, so a command typed by hand stays in force until its
+page changes.
 
 ## Adding a command
 

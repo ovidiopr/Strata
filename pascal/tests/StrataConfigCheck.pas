@@ -924,6 +924,16 @@ begin
       macro.IndexOf('/strata/stack/killSecondaries 2') > 0);
     Check('and puts the step limit after /run/initialize',
       macro.IndexOf('/strata/stepMax 10 nm') > macro.IndexOf('/run/initialize'));
+    macro.Add('/strata/stepMax 0 nm');
+    macro.SaveToFile(macFile + '.off');
+    back := TStrataConfig.Create;
+    try
+      back.LoadFromMacro(macFile + '.off', unknown);
+      Check('a step limit of zero is no limit', not back.StepMaxOn);
+      DeleteFile(macFile + '.off');
+    finally
+      back.Free;
+    end;
     back := TStrataConfig.Create;
     try
       recognised := back.LoadFromMacro(macFile, unknown);

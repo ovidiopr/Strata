@@ -215,7 +215,7 @@ Production cuts and step limits:
 ```
 /run/setCut 1 um
 /run/setCutForAGivenParticle gamma 0.5 um
-/strata/stepMax 10 nm
+/strata/stepMax 10 nm                 # 0 nm removes the limit
 /strata/stack/killSecondaries 1       # 0 track, 1 kill and record, 2 kill
 ```
 

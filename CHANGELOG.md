@@ -54,6 +54,15 @@ Changes
   than 100 nm without a limit. Aligned spectra had a surface peak of that
   thickness, and without a limit the aligned yield and energy loss were far
   too high (minimum yield of Si<100> 40 % against 3 %).
+* **Beam on sends what has changed.** In the window, a new beam, material,
+  crystal orientation or field was used only after its Apply button, and new
+  seeds not until the next session. Production cuts were not sent after
+  Initialize, a step limit or kill-secondaries choice could not be taken
+  back, and a beam size or field could not be set to zero without a new
+  session. All of it goes to the engine with Beam on now; the Apply buttons
+  still work, and a value that cannot be read stops the run. A command typed
+  by hand stays in force until its page changes.
+* `/strata/stepMax 0 nm` removes the step limit.
 
 ## 1.3.0 (2026-12-17)
 

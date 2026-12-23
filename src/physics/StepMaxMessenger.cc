@@ -41,8 +41,9 @@ StepMaxMessenger::StepMaxMessenger(StepMax* stepM)
         : G4UImessenger(), fStepMax(stepM), fStepMaxCmd(nullptr) {
     fStepMaxCmd = new G4UIcmdWithADoubleAndUnit("/strata/stepMax", this);
     fStepMaxCmd->SetGuidance("Set max allowed step length.");
+    fStepMaxCmd->SetGuidance("  0 removes the limit.");
     fStepMaxCmd->SetParameterName("mxStep", false);
-    fStepMaxCmd->SetRange("mxStep>0.");
+    fStepMaxCmd->SetRange("mxStep>=0.");
     fStepMaxCmd->SetUnitCategory("Length");
 }
 

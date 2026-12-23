@@ -1,10 +1,10 @@
 {==============================================================================
   uPanelsFrame.pas: the set-up pages and the .scf document behind them.
 
-  Geometry, beam and physics panels do not hold state of their own: pressing
-  Apply translates the widgets into Geant4 UI commands, and the geometry
-  page is then refilled from what the backend actually built.  That way the
-  window can never drift out of step with the simulation.
+  Geometry, beam and physics panels do not hold state of their own: Apply,
+  Initialize and Beam on translate the widgets into Geant4 UI commands, and the
+  geometry page is then refilled from what the backend actually built.  That
+  way the window can never drift out of step with the simulation.
 ==============================================================================}
 
 unit uPanelsFrame;
@@ -22,6 +22,9 @@ uses
   SynEdit, uStrataCommands, uStrataMacroAssist, uKeptSeries;
 
 type
+  // The blocks of commands Beam on sends again when the pages have changed
+  TSentBlock = (sbBeam, sbTarget, sbCuts, sbStepLimit, sbStacking, sbBField, sbEField, sbRandom);
+
   // A yes/no question the window answers
   TStrataQuery = function: Boolean of object;
 
@@ -349,6 +352,10 @@ type
     FCommandTree: TStrataCommandTree; // the macro editor's, not owned
     FStartSent: Boolean;             // the start box has run in this engine
     FViewedMaterial: String;         // shown read-only, it has no recipe here
+    // What the engine was last sent, or its default; a command typed by hand
+    // stays in force until its page changes
+    FSent: array[TSentBlock] of String;
+    FBeamSizeSent: Boolean;          // a beam size has been sent to this engine
 
     // One value-and-unit editor per quantity column, created on first use
     FLayerThicknessEditor: TSciGridEditor;
@@ -384,7 +391,23 @@ type
     procedure ApplyDamage;
     procedure DamageFromGrid;
     procedure RefreshDamageGrid;
-    procedure ApplyRunOptions(AIdleOnly: Boolean);
+    procedure ForgetSent;
+    function SendBlock(ABlock: TSentBlock; ALines: TStringList; AAlways: Boolean = False): Boolean;
+    procedure SendCuts;
+    procedure SendTrackLimits;
+    procedure SendBeam(AAlways: Boolean = False);
+    procedure SendFields;
+    procedure SendTarget;
+    procedure AddMaterialCommands(ALines: TStrings);
+    procedure AddOrientationCommands(ALines: TStrings);
+    function TargetText: String;
+    procedure SendBField(AAlways: Boolean = False);
+    procedure SendEField(AAlways: Boolean = False);
+    function BeamProblem: String;
+    function BFieldProblem: String;
+    function EFieldProblem: String;
+    function SettingsAccepted: Boolean;
+    procedure ApplyDeexcitation;
     function ParticleCutEdit(AIndex: Integer): TSciEdit;
     procedure AdoptConfigFile(const AFileName: String);
     procedure MarkConfigSaved;
@@ -397,7 +420,7 @@ type
     procedure RefreshGeometryGrid;
     procedure SetVoxelCount(ACount: Integer);
     procedure RefreshVoxelGrid;
-    procedure ApplyRandomSetup;
+    procedure ApplyRandomSetup(AAlways: Boolean = True);
     procedure ApplyTrackFiles;
     function SavingTracks: Boolean;
     function TrackOutputAccepted: Boolean;
@@ -486,6 +509,10 @@ uses
   Math, uStrataMacro, uCrystalDlg;
 
 const
+  // How a field is switched off
+  kNoBField = '/strata/BField/setValue 0 0 0 tesla';
+  kNoEField = '/strata/EField/setValue 0 0 0 volt/m';
+
   // The steppers EFieldSetup knows, in its own numbering
   kEFieldSteppers: array[0..5] of record
     Number: Integer;
@@ -965,6 +992,7 @@ procedure TPanelsFrame.EngineStarting;
 begin
   FPhysicsApplied := False;
   FStartSent := False;
+  ForgetSent;
 end;
 
 procedure TPanelsFrame.EngineStarted(AReplay: Boolean);
@@ -1960,7 +1988,8 @@ begin
   FWantedParticle := Trim(cbParticle.Text);
 
   // Cuts and the EM options have to be in force before the tables are built
-  ApplyRunOptions(False);
+  ApplyDeexcitation;
+  SendCuts;
   SendStageCommands(stPreInit);
 
   // Geant4 takes its time here; the window stays live and CommandFinished goes on
@@ -1992,6 +2021,7 @@ begin
   RefreshMaterialCatalogue;
   RefreshGeometryGrid;
   RefreshVoxelGrid;
+  FSent[sbTarget] := TargetText;
   RefreshHistogramList;
   if Assigned(FOnKernelBuilt) then FOnKernelBuilt(Self);
 
@@ -2010,15 +2040,13 @@ begin
   ApplyStoredSpectra;
   // Same for the field: /strata/BField/ is Idle-only, and a configuration
   // that carried one asked for it to be in force
-  if FConfig.FieldOn then
-    actApplyBFieldExecute(nil)
-  else if FConfig.EFieldOn then
-    actApplyEFieldExecute(nil);
+  if (BFieldProblem = '') and (EFieldProblem = '') then
+    SendFields
+  else
+    DoLog('The field was not sent: ' + BFieldProblem + EFieldProblem);
   ApplyRBS;
   ApplyDamage;
-  // Only the step limit and the stacking choice are left: the rest went in
-  // before Initialize and would be ignored now
-  ApplyRunOptions(True);
+  SendTrackLimits;
 
   DoStatus('Geometry and physics tables built');
   DoStateChanged;
@@ -2187,10 +2215,17 @@ end;
 procedure TPanelsFrame.actBeamOnExecute(Sender: TObject);
 begin
   if not TrackOutputAccepted then Exit;
+  if not SettingsAccepted then Exit;
   if not ApplyOutputSettings then Exit;
+  // Whatever changed on the pages since it was last sent
+  ApplyRandomSetup(False);
+  SendTarget;
+  SendBeam;
+  SendFields;
+  SendCuts;
+  SendTrackLimits;
   ApplyRBS;
   ApplyDamage;
-  ApplyRunOptions(True);
   SendStageCommands(stRun);
   fraRBS.PrepareRun;
   DoRunStarting;
@@ -2547,45 +2582,168 @@ begin
   UpdateConstituentSum;
 end;
 
-procedure TPanelsFrame.actApplyBeamExecute(Sender: TObject);
-var
-  qv: Double;
-  qu: String;
+// What a new engine has without being told
+procedure TPanelsFrame.ForgetSent;
 begin
-  SendStageCommands(stBeam);
+  FSent[sbBeam] := '';
+  FSent[sbTarget] := '';
+  FSent[sbCuts] := '/run/setCut 1 nm' + LineEnding;
+  FSent[sbStepLimit] := '/strata/stepMax 0 nm' + LineEnding;
+  FSent[sbStacking] := '/strata/stack/killSecondaries 0' + LineEnding;
+  FSent[sbBField] := kNoBField + LineEnding;
+  FSent[sbEField] := kNoEField + LineEnding;
+  FSent[sbRandom] := '';
+  FBeamSizeSent := False;
+end;
 
-  if IonSelected then
-  begin
-    // Charge -1 means the default, a bare nucleus
-    FEngine.Apply('/gun/particle ion');
-    FEngine.ApplyFmt('/gun/ion %d %d %d', [seIonZ.Value, seIonA.Value, seIonQ.Value]);
-  end
-  else if cbParticle.Text <> '' then
-    FEngine.ApplyFmt('/gun/particle %s', [cbParticle.Text]);
-  if SciValid(seEnergy) then
-  begin
-    qv := ReadRef(seEnergy, sqEnergy, 0);
-    qu := StrataProblemUnit(sqEnergy, [qv]);
-    FEngine.ApplyFmt('/gun/energy %s %s', [InProblemUnit(qv, sqEnergy, qu), qu]);
-  end
+// Sends a block of commands if it is not the one in force
+function TPanelsFrame.SendBlock(ABlock: TSentBlock; ALines: TStringList; AAlways: Boolean): Boolean;
+var
+  i: Integer;
+begin
+  Result := AAlways or (ALines.Text <> FSent[ABlock]);
+  if not Result then Exit;
+  // Were one refused, the block would go again with the next run
+  FSent[ABlock] := '';
+  for i := 0 to ALines.Count - 1 do
+    FEngine.Apply(ALines[i]);
+  FSent[ABlock] := ALines.Text;
+end;
+
+function TPanelsFrame.BeamProblem: String;
+begin
+  if not SciValid(seEnergy) then
+    Result := 'The beam energy is not a valid energy.'
+  else if not SciValid(seBeamRadius) then
+    Result := 'The beam size is not a length.'
+  else if not SciValid(seBeamAngle) then
+    Result := 'The beam angle is not an angle.'
   else
-    DoLog('The beam energy is not a valid energy; it was not sent');
+    Result := '';
+end;
 
-  if ReadAsTyped(seBeamRadius, sqLength, qv, qu) and (qv > 0) then
-    FEngine.ApplyFmt('/strata/gun/rndBeam %s %s', [NumToG4(qv), qu]);
-  // Always sent: going back to a straight beam is as much a change as
-  // tilting it, and the gun keeps the last angle it was given
-  FEngine.ApplyFmt('/strata/gun/angle %s deg',
-                   [NumToG4(ReadRef(seBeamAngle, sqAngle, 0))]);
+procedure TPanelsFrame.SendBeam(AAlways: Boolean);
+var
+  lines: TStringList;
+  typed, qu: String;
+  qv: Double;
+  i: Integer;
+begin
+  lines := TStringList.Create;
+  try
+    if IonSelected then
+    begin
+      // Charge -1 means the default, a bare nucleus
+      lines.Add('/gun/particle ion');
+      lines.Add(Format('/gun/ion %d %d %d', [seIonZ.Value, seIonA.Value, seIonQ.Value]));
+    end
+    else if cbParticle.Text <> '' then
+      lines.Add('/gun/particle ' + cbParticle.Text);
+    if SciValid(seEnergy) then
+    begin
+      qv := ReadRef(seEnergy, sqEnergy, 0);
+      qu := StrataProblemUnit(sqEnergy, [qv]);
+      lines.Add(Format('/gun/energy %s %s', [InProblemUnit(qv, sqEnergy, qu), qu]));
+    end
+    else
+      DoLog('The beam energy is not a valid energy; it was not sent');
+
+    // Zero only to go back to a point: a size typed as a command is left alone
+    if ReadAsTyped(seBeamRadius, sqLength, qv, qu) and ((qv > 0) or FBeamSizeSent) then
+      lines.Add(Format('/strata/gun/rndBeam %s %s', [NumToG4(qv), StrataG4UnitSpelling(qu)]));
+    // Always sent: going back to a straight beam is as much a change as
+    // tilting it, and the gun keeps the last angle it was given
+    lines.Add(Format('/strata/gun/angle %s deg', [NumToG4(ReadRef(seBeamAngle, sqAngle, 0))]));
+
+    // The typed commands go first, so they belong to the block
+    typed := CommandEditor(stBeam).Text;
+    if (not AAlways) and (typed + LineEnding + lines.Text = FSent[sbBeam]) then Exit;
+    FSent[sbBeam] := '';
+    SendStageCommands(stBeam);
+    for i := 0 to lines.Count - 1 do
+    begin
+      FEngine.Apply(lines[i]);
+      if Pos('/strata/gun/rndBeam ', lines[i]) = 1 then FBeamSizeSent := True;
+    end;
+    FSent[sbBeam] := typed + LineEnding + lines.Text;
+  finally
+    lines.Free;
+  end;
+end;
+
+procedure TPanelsFrame.actApplyBeamExecute(Sender: TObject);
+begin
+  SendBeam(True);
   DoStatus('Beam applied');
+end;
+
+// The world and the layers; a material can be changed at any time
+procedure TPanelsFrame.AddMaterialCommands(ALines: TStrings);
+var
+  r: Integer;
+  density: Double;
+  mat: String;
+begin
+  if edWorldMaterial.Caption <> '' then
+    ALines.Add('/strata/geometry/setWorldMat ' + edWorldMaterial.Caption);
+  for r := 1 to seLayerCount.Value do
+  begin
+    mat := Trim(sgLayers.Cells[colLayerMaterial, r]);
+    if mat = '' then Continue;
+    // A density only goes with the material when the cell holds one; the
+    // command reads a density of zero as "leave the material alone"
+    if CellRef(sgLayers.Cells[colLayerDensity, r], ufDensity, sqDensity, density) then
+      ALines.Add(Format('/strata/geometry/layerMaterial %d %s %s %s',
+                        [r - 1, mat, NumToG4(density), StrataReferenceUnit(sqDensity)]))
+    else
+      ALines.Add(Format('/strata/geometry/layerMaterial %d %s', [r - 1, mat]));
+  end;
+end;
+
+// The orientation of the crystals and their displaced atoms, also at any time
+procedure TPanelsFrame.AddOrientationCommands(ALines: TStrings);
+var
+  r, d: Integer;
+begin
+  for r := 0 to Min(seLayerCount.Value, Length(FConfig.Layers)) - 1 do
+    with FConfig.Layers[r] do
+    begin
+      if Crystal = '' then Continue;
+      ALines.Add(Format('/strata/geometry/crystalOrientation %d %s %s deg', [r, NumToG4(Tilt), NumToG4(Azimuth)]));
+      ALines.Add(Format('/strata/geometry/crystalDefectClear %d', [r]));
+      for d := 0 to High(Defects) do
+        ALines.Add(Format('/strata/geometry/crystalDefect %d %s %s nm',
+                          [r, NumToG4(Defects[d].Depth), NumToG4(Defects[d].Fraction)]));
+    end;
+end;
+
+// Everything about the target that can still change once it is built
+function TPanelsFrame.TargetText: String;
+var
+  lines: TStringList;
+begin
+  lines := TStringList.Create;
+  try
+    AddMaterialCommands(lines);
+    AddOrientationCommands(lines);
+    Result := lines.Text;
+  finally
+    lines.Free;
+  end;
+end;
+
+procedure TPanelsFrame.SendTarget;
+begin
+  if TargetText <> FSent[sbTarget] then actApplyGeometryExecute(nil);
 end;
 
 procedure TPanelsFrame.actApplyGeometryExecute(Sender: TObject);
 var
-  r, d: Integer;
+  r: Integer;
   shapeFixed: Boolean;
   layerValue, vx, vy, vz: Double;
   lengthUnit: String;
+  lines: TStringList;
 begin
   SendStartCommands;
   // After kernel initialiation, only the materials can be changed
@@ -2602,50 +2760,36 @@ begin
   if not shapeFixed then
     FEngine.ApplyFmt('/strata/geometry/setTemperature %s kelvin',
                      [NumToG4(ReadInUnit(seTemperature, 'K', 293.15))]);
-  if edWorldMaterial.Caption <> '' then
-    FEngine.ApplyFmt('/strata/geometry/setWorldMat %s', [edWorldMaterial.Caption]);
   if not shapeFixed then
-    FEngine.ApplyFmt('/strata/geometry/layerNumber %d', [seLayerCount.Value]);
-
-  for r := 1 to seLayerCount.Value do
   begin
-    if not shapeFixed then
-    begin
+    FEngine.ApplyFmt('/strata/geometry/layerNumber %d', [seLayerCount.Value]);
+    for r := 1 to seLayerCount.Value do
       if CellAsTyped(sgLayers.Cells[colLayerThickness, r], ufLength, sqLength, layerValue, lengthUnit) then
         FEngine.ApplyFmt('/strata/geometry/layerThickness %d %s %s', [r - 1, NumToG4(layerValue), StrataG4UnitSpelling(lengthUnit)])
       else
         DoLog(Format('Layer %d: "%s" is not a length; the thickness was '
                         + 'not sent', [r - 1, Trim(sgLayers.Cells[colLayerThickness, r])]));
-    end;
-    if Trim(sgLayers.Cells[colLayerMaterial, r]) <> '' then
-      // A density only goes with the material when the cell holds one; the
-      // command reads a density of zero as "leave the material alone"
-      if CellRef(sgLayers.Cells[colLayerDensity, r], ufDensity, sqDensity, layerValue) then
-        FEngine.ApplyFmt('/strata/geometry/layerMaterial %d %s %s %s',
-                         [r - 1, Trim(sgLayers.Cells[colLayerMaterial, r]),
-                         NumToG4(layerValue), StrataReferenceUnit(sqDensity)])
-      else
-        FEngine.ApplyFmt('/strata/geometry/layerMaterial %d %s', [r - 1, Trim(sgLayers.Cells[colLayerMaterial, r])]);
   end;
 
-  // The crystal only before initialisation; its orientation and displaced atoms at any time
-  for r := 0 to Min(seLayerCount.Value, Length(FConfig.Layers)) - 1 do
-    with FConfig.Layers[r] do
-    begin
-      if Crystal = '' then
-      begin
-        // So that a crystal removed in the dialog leaves the engine too
-        if not shapeFixed then FEngine.ApplyFmt('/strata/geometry/crystal %d none', [r]);
-        Continue;
-      end;
-      if not shapeFixed then
-        FEngine.ApplyFmt('/strata/geometry/crystal %d %s %d %d %d', [r, Crystal, Axis[0], Axis[1], Axis[2]]);
-      FEngine.ApplyFmt('/strata/geometry/crystalOrientation %d %s %s deg', [r, NumToG4(Tilt), NumToG4(Azimuth)]);
-      FEngine.ApplyFmt('/strata/geometry/crystalDefectClear %d', [r]);
-      for d := 0 to High(Defects) do
-        FEngine.ApplyFmt('/strata/geometry/crystalDefect %d %s %s nm',
-                         [r, NumToG4(Defects[d].Depth), NumToG4(Defects[d].Fraction)]);
-    end;
+  FSent[sbTarget] := '';
+  lines := TStringList.Create;
+  try
+    AddMaterialCommands(lines);
+    // The crystal only before initialisation; "none" so that one removed in
+    // the dialog leaves the engine too
+    if not shapeFixed then
+      for r := 0 to Min(seLayerCount.Value, Length(FConfig.Layers)) - 1 do
+        with FConfig.Layers[r] do
+          if Crystal = '' then
+            lines.Add(Format('/strata/geometry/crystal %d none', [r]))
+          else
+            lines.Add(Format('/strata/geometry/crystal %d %s %d %d %d', [r, Crystal, Axis[0], Axis[1], Axis[2]]));
+    AddOrientationCommands(lines);
+    for r := 0 to lines.Count - 1 do
+      FEngine.Apply(lines[r]);
+  finally
+    lines.Free;
+  end;
 
   // Voxels can only be declared before the kernel is initialized
   if not shapeFixed then
@@ -2671,6 +2815,7 @@ begin
     // A material change is picked up by the next run
     RefreshGeometryGrid;
     RefreshVoxelGrid;
+    FSent[sbTarget] := TargetText;
     DoStatus('Materials applied; layer count, thickness and transverse size need a new session');
   end
   else
@@ -2799,38 +2944,89 @@ begin
   end;
 end;
 
-// De-excitation, cuts and the tracking limits
-procedure TPanelsFrame.ApplyRunOptions(AIdleOnly: Boolean);
+// Read when the physics list is built, so only before Initialize
+procedure TPanelsFrame.ApplyDeexcitation;
+begin
+  FEngine.ApplyFmt('/process/em/fluo %s', [G4Bool(chkEmFluo.Checked)]);
+  FEngine.ApplyFmt('/process/em/auger %s', [G4Bool(chkEmAuger.Checked)]);
+  FEngine.ApplyFmt('/process/em/augerCascade %s', [G4Bool(chkEmAugerCascade.Checked)]);
+  FEngine.ApplyFmt('/process/em/pixe %s', [G4Bool(chkEmPixe.Checked)]);
+  FEngine.ApplyFmt('/process/em/deexcitationIgnoreCut %s', [G4Bool(chkEmDeexIgnoreCut.Checked)]);
+end;
+
+// The production cuts; Geant4 computes them again for the next run
+procedure TPanelsFrame.SendCuts;
 var
   i: Integer;
   v: Double;
   u: String;
+  lines: TStringList;
 begin
-  if not FEngine.IsOpen then Exit;
-
-  if not AIdleOnly then
-  begin
-    FEngine.ApplyFmt('/process/em/fluo %s', [G4Bool(chkEmFluo.Checked)]);
-    FEngine.ApplyFmt('/process/em/auger %s', [G4Bool(chkEmAuger.Checked)]);
-    FEngine.ApplyFmt('/process/em/augerCascade %s', [G4Bool(chkEmAugerCascade.Checked)]);
-    FEngine.ApplyFmt('/process/em/pixe %s', [G4Bool(chkEmPixe.Checked)]);
-    FEngine.ApplyFmt('/process/em/deexcitationIgnoreCut %s',
-                     [G4Bool(chkEmDeexIgnoreCut.Checked)]);
-
+  lines := TStringList.Create;
+  try
+    // The general cut replaces those of the four particles, so it always goes
+    // first; without one it is the default of Strata's physics list
     if chkCut.Checked and ReadAsTyped(seCut, sqLength, v, u) then
-      FEngine.ApplyFmt('/run/setCut %s %s', [NumToG4(v), StrataG4UnitSpelling(u)]);
+      lines.Add(Format('/run/setCut %s %s', [NumToG4(v), StrataG4UnitSpelling(u)]))
+    else
+      lines.Add('/run/setCut 1 nm');
     for i := 0 to High(kCutParticles) do
       if ReadAsTyped(ParticleCutEdit(i), sqLength, v, u) then
-        FEngine.ApplyFmt('/run/setCutForAGivenParticle %s %s %s',
-                         [kCutParticles[i], NumToG4(v), StrataG4UnitSpelling(u)]);
+        lines.Add(Format('/run/setCutForAGivenParticle %s %s %s',
+                         [kCutParticles[i], NumToG4(v), StrataG4UnitSpelling(u)]));
+    SendBlock(sbCuts, lines);
+  finally
+    lines.Free;
+  end;
+end;
+
+// The step limit and the stacking choice, which need the kernel
+procedure TPanelsFrame.SendTrackLimits;
+var
+  v: Double;
+  u: String;
+  lines: TStringList;
+begin
+  lines := TStringList.Create;
+  try
+    if chkStepMax.Checked and ReadAsTyped(seStepMax, sqLength, v, u) then
+      lines.Add(Format('/strata/stepMax %s %s', [NumToG4(v), StrataG4UnitSpelling(u)]))
+    else
+      lines.Add('/strata/stepMax 0 nm');
+    SendBlock(sbStepLimit, lines);
+
+    lines.Clear;
+    lines.Add(Format('/strata/stack/killSecondaries %d', [Max(cbKillSecondaries.ItemIndex, 0)]));
+    SendBlock(sbStacking, lines);
+  finally
+    lines.Free;
+  end;
+end;
+
+// Asks nothing of a page that is right; the first problem stops the run
+function TPanelsFrame.SettingsAccepted: Boolean;
+
+  function LimitProblem: String;
+  var
+    i: Integer;
+  begin
+    Result := '';
+    if chkCut.Checked and not SciValid(seCut) then Exit('The production cut is not a length.');
+    for i := 0 to High(kCutParticles) do
+      if (Trim(ParticleCutEdit(i).Text) <> '') and not SciValid(ParticleCutEdit(i)) then
+        Exit(Format('The production cut for %s is not a length.', [kCutParticles[i]]));
+    if chkStepMax.Checked and not SciValid(seStepMax) then Exit('The step limit is not a length.');
   end;
 
-  // The step limit and the stacking choice need the kernel
-  if FEngine.State = STRATA_STATE_IDLE then Exit;
-  if chkStepMax.Checked and ReadAsTyped(seStepMax, sqLength, v, u) then
-    FEngine.ApplyFmt('/strata/stepMax %s %s', [NumToG4(v), StrataG4UnitSpelling(u)]);
-  if cbKillSecondaries.ItemIndex > 0 then
-    FEngine.ApplyFmt('/strata/stack/killSecondaries %d', [cbKillSecondaries.ItemIndex]);
+var
+  problem: String;
+begin
+  problem := BeamProblem;
+  if problem = '' then problem := BFieldProblem;
+  if problem = '' then problem := EFieldProblem;
+  if problem = '' then problem := LimitProblem;
+  Result := problem = '';
+  if not Result then MessageDlg('Beam on', problem, mtWarning, [mbOK], 0);
 end;
 
 // A box that is only meaningful when its switch is ticked
@@ -3057,80 +3253,130 @@ begin
     Editor := SciEditorFor(FDamageEdEditor, Self, ufEnergy);
 end;
 
+function TPanelsFrame.BFieldProblem: String;
+var
+  step: Double;
+  u: String;
+begin
+  Result := '';
+  if not SciValid(seFieldBx) then Exit('Bx is not a magnetic flux density.');
+  if not SciValid(seFieldBy) then Exit('By is not a magnetic flux density.');
+  if not SciValid(seFieldBz) then Exit('Bz is not a magnetic flux density.');
+  if not MagneticFieldWanted then Exit;
+  if not ReadAsTyped(seFieldMinStep, sqLength, step, u) then
+    Exit('The minimum step in the magnetic field is not a length.');
+  if step <= 0 then
+    Exit('The minimum step in the magnetic field has to be greater than zero.');
+end;
+
+function TPanelsFrame.EFieldProblem: String;
+var
+  step: Double;
+  u: String;
+begin
+  Result := '';
+  if not SciValid(seEFieldEx) then Exit('Ex is not an electric field strength.');
+  if not SciValid(seEFieldEy) then Exit('Ey is not an electric field strength.');
+  if not SciValid(seEFieldEz) then Exit('Ez is not an electric field strength.');
+  if not ElectricFieldWanted then Exit;
+  if not ReadAsTyped(seEFieldMinStep, sqLength, step, u) then
+    Exit('The minimum step in the electric field is not a length.');
+  if step <= 0 then
+    Exit('The minimum step in the electric field has to be greater than zero.');
+end;
+
+procedure TPanelsFrame.SendBField(AAlways: Boolean);
+var
+  step: Double;
+  u: String;
+  lines: TStringList;
+begin
+  lines := TStringList.Create;
+  try
+    if MagneticFieldWanted and ReadAsTyped(seFieldMinStep, sqLength, step, u) then
+    begin
+      // The stepper has to be in place before the chord finder is built
+      lines.Add(Format('/strata/BField/setStepperType %d', [CurrentStepper]));
+      lines.Add(Format('/strata/BField/setMinStep %s %s', [NumToG4(step), StrataG4UnitSpelling(u)]));
+      // Tesla serves every field anyone will type here
+      lines.Add(Format('/strata/BField/setValue %s %s %s %s',
+                       [NumToG4(ReadRef(seFieldBx, sqField, 0)), NumToG4(ReadRef(seFieldBy, sqField, 0)),
+                        NumToG4(ReadRef(seFieldBz, sqField, 0)), StrataReferenceUnit(sqField)]));
+      lines.Add('/strata/BField/update');
+    end
+    else
+      lines.Add(kNoBField);
+    SendBlock(sbBField, lines, AAlways);
+  finally
+    lines.Free;
+  end;
+end;
+
+procedure TPanelsFrame.SendEField(AAlways: Boolean);
+var
+  step: Double;
+  u: String;
+  lines: TStringList;
+begin
+  lines := TStringList.Create;
+  try
+    if ElectricFieldWanted and ReadAsTyped(seEFieldMinStep, sqLength, step, u) then
+    begin
+      lines.Add(Format('/strata/EField/setStepperType %d', [CurrentEStepper]));
+      lines.Add(Format('/strata/EField/setMinStep %s %s', [NumToG4(step), StrataG4UnitSpelling(u)]));
+      lines.Add(Format('/strata/EField/setValue %s %s %s %s',
+                       [NumToG4(ReadRef(seEFieldEx, sqEField, 0)), NumToG4(ReadRef(seEFieldEy, sqEField, 0)),
+                        NumToG4(ReadRef(seEFieldEz, sqEField, 0)), StrataReferenceUnit(sqEField)]));
+      lines.Add('/strata/EField/update');
+    end
+    else
+      lines.Add(kNoEField);
+    SendBlock(sbEField, lines, AAlways);
+  finally
+    lines.Free;
+  end;
+end;
+
+// Only one of the two can be on, so the one that is off goes first
+procedure TPanelsFrame.SendFields;
+begin
+  if not MagneticFieldWanted then SendBField;
+  SendEField;
+  if MagneticFieldWanted then SendBField;
+end;
+
 procedure TPanelsFrame.actApplyEFieldExecute(Sender: TObject);
 var
-  ex, ey, ez, step: Double;
-  u, stepUnit: String;
+  problem, u: String;
 begin
-  if not SciValid(seEFieldEz) then
+  problem := EFieldProblem;
+  if problem <> '' then
   begin
-    MessageDlg('Electric field', 'Ez is not an electric field strength.',
-               mtWarning, [mbOK], 0);
+    MessageDlg('Electric field', problem, mtWarning, [mbOK], 0);
     Exit;
   end;
+  SendEField(True);
   u := StrataReferenceUnit(sqEField);
-  ex := ReadRef(seEFieldEx, sqEField, 0);
-  ey := ReadRef(seEFieldEy, sqEField, 0);
-  ez := ReadRef(seEFieldEz, sqEField, 0);
-
-  if not ReadAsTyped(seEFieldMinStep, sqLength, step, stepUnit) then
-  begin
-    MessageDlg('Electric field', 'The minimum step is not a length.', mtWarning, [mbOK], 0);
-    Exit;
-  end;
-  if step <= 0 then
-  begin
-    MessageDlg('Electric field', 'The minimum step has to be greater than zero.', mtWarning, [mbOK], 0);
-    Exit;
-  end;
-
-  FEngine.ApplyFmt('/strata/EField/setStepperType %d', [CurrentEStepper]);
-  FEngine.ApplyFmt('/strata/EField/setMinStep %s %s', [NumToG4(step), stepUnit]);
-  FEngine.ApplyFmt('/strata/EField/setValue %s %s %s %s',
-                   [NumToG4(ex), NumToG4(ey), NumToG4(ez), u]);
-  FEngine.Apply('/strata/EField/update');
-
-  DoStatus(Format('Electric field (%s, %s, %s) %s, minimum step %s %s',
-                [NumToG4(ex), NumToG4(ey), NumToG4(ez), u, NumToG4(step), stepUnit]));
+  DoStatus(Format('Electric field (%s, %s, %s) %s',
+                [NumToG4(ReadRef(seEFieldEx, sqEField, 0)), NumToG4(ReadRef(seEFieldEy, sqEField, 0)),
+                 NumToG4(ReadRef(seEFieldEz, sqEField, 0)), u]));
 end;
 
 procedure TPanelsFrame.actApplyBFieldExecute(Sender: TObject);
 var
-  bz, bx, by, step: Double;
-  u, stepUnit: String;
+  problem, u: String;
 begin
-  // Tesla serves every field anyone will type here, so all three components
-  // are simply read in it
-  if not SciValid(seFieldBz) then
+  problem := BFieldProblem;
+  if problem <> '' then
   begin
-    MessageDlg('Magnetic field', 'Bz is not a magnetic flux density.', mtWarning, [mbOK], 0);
+    MessageDlg('Magnetic field', problem, mtWarning, [mbOK], 0);
     Exit;
   end;
+  SendBField(True);
   u := StrataReferenceUnit(sqField);
-  bz := ReadRef(seFieldBz, sqField, 0);
-  bx := ReadRef(seFieldBx, sqField, 0);
-  by := ReadRef(seFieldBy, sqField, 0);
-
-  // The minimum step is a parameter of the stepper
-  if not ReadAsTyped(seFieldMinStep, sqLength, step, stepUnit) then
-  begin
-    MessageDlg('Magnetic field', 'The minimum step is not a length.', mtWarning, [mbOK], 0);
-    Exit;
-  end;
-  if step <= 0 then
-  begin
-    MessageDlg('Magnetic field', 'The minimum step has to be greater than zero.', mtWarning, [mbOK], 0);
-    Exit;
-  end;
-
-  // The stepper has to be in place before the chord finder is built
-  FEngine.ApplyFmt('/strata/BField/setStepperType %d', [CurrentStepper]);
-  FEngine.ApplyFmt('/strata/BField/setMinStep %s %s', [NumToG4(step), stepUnit]);
-  FEngine.ApplyFmt('/strata/BField/setValue %s %s %s %s', [NumToG4(bx), NumToG4(by), NumToG4(bz), u]);
-  FEngine.Apply('/strata/BField/update');
-
-  DoStatus(Format('Field (%s, %s, %s) %s, minimum step %s %s',
-                [NumToG4(bx), NumToG4(by), NumToG4(bz), u, NumToG4(step), stepUnit]));
+  DoStatus(Format('Field (%s, %s, %s) %s',
+                [NumToG4(ReadRef(seFieldBx, sqField, 0)), NumToG4(ReadRef(seFieldBy, sqField, 0)),
+                 NumToG4(ReadRef(seFieldBz, sqField, 0)), u]));
 end;
 
 procedure TPanelsFrame.actApplyPhysicsExecute(Sender: TObject);
@@ -3297,15 +3543,25 @@ begin
 end;
 
 // The generator and the seeds
-procedure TPanelsFrame.ApplyRandomSetup;
+// The generator is fixed with the kernel, the seeds never are.  Seeds sent
+// once are not sent again, so each run goes on with the sequence
+procedure TPanelsFrame.ApplyRandomSetup(AAlways: Boolean);
+var
+  lines: TStringList;
 begin
   if (cbRndEngine.Text <> '') and (FEngine.State = STRATA_STATE_IDLE) then
     FEngine.ApplyFmt('/strata/random/engine %s', [cbRndEngine.Text]);
 
-  if chkRandomize.Checked then
-    FEngine.Apply('/strata/random/randomize true')
-  else
-    FEngine.ApplyFmt('/strata/random/seeds %d %d', [seRndSeed1.Value, seRndSeed2.Value]);
+  lines := TStringList.Create;
+  try
+    if chkRandomize.Checked then
+      lines.Add('/strata/random/randomize true')
+    else
+      lines.Add(Format('/strata/random/seeds %d %d', [seRndSeed1.Value, seRndSeed2.Value]));
+    SendBlock(sbRandom, lines, AAlways);
+  finally
+    lines.Free;
+  end;
 end;
 
 function TPanelsFrame.SavingTracks: Boolean;

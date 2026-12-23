@@ -2373,8 +2373,8 @@ begin
 
       else if cmd = '/strata/stepMax' then
       begin
-        StepMaxOn := True;
         StepMax := Quantity(1, 2, sqLength, 'mm', StepMax, StepMaxUnit);
+        StepMaxOn := StepMax > 0;       // zero removes the limit
       end
 
       else if cmd = '/strata/stack/killSecondaries' then

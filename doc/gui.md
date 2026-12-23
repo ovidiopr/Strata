@@ -27,7 +27,11 @@ responsive while it works.
    nucleus).
 6. **Histograms**: pick a spectrum, set bins, range and unit, and press
    **Activate / update**. All histograms are off until switched on here.
-7. Set the number of events and press **Beam on**. **Abort** stops the run
+7. Set the number of events and press **Beam on**. What has changed on the
+   pages since it was last sent goes to the engine first: materials,
+   orientation of the crystals, beam, fields, cuts, step limit, treatment of
+   secondaries and seeds. The Apply buttons are not needed. A value that
+   cannot be read stops the run with a message. **Abort** stops the run
    at the end of the current event; the results are those of the events
    that ran.
 8. **Results** shows the summary at the end of the run; the Histograms tab
@@ -58,6 +62,9 @@ disables what can no longer be changed.
 | Spectra: bins, range, unit, on/off | yes |
 | Displacement damage and its constants | yes |
 | Output folder and file name | yes |
+| Fields | only after Initialize |
+| Production cuts, displacement damage, RBS detector | yes |
+| Step limit, treatment of secondaries | only after Initialize |
 | Random seeds | yes |
 | Layer count, thicknesses, transverse size | needs a new session |
 | Test volumes | needs a new session |
@@ -213,7 +220,8 @@ kept only in the configuration file, not in macros.
   few events only). With the track files on, the run uses one thread.
 * **Atomic de-excitation**: fluorescence, Auger electrons, Auger cascade and
   PIXE.
-* **Production cuts** and **Tracking** (maximum step length).
+* **Production cuts** and **Tracking** (maximum step length). Without a cut
+  the 1 nm of Strata's physics lists is used.
 * Four boxes for extra Geant4 commands, sent at fixed points of the set-up:
   at the start (before the materials and the geometry, once per engine, so
   it can create materials the layers use), before initialisation, after
@@ -227,6 +235,7 @@ kept only in the configuration file, not in macros.
 
 **Log** shows what Geant4 prints. Its command box takes anything that can go
 in a macro, and **Run macro...** sends a macro file to the engine as it is.
+What is set there stays in force until the page that shows it changes.
 
 ---
 
