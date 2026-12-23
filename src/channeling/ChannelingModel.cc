@@ -23,6 +23,7 @@
 #include "G4EventManager.hh"
 #include "G4FastStep.hh"
 #include "G4FastTrack.hh"
+#include "G4GeometryTolerance.hh"
 #include "G4Material.hh"
 #include "G4NistManager.hh"
 #include "G4ParticleDefinition.hh"
@@ -233,7 +234,9 @@ G4bool ChannelingModel::Applies(const G4Track* aTrack, const CrystalAxis& aAxis,
     const G4double energy = aTrack->GetKineticEnergy();
     const G4int nucleons = std::max(1, aTrack->GetDefinition()->GetBaryonNumber());
     if (energy < kMinEnergyPerNucleon*nucleons) return false;
-    if (!Inside(aTrack->GetPosition(), 2.*kGap)) return false;
+    // An ion on the face it has just crossed is taken at once: Geant4 would first give
+    // it a step of its own, as long as the layer when no step limit is set
+    if (!Inside(aTrack->GetPosition(), -G4GeometryTolerance::GetInstance()->GetSurfaceTolerance())) return false;
     if (DistanceToFaces(aTrack->GetPosition(), aTrack->GetMomentumDirection()) - kGap < kMinRoom) return false;
     const G4double cosPsi = std::min(1., std::abs(aTrack->GetMomentumDirection().dot(aAxisDir)));
     return std::acos(cosPsi) < kPsiFactor*aAxis.LindhardAngle(energy);

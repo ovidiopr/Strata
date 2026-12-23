@@ -89,7 +89,8 @@ that survive.
 In a crystal layer (`/strata/geometry/crystal`), a light ion within five
 Lindhard angles ψ1 [15] of the axis, and faster than 50 keV per nucleon, is
 taken over by Strata's channeling model. Further from the axis, or slower, it
-goes back to the amorphous physics of the list in use.
+goes back to the amorphous physics of the list in use. The ion is taken at the
+surface of the layer, with or without a step limit.
 
 * **Crystal.** The cell, the atomic sites and their thermal vibrations are
   built in: Debye model for Si, Ge, diamond and W (Debye temperatures 543,

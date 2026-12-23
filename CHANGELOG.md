@@ -49,6 +49,11 @@ Changes
   was on. Their boxes no longer depend on **Production cut**.
 * **Paths with blanks** work in `/strata/physics/srim/loadTable`, and
   importing a macro keeps them in the names of the output and track files.
+* **Channeling starts at the surface.** Geant4 took the first step in a
+  crystal as in an amorphous layer: 5 nm with `/strata/stepMax 5 nm`, more
+  than 100 nm without a limit. Aligned spectra had a surface peak of that
+  thickness, and without a limit the aligned yield and energy loss were far
+  too high (minimum yield of Si<100> 40 % against 3 %).
 
 ## 1.3.0 (2026-12-17)
 

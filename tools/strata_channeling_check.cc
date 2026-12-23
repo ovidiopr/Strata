@@ -68,7 +68,7 @@ void CheckStraggling(double aMean, double aSigma) {
 double Deposited(const std::string& aTilt) {
     G4UImanager* ui = G4UImanager::GetUIpointer();
     ui->ApplyCommand("/strata/geometry/crystalOrientation 0 " + aTilt + " 22 deg");
-    ui->ApplyCommand("/run/beamOn 1500");
+    ui->ApplyCommand("/run/beamOn 6000");
     StrataRunStats stats;
     std::vector<StrataVoxelResult> voxels;
     return StrataResultStore::Instance().Get(stats, voxels) ? stats.edep : 0.;
@@ -90,12 +90,21 @@ int main() {
     for (const char* command : {"/run/verbose 0", "/strata/geometry/setSizeYZ 100 um",
              "/strata/geometry/layerNumber 1", "/strata/geometry/layerThickness 0 500 nm",
              "/strata/geometry/layerMaterial 0 G4_Si", "/strata/geometry/crystal 0 Si 0 0 1",
-             "/strata/physics/addPhysics standardNR", "/run/initialize", "/strata/stepMax 5 nm"})
+             "/strata/physics/addPhysics standardNR", "/run/initialize"})
         ui->ApplyCommand(command);
 
     CheckStraggling(1., 0.2);
     CheckStraggling(1., 1.);
     CheckStraggling(1., 4.);
+
+    // The model takes the ion at the surface, so a step limit makes no difference
+    ui->ApplyCommand("/gun/particle alpha");
+    ui->ApplyCommand("/gun/energy 2 MeV");
+    const double free = Deposited("0");
+    ui->ApplyCommand("/strata/stepMax 5 nm");
+    const double limited = Deposited("0");
+    Check(std::abs(free/limited - 1.) < 0.03, "2 MeV alpha, aligned: the same without a step limit",
+          Values("(%.4g keV against %.4g keV)", free/keV, limited/keV));
 
     // The first tilt is just inside the five Lindhard angles where the model takes the ion;
     // at 20 degrees Geant4 transports it as in the amorphous target
