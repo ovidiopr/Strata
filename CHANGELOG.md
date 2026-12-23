@@ -16,6 +16,9 @@ Changes
   high with `standard_opt4`, 43 % with `standard_opt3`; `standardNR` was not
   affected). `/strata/BField/setValue` also works without
   `/strata/BField/update` now.
+* **Crystal temperature between runs.** Changing the target temperature
+  after a run kept the thermal vibrations of the first run in the channeling
+  model. They follow the temperature now.
 
 ## 1.3.0 (2026-12-17)
 

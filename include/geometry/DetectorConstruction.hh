@@ -107,7 +107,7 @@ public:
     virtual G4VPhysicalVolume* Construct();
     virtual void ConstructSDandField();
 
-    G4double GetTemperature() { return fTemperature; }
+    G4double GetTemperature() const { return fTemperature; }
     inline G4double GetWorldSizeX() const { return fWorldSizeX; };
     inline G4double GetWorldSizeYZ() const { return fWorldSizeYZ; };
     G4double GetMultiLayerSizeX() const;

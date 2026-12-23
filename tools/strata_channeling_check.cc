@@ -12,6 +12,7 @@
 // Geant4 datasets have to be configured.
 
 #include "channeling/ChannelingModel.hh"
+#include "channeling/CrystalAxis.hh"
 #include "geometry/DetectorConstruction.hh"
 #include "physics/PhysicsList.hh"
 #include "run/ActionInitialization.hh"
@@ -112,6 +113,13 @@ int main() {
         Check(aligned < 0.9*amorphous, name + ", aligned: less than amorphous",
               Values("(%.4g keV against %.4g keV)", aligned/keV, amorphous/keV));
     }
+
+    // The vibrations follow the temperature, also between runs
+    const double cold = ChannelingModel::Axis(detector, 0, 2)->GetSmallestAmplitude();
+    ui->ApplyCommand("/strata/geometry/setTemperature 900 kelvin");
+    const double hot = ChannelingModel::Axis(detector, 0, 2)->GetSmallestAmplitude();
+    Check(hot > 1.5*cold, "the thermal vibrations grow when the target is heated",
+          Values("(%.3g pm to %.3g pm)", 1e3*cold/nm, 1e3*hot/nm));
 
     std::printf("\n%d checks, %d failures\n", gChecks, gFailures);
     std::printf("%s\n", gFailures == 0 ? "PASSED" : "FAILED");

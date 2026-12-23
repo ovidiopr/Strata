@@ -60,9 +60,9 @@ constexpr G4double kTableEmin = 1.*keV;
 constexpr G4double kTableEmax = 10.*GeV;
 constexpr G4int kTablePerDecade = 50;
 
-/// Shared continuum models: (layer, Z1) -> model
+/// Shared continuum models: (layer, Z1, temperature) -> model
 G4Mutex gAxisMutex = G4MUTEX_INITIALIZER;
-std::map<std::tuple<const void*, G4int, G4int>, std::shared_ptr<const CrystalAxis>> gAxes;
+std::map<std::tuple<const void*, G4int, G4int, G4double>, std::shared_ptr<const CrystalAxis>> gAxes;
 
 /// Two unit vectors perpendicular to aDir
 void Perpendiculars(const G4ThreeVector& aDir, G4ThreeVector& aU1, G4ThreeVector& aU2) {
@@ -110,7 +110,9 @@ G4bool ChannelingModel::IsApplicable(const G4ParticleDefinition& aParticle) {
 std::shared_ptr<const CrystalAxis> ChannelingModel::Axis(const DetectorConstruction* aDetector,
                                                          G4int aLayer, G4int aZ1) {
     G4AutoLock lock(&gAxisMutex);
-    const auto key = std::make_tuple(static_cast<const void*>(aDetector), aLayer, aZ1);
+    // The thermal vibrations follow the temperature, which can change between runs
+    const G4double temperature = aDetector->GetTemperature();
+    const auto key = std::make_tuple(static_cast<const void*>(aDetector), aLayer, aZ1, temperature);
     auto it = gAxes.find(key);
     if (it != gAxes.end()) return it->second;
     const LayerCrystal& lc = aDetector->GetLayerCrystal(aLayer);
@@ -118,8 +120,7 @@ std::shared_ptr<const CrystalAxis> ChannelingModel::Axis(const DetectorConstruct
     std::shared_ptr<const CrystalAxis> axis;
     if (crystal != nullptr) {
         axis = std::make_shared<const CrystalAxis>(*crystal, lc.axis[0], lc.axis[1], lc.axis[2],
-                                                   const_cast<DetectorConstruction*>(aDetector)->GetTemperature(),
-                                                   aZ1);
+                                                   temperature, aZ1);
         if (!axis->IsValid()) {
             G4cout << "Channeling: layer " << aLayer << " " << lc.name << ": " << axis->GetError() << G4endl;
             axis.reset();
