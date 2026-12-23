@@ -7,9 +7,10 @@
  * \file Strata/api/strata_restart_check.c
  * \brief What the engine process can do that the library cannot.
  *
- * strata_smoke already runs the whole ABI over the pipe.  This checks the
- * two things the pipe exists for: starting an engine more than once in one
- * front end, and surviving one that is not there.
+ * strata_smoke already runs the whole ABI over the pipe.  This checks what
+ * the pipe exists for: starting an engine more than once in one front end,
+ * and surviving one that is not there or that dies.  And that an engine
+ * looks for files where the front end stands.
  *
  * STRATA_ENGINE names the engine; STRATA_DATA names the Geant4 datasets.
  */
@@ -20,6 +21,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#if defined(_WIN32)
+#  include <direct.h>
+#  define chdir _chdir
+#  define mkdir(name, mode) _mkdir(name)
+#  define rmdir _rmdir
+#else
+#  include <sys/stat.h>
+#  include <unistd.h>
+#endif
 
 static int gChecks = 0;
 static int gFailures = 0;
@@ -71,6 +82,53 @@ static int Session(const char* material, double* edep) {
     return 1;
 }
 
+/* The engine is there, to give its version, before the front end changes directory */
+static void Directory(void) {
+    const char* dir = "strata_restart_check_dir";
+    StrataSession* s;
+    FILE* f;
+
+    check(strlen(strata_version()) > 0, "an engine gives its version");
+    mkdir(dir, 0755);
+    if (chdir(dir) != 0) {
+        check(0, "change directory");
+        return;
+    }
+    f = fopen("here.mac", "w");
+    if (f != NULL) {
+        fputs("/strata/geometry/layerNumber 3\n", f);
+        fclose(f);
+    }
+    s = strata_create(2);
+    check(s != NULL && strata_execute_macro(s, "here.mac") == STRATA_OK
+          && strata_layer_count(s) == 3, "the first session finds a file by its relative name");
+    strata_destroy(s);
+    remove("here.mac");
+    if (chdir("..") == 0) rmdir(dir);
+}
+
+#if !defined(_WIN32)
+/* The shell's parent is the engine */
+static void Killed(void) {
+    StrataSession* s = strata_create(2);
+    check(s != NULL, "an engine to be killed");
+    if (s == NULL) return;
+    check(strata_apply(s, "/control/shell kill -9 $PPID") < 0, "its last command fails");
+    check(strstr(strata_last_error(s), "signal 9") != NULL, "and the error says how it ended");
+    check(strata_apply(s, "/run/verbose 0") < 0, "so do the next ones");
+    strata_destroy(s);
+    s = strata_create(2);
+    check(s != NULL && strata_layer_count(s) == 1, "a new session works");
+    /* This time while nobody is waiting for an answer */
+    if (s != NULL) {
+        strata_apply(s, "/control/shell (sleep 0.3; kill -9 $PPID) &");
+        sleep(1);
+        check(strata_state(s) < 0, "an engine that dies between calls is only an error");
+        strata_destroy(s);
+    }
+}
+#endif
+
 int main(void) {
     double first = 0., other = 0., again = 0.;
 
@@ -85,6 +143,12 @@ int main(void) {
         printf("%s\n", gFailures == 0 ? "PASSED" : "FAILED");
         return gFailures == 0 ? 0 : 1;
     }
+
+    strata_set_data_dir(DataDir());
+    Directory();
+#if !defined(_WIN32)
+    Killed();
+#endif
 
     check(Session("G4_Si", &first), "a first engine runs");
     check(Session("G4_Au", &other), "a second one starts in the same front end");

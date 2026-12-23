@@ -122,6 +122,8 @@ public:
     /// has to abort itself, which is what EventAction does at the end of
     /// each event when it sees this flag.
     void RequestAbort() { fAbort.store(true, std::memory_order_relaxed); }
+    /// Whoever could request an abort clears it, once its run has ended.
+    void ClearAbort() { fAbort.store(false, std::memory_order_relaxed); }
     bool AbortRequested() const { return fAbort.load(std::memory_order_relaxed); }
 
     // --- live spectra ---------------------------------------------------

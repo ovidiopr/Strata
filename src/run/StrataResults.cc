@@ -49,7 +49,8 @@ void StrataResultStore::Clear() {
 //==============================================================================
 
 void StrataResultStore::BeginRun(long nEventsRequested) {
-    fAbort.store(false, std::memory_order_relaxed);
+    // Not the abort flag: it may have been set while Geant4 was still getting
+    // ready for this very run
     fDone.store(0, std::memory_order_relaxed);
     fRequested.store(nEventsRequested, std::memory_order_relaxed);
 

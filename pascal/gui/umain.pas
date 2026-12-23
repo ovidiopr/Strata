@@ -201,6 +201,7 @@ type
     procedure HandleLogLine(Sender: TObject; const ALine: String; AIsError: Boolean);
     procedure HandleProgress(Sender: TObject; ADone, ATotal: Int64);
     procedure HandleCommandFinished(Sender: TObject; AStatus: Integer);
+    procedure HandleEngineLost(Sender: TObject; const AReason: String);
     procedure HandleRunFinished(Sender: TObject; AStatus: Integer);
 
 
@@ -291,6 +292,7 @@ begin
   FEngine.OnLogLine := @HandleLogLine;
   FEngine.OnProgress := @HandleProgress;
   FEngine.OnRunFinished := @HandleRunFinished;
+  FEngine.OnLost := @HandleEngineLost;
   FEngine.OnCommandFinished := @HandleCommandFinished;
 
   // The panels reach the engine and the window through these
@@ -402,6 +404,21 @@ var
   i: Integer;
   path: String;
 begin
+  // The engine refused something, and says what; nothing is wrong here
+  if E is EStrataError then
+  begin
+    if FEngine.State < 0 then
+    begin
+      FEngine.Poll;              // it notices, and tells HandleEngineLost
+      Exit;
+    end;
+    LogLocal('*** ' + E.Message);
+    Status('Refused by the engine, see the Log tab');
+    UpdateControlState;
+    MessageDlg('Strata', E.Message, mtWarning, [mbOK], 0);
+    Exit;
+  end;
+
   report := TStringList.Create;
   try
     report.Add('*** unhandled exception: ' + E.ClassName);
@@ -1037,6 +1054,23 @@ begin
 end;
 
 // A command started without waiting, such as /run/initialize, is done
+// The engine process died: the window goes back to where a new one can start
+procedure TMainForm.HandleEngineLost(Sender: TObject; const AReason: String);
+begin
+  tmrPoll.Enabled := False;
+  pbRun.Visible := False;
+  FApp.DataDirSet := '';
+  fraPanels.EngineStopped;
+  fraEditor.EngineStopped;
+  LogLocal('*** ' + AReason);
+  ShowLogPage;
+  UpdateControlState;
+  Status('The engine stopped unexpectedly, Start engine for a new one');
+  MessageDlg('Strata', 'The simulation engine stopped unexpectedly.' + LineEnding
+             + LineEnding + AReason + LineEnding + LineEnding
+             + 'The pages are kept. Start engine opens a new session.', mtError, [mbOK], 0);
+end;
+
 procedure TMainForm.HandleCommandFinished(Sender: TObject; AStatus: Integer);
 begin
   if FEditing then

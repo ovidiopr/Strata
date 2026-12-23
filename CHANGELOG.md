@@ -63,6 +63,16 @@ Changes
   still work, and a value that cannot be read stops the run. A command typed
   by hand stays in force until its page changes.
 * `/strata/stepMax 0 nm` removes the step limit.
+* **Abort works from the start.** An abort asked for just after Beam on was
+  forgotten, and the whole run went ahead.
+* **An error inside the engine is reported.** An exception left the engine
+  busy for good, and the window waiting. An R33 file with a very long number
+  did that; it is refused now.
+* **The window survives its engine.** On macOS and Linux the window closed
+  with it when the engine died. It says what happened now, keeps the pages and
+  can start another engine.
+* **Relative paths in the first session** are looked up in the front end's
+  current directory, as in later ones, and not where it was started.
 * `/strata/geometry/setField` crashed before `/run/initialize` and did nothing
   after it. It works in both places.
 * **Values that name nothing are errors.** An unknown physics list, world

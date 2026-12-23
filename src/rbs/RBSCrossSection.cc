@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <sstream>
 #include <utility>
@@ -36,6 +37,11 @@ std::string Clean(const std::string& aText) {
 std::string Lower(std::string aText) {
     for (char& c : aText) c = char(std::tolower(static_cast<unsigned char>(c)));
     return aText;
+}
+
+/// Digits as a number; far too many of them are just a large one
+G4int ToInt(const std::string& aDigits) {
+    return aDigits.size() > 9 ? 999999999 : std::atoi(aDigits.c_str());
 }
 
 /// Numbers in a list separated by commas or blanks
@@ -66,13 +72,14 @@ G4bool Nuclide(std::string aText, G4int& aZ, G4int& aA) {
         std::size_t n = 0;
         while (n < tail.size() && std::isdigit(static_cast<unsigned char>(tail[n]))) ++n;
         if (n == 0) return false;
-        aText = (std::stoi(tail.substr(0, n)) > 0 ? tail.substr(0, n) : std::string())
+        aText = (ToInt(tail.substr(0, n)) > 0 ? tail.substr(0, n) : std::string())
                 + aText.substr(d1 + 1, d2 - d1 - 1);
     }
     if (low.rfind("nat", 0) == 0) aText = aText.substr(3);
     std::size_t i = 0;
     while (i < aText.size() && std::isdigit(static_cast<unsigned char>(aText[i]))) ++i;
-    aA = (i > 0) ? std::stoi(aText.substr(0, i)) : 0;
+    aA = (i > 0) ? ToInt(aText.substr(0, i)) : 0;
+    if (aA > 300) return false;
     std::string symbol = aText.substr(i);
     while (!symbol.empty() && !std::isalpha(static_cast<unsigned char>(symbol.back()))) symbol.pop_back();
     if (symbol.empty()) return false;
@@ -197,7 +204,7 @@ G4bool RBSCrossSection::Load(const G4String& aPath, const G4String& aTarget,
     else if (out.empty() || !Nuclide(out, z3, a3)) z3 = -1;
     // Same charge is not enough: (d,p) keeps Z = 1
     if (z3 != z1 || (a1 > 0 && a3 > 0 && a3 != a1)
-        || (!level.empty() && std::stoi(level) != 0)) {
+        || (!level.empty() && ToInt(level) != 0)) {
         aError = "'" + reaction + "' is not elastic scattering of the projectile";
         return false;
     }

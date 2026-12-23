@@ -75,6 +75,25 @@ int main(int argc, char** argv) {
           "unknown command rejected");
     printf("  last error: %s\n", strata_last_error(s));
 
+    /* neither must a value that names nothing: a macro would go on without it */
+    {
+        const char* wrong[] = {
+            "/strata/physics/addPhysics nosuchlist",
+            "/strata/geometry/setWorldMat NoSuchMaterial",
+            "/strata/geometry/layerMaterial 1 NoSuchMaterial",
+            "/strata/geometry/voxelDefinition 5 1 1 1 mm",
+            "/strata/geometry/voxelPosition 5 0 0 0 mm",
+            "/strata/damage/setEd NoSuchMaterial 40 eV",
+            "/strata/damage/setArc NoSuchMaterial -0.5 0.3",
+            "/strata/material/addElement Si 1",
+            "/strata/material/build",
+            "/strata/material/print NoSuchMaterial"};
+        for (size_t i = 0; i < sizeof(wrong)/sizeof(wrong[0]); ++i)
+            check(strata_apply(s, wrong[i]) == STRATA_ERR_COMMAND, wrong[i]);
+        check(strstr(strata_last_error(s), "NoSuchMaterial' is not defined") != NULL,
+              "the last error says why");
+    }
+
     /* running before initialising is a state error, not a crash */
     check(strata_beam_on(s, 10) == STRATA_ERR_STATE, "beam_on before initialize");
 
@@ -94,6 +113,9 @@ int main(int argc, char** argv) {
     check(strata_busy(s) == 0, "not busy afterwards");
     check(strata_command_status(s) == STRATA_OK, "initialisation succeeded");
     check(strata_state(s) == STRATA_STATE_INITIALISED, "state == INITIALISED");
+
+    check(strata_apply(s, "/strata/geometry/voxelNumber 2") == STRATA_ERR_COMMAND,
+          "no new voxels once the geometry is built");
 
     /* --- introspection -------------------------------------------------- */
     check(strata_layer_count(s) == 2, "strata_layer_count == 2");
@@ -180,6 +202,20 @@ int main(int argc, char** argv) {
 
     check(stats.edep > 0.0, "edep > 0");
     check(stats.projRange > 0.0, "projRange > 0");
+
+    /* --- abort ------------------------------------------------------------ */
+    /* before Geant4 has begun the run, and twice; the next run is not touched */
+    check(strata_beam_on(s, 200000000) == STRATA_OK, "a long run starts");
+    check(strata_abort(s) == STRATA_OK, "abort at once");
+    check(strata_abort(s) == STRATA_OK || strata_state(s) == STRATA_STATE_INITIALISED,
+          "a second abort is not an error");
+    if (strata_wait(s, 60000) != STRATA_OK) {
+        check(0, "the run stops");
+        strata_exit_process(1);
+    }
+    check(strata_events_done(s) < 200000000, "the run stops");
+    check(strata_beam_on(s, nEvents) == STRATA_OK && strata_wait(s, -1) == STRATA_OK
+          && strata_events_done(s) == nEvents, "the next one is complete");
 
     /* --- histogram ------------------------------------------------------- */
     StrataH1InfoC info;

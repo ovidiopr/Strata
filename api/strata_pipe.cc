@@ -410,7 +410,44 @@ void PipeClose(Pipe& p) {
     p = kNoPipe;
 }
 
+namespace {
+
+// Writing to a pipe whose reader has died raises SIGPIPE, which ends the
+// process unless it handles it.  The front end decides about its own signals,
+// so this one is only held back, and taken off the queue, around our writes
+class HoldSigPipe {
+public:
+    HoldSigPipe() {
+        sigset_t pending;
+        ::sigemptyset(&fPipe);
+        ::sigaddset(&fPipe, SIGPIPE);
+        fWasPending = ::sigpending(&pending) == 0 && ::sigismember(&pending, SIGPIPE) == 1;
+        fHeld = ::pthread_sigmask(SIG_BLOCK, &fPipe, &fBefore) == 0;
+    }
+    ~HoldSigPipe() {
+        if (!fHeld) return;
+        const int error = errno;
+        sigset_t pending;
+        if (!fWasPending && ::sigpending(&pending) == 0 && ::sigismember(&pending, SIGPIPE) == 1) {
+            int taken = 0;
+            ::sigwait(&fPipe, &taken);
+        }
+        ::pthread_sigmask(SIG_SETMASK, &fBefore, nullptr);
+        errno = error;
+    }
+    HoldSigPipe(const HoldSigPipe&) = delete;
+    HoldSigPipe& operator=(const HoldSigPipe&) = delete;
+
+private:
+    sigset_t fPipe, fBefore;
+    bool fWasPending = false;
+    bool fHeld = false;
+};
+
+}  // namespace
+
 bool PipeWriteAll(Pipe p, const void* data, std::size_t n) {
+    const HoldSigPipe hold;
     const auto* at = static_cast<const unsigned char*>(data);
     while (n > 0) {
         const ssize_t k = ::write(p, at, n);

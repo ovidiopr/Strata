@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -60,6 +61,14 @@ void Dispatch(std::uint32_t op, Reader& in, Writer& out) {
     case kSetDataDir: {
         const std::string dir = in.Str();
         out.I32(strata_set_data_dir(dir.empty() ? "" : dir.c_str()));
+        break;
+    }
+
+    case kSetWorkingDir: {
+        // Relative names are the front end's, looked up where it stands
+        std::error_code ec;
+        std::filesystem::current_path(std::filesystem::u8path(in.Str()), ec);
+        out.I32(ec ? STRATA_ERR_RANGE : STRATA_OK);
         break;
     }
 

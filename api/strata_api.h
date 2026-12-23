@@ -268,7 +268,8 @@ STRATA_API int STRATA_CALL strata_command_wait(StrataSession* s, int timeoutMs);
 // Starts a run of nEvents and returns immediately
 STRATA_API int STRATA_CALL strata_beam_on(StrataSession* s, long nEvents);
 
-// Requests a soft abort of the running beam
+// Requests a soft abort of the running beam, also while Geant4 is still
+// getting ready for it.  Asking again is not an error
 STRATA_API int STRATA_CALL strata_abort(StrataSession* s);
 
 // Blocks until the current run finishes

@@ -91,6 +91,7 @@ enum Op : std::uint32_t {
     kKeptH1Count,
     kGetKeptH1Info,
     kGetKeptH1,
+    kSetWorkingDir,
     kOpCount
 };
 

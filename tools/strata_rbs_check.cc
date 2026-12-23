@@ -222,6 +222,14 @@ int main() {
         std::string inel = head;
         inel.replace(inel.find("(a,a0)"), 6, "(a,a1)");
         Check("inelastic scattering is refused", !bad.Load(WriteR33("x.r33", inel + "Units: rr\r\n", "1 0 1 0\r\n2 0 1 0\r\n"), "", error));
+        for (const std::string wrong : {"16O(a,a99999999999999999999)16O", "99999999999999999999O(a,a0)16O",
+                                        "8-O-99999999999999999999(A,EL)8-O-16"}) {
+            std::string head2 = head;
+            const std::size_t at = head2.find("Reaction:");
+            head2.replace(at, head2.find("\r\n", at) - at, "Reaction: " + wrong);
+            Check("a number too long to read is refused",
+                  !bad.Load(WriteR33("x.r33", head2 + "Units: rr\r\n", "1 0 1 0\r\n2 0 1 0\r\n"), "", error), error);
+        }
         Check("unknown units are refused", !bad.Load(WriteR33("x.r33", head + "Units: b\r\n", "1 0 1 0\r\n2 0 1 0\r\n"), "", error));
         std::string en = head;
         en.replace(en.find("Enfactors: 1.0, 0.0"), 19, "Enfactors: 1.0, 5.0");

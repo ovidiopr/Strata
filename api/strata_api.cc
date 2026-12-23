@@ -249,7 +249,21 @@ struct StrataSession {
         lastError = msg;
     }
 
-    // Queues a task
+    // Runs a task; an exception becomes the last error
+    bool Guarded(const std::function<void()>& fn) {
+        try {
+            fn();
+            return true;
+        } catch (const std::exception& e) {
+            SetError(std::string("exception in the engine: ") + e.what());
+        } catch (...) {
+            SetError("unknown exception in the engine");
+        }
+        return false;
+    }
+
+    // Queues a task.  One that is waited for always reports back, whatever
+    // it threw
     void Post(std::function<void()> fn, bool wait) {
         if (!wait) {
             std::lock_guard<std::mutex> lock(queueMutex);
@@ -265,7 +279,7 @@ struct StrataSession {
         {
             std::lock_guard<std::mutex> lock(queueMutex);
             tasks.push_back([&] {
-                fn();
+                Guarded(fn);
                 std::lock_guard<std::mutex> l(doneMutex);
                 done = true;
                 doneCv.notify_one();
@@ -342,13 +356,7 @@ void EngineMain(StrataSession* s, int nThreads) {
             task = std::move(s->tasks.front());
             s->tasks.pop_front();
         }
-        try {
-            task();
-        } catch (const std::exception& e) {
-            s->SetError(std::string("exception on the engine thread: ") + e.what());
-        } catch (...) {
-            s->SetError("unknown exception on the engine thread");
-        }
+        s->Guarded(task);
     }
 
     // Tear Geant4 down on the thread that built it
@@ -365,11 +373,21 @@ int ApplyOnEngine(StrataSession* s, const std::string& command) {
         s->SetError("no G4UImanager");
         return STRATA_ERR_INTERNAL;
     }
-    const G4int rc = ui->ApplyCommand(command);
+    // Caught here, so that whoever waits for the command hears of it
+    G4int rc = fCommandSucceeded;
+    if (!s->Guarded([&] { rc = ui->ApplyCommand(command); })) return STRATA_ERR_INTERNAL;
     if (rc == fCommandSucceeded) return STRATA_OK;
 
-    s->SetError("command rejected by Geant4 (code " + std::to_string(rc) +
-                "): " + command);
+    std::string text = "command rejected by Geant4 (code " + std::to_string(rc) + "): " + command;
+    // Below 100 the command itself refused, and says why
+    if (rc > 0 && rc < fCommandNotFound) {
+        const G4UIcommand* cmd = ui->GetTree()->FindPath(command.substr(0, command.find(' ')).c_str());
+        if (cmd != nullptr) {
+            const std::string why = const_cast<G4UIcommand*>(cmd)->GetFailureDescription();
+            if (!why.empty()) text = command + ": " + why;
+        }
+    }
+    s->SetError(text);
     return STRATA_ERR_COMMAND;
 }
 
@@ -684,8 +702,9 @@ extern "C" int strata_beam_on(StrataSession* s, long nEvents) {
     s->Post([s, cmd] {
         const int rc = ApplyOnEngine(s, cmd);
         s->runStatus.store(rc);
-        s->state.store(STRATA_STATE_INITIALISED);
         std::lock_guard<std::mutex> lock(s->runMutex);
+        StrataResultStore::Instance().ClearAbort();
+        s->state.store(STRATA_STATE_INITIALISED);
         s->runCv.notify_all();
     }, false);
 
@@ -694,7 +713,11 @@ extern "C" int strata_beam_on(StrataSession* s, long nEvents) {
 
 extern "C" int strata_abort(StrataSession* s) {
     if (!Valid(s)) return STRATA_ERR_HANDLE;
-    if (s->state.load() != STRATA_STATE_RUNNING) return STRATA_ERR_STATE;
+    // The run may be ending right now, on the engine thread
+    std::lock_guard<std::mutex> lock(s->runMutex);
+    const int st = s->state.load();
+    if (st == STRATA_STATE_ABORTING) return STRATA_OK;
+    if (st != STRATA_STATE_RUNNING) return STRATA_ERR_STATE;
 
     s->state.store(STRATA_STATE_ABORTING);
     // This flag is picked up by EventAction at the end of the current event,

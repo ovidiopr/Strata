@@ -31,6 +31,7 @@ type
   TStrataLogEvent = procedure(Sender: TObject; const ALine: String; AIsError: Boolean) of object;
   TStrataProgressEvent = procedure(Sender: TObject; ADone, ATotal: Int64) of object;
   TStrataRunEvent = procedure(Sender: TObject; AStatus: Integer) of object;
+  TStrataLostEvent = procedure(Sender: TObject; const AReason: String) of object;
 
   TStrataLayer = record
     Thickness: Double;       // mm
@@ -136,6 +137,7 @@ type
     FOnLogLine: TStrataLogEvent;
     FOnProgress: TStrataProgressEvent;
     FOnRunFinished: TStrataRunEvent;
+    FOnLost: TStrataLostEvent;
     function GetOpen: Boolean;
     function GetState: Integer;
     function GetProgress: Double;
@@ -233,6 +235,8 @@ type
     property OnLogLine: TStrataLogEvent read FOnLogLine write FOnLogLine;
     property OnProgress: TStrataProgressEvent read FOnProgress write FOnProgress;
     property OnRunFinished: TStrataRunEvent read FOnRunFinished write FOnRunFinished;
+    // The engine process has died; the session is already closed
+    property OnLost: TStrataLostEvent read FOnLost write FOnLost;
     property OnCommandFinished: TStrataRunEvent read FOnCommandFinished write FOnCommandFinished;
   end;
 
@@ -395,7 +399,9 @@ begin
   if AStatus >= STRATA_OK then Exit;
   detail := LastError;
   if detail = '' then detail := StrataStatusText(AStatus);
-  raise EStrataError.CreateStatus(AStatus, Format('%s: %s', [AContext, detail]));
+  // The engine names the command itself when it refuses one
+  if Pos(AContext, detail) = 0 then detail := AContext + ': ' + detail;
+  raise EStrataError.CreateStatus(AStatus, detail);
 end;
 
 procedure TStrataEngine.Open(AThreads: Integer);
@@ -544,8 +550,17 @@ procedure TStrataEngine.Poll;
 var
   isErr: cint;
   running: Boolean;
+  reason: String;
 begin
   if FSession = nil then Exit;
+
+  if GetState < 0 then
+  begin
+    reason := LastError;
+    Close;
+    if Assigned(FOnLost) then FOnLost(Self, reason);
+    Exit;
+  end;
 
   // Keep the log lines reasonable
   isErr := 0;

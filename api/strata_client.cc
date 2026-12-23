@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -190,6 +191,12 @@ int CallStruct(std::uint32_t op, Writer& request, void* out, std::size_t size) {
     return rc;
 }
 
+// A path in UTF-8, whatever C++ calls that
+std::string Utf8Text(const std::filesystem::path& path) {
+    const auto text = path.u8string();
+    return std::string(text.begin(), text.end());
+}
+
 bool Valid(StrataSession* s) { return s != nullptr && gChild != kNoProcess; }
 
 }  // namespace
@@ -232,8 +239,14 @@ extern "C" int strata_get_dataset(int index, StrataDatasetC* out) {
 
 extern "C" int strata_set_data_dir(const char* dir) {
     gDataDir = (dir != nullptr) ? dir : "";
+    if (!gDataDir.empty()) {
+        // The engine does not stay in the directory it starts in
+        std::error_code ec;
+        const std::filesystem::path full = std::filesystem::absolute(std::filesystem::u8path(gDataDir), ec);
+        if (!ec) gDataDir = Utf8Text(full);
+    }
     Writer w;
-    w.Str(dir);
+    w.Str(gDataDir.c_str());
     return CallInt(kSetDataDir, w);
 }
 
@@ -241,6 +254,16 @@ extern "C" int strata_set_data_dir(const char* dir) {
 
 extern "C" StrataSession* strata_create(int nThreads) {
     if (gHandle != 0) return nullptr;
+    // The engine may have been started long ago, to give its version, in
+    // another directory
+    std::error_code ec;
+    const std::filesystem::path here = std::filesystem::current_path(ec);
+    if (!ec) {
+        Writer dir;
+        dir.Str(Utf8Text(here).c_str());
+        CallInt(kSetWorkingDir, dir);
+    }
+
     Writer w;
     w.I32(nThreads);
     if (CallInt(kCreate, w) != 1) return nullptr;
