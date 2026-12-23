@@ -94,6 +94,7 @@ Strata (Geant4 UI, macros)                StrataGUI (Lazarus)
   loaded at run time so the window can report a missing backend.
 * `uStrataEngine`: object wrapper; errors become exceptions and the polled
   log and progress become events, fired from a timer on the main thread.
+  `OnLost` says that the engine process has died.
 * `uStrataConfig`: a whole set-up as plain data, read and written as `.scf`
   (XML) and as a Geant4 macro. `uStrataMacro`, `uStrataCommands`: macro
   parsing and the command tree used by the editor.

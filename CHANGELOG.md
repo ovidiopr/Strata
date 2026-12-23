@@ -82,6 +82,8 @@ Changes
   lists without their data are refused too. The window shows a plain message.
 * `/strata/geometry/voxelNumber` refuses more voxels than were built once
   the geometry is. They were not there and had a dose of NaN.
+* **Your own macro comes first.** `Strata name.mac` ran the installed example
+  of that name even with a `name.mac` in the current directory.
 
 ## 1.3.0 (2026-12-17)
 

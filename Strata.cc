@@ -217,14 +217,15 @@ int main(int argc, char** argv) {
     // Get the pointer to the User Interface manager
     G4UImanager* UImanager = G4UImanager::GetUIpointer();
 
-    // Run macros from the 'macros' directory, here or where Strata is installed
+    // A macro is the one in the working directory, or else in its 'macros'
+    // directory or in the installed one
     const fs::path macros = MacrosDir(argv[0]);
     const std::string visInit = (macros / "vis_init.mac").string();
     const std::string vis = (macros / "vis.mac").string();
 #if defined(_WIN32)
-    UImanager->SetMacroSearchPath("macros");  // ':' separates the entries
+    UImanager->SetMacroSearchPath(".:macros");  // ':' separates the entries
 #else
-    UImanager->SetMacroSearchPath("macros:" + macros.string());
+    UImanager->SetMacroSearchPath(".:macros:" + macros.string());
 #endif
     UImanager->ParseMacroSearchPath();
     // The visualisation manager is what makes /vis commands work at all

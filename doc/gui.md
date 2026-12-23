@@ -49,6 +49,10 @@ and what comes next:
 | `Running` | only Abort is available |
 | `Stopping after the current event` | an abort is in progress |
 
+If the engine stops by itself, for instance on a fatal Geant4 error, the
+window says so and goes back to `Engine stopped` with all the pages as they
+were.
+
 ### What can still be changed after Initialize
 
 Geant4 fixes part of the set-up when the kernel is built, and the window

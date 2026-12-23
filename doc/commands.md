@@ -3,6 +3,11 @@
 Everything Strata does can be set with Geant4 macro commands. The panels of
 the window send the same commands, so a set-up can be prepared either way.
 
+A command that cannot be carried out (an unknown material or physics list, a
+layer that does not exist) is refused with the reason, and the macro stops
+there. `Strata name.mac` runs the file in the current directory; if there is
+none, the one in its `macros` folder or among the installed examples.
+
 ---
 
 ## Geometry
@@ -18,7 +23,7 @@ The target is a stack of layers, each of one material, normal to the beam
 | `/strata/geometry/layerNumber <n>` | the number of layers |
 | `/strata/geometry/layerThickness <i> <t> <unit>` | the thickness of layer i (from 0) |
 | `/strata/geometry/layerMaterial <i> <material> [<density> <unit>]` | the material of layer i, optionally at another density |
-| `/strata/geometry/setField <Bz> <unit>` | a uniform magnetic field along z |
+| `/strata/geometry/setField <Bz> <unit>` | a uniform magnetic field along z, the same as `/strata/BField/setValue 0 0 <Bz> <unit>`, also before `/run/initialize` |
 | `/strata/geometry/crystal <i> <crystal> [<u> <v> <w>]` | layer i is a single crystal, channeling along [u v w] (default [0 0 1]) |
 | `/strata/geometry/crystalOrientation <i> <tilt> [<azimuth>] [<unit>]` | tilt of that axis from the layer normal, and its direction |
 | `/strata/geometry/crystalDefect <i> <depth> <fraction> [<unit>]` | a point of the profile of displaced atoms of crystal layer i |
@@ -105,7 +110,8 @@ Boxes inside the target in which the dose is scored (*voxels*). Each one
 lies inside a single layer, which gives it its material; the position is
 that of its centre, in the frame of the target. It may fill the layer
 exactly. One that is not inside any single layer is not built: a warning says
-so and its dose is zero.
+so and its dose is zero. Their number comes first, and all of it goes before
+`/run/initialize`; after it, the number can only go down.
 
 ```
 /strata/geometry/voxelNumber 2
@@ -207,8 +213,8 @@ Optional components, added with the same command: **rad_decay**,
 **qgsp_bic_hp** and **neutron_tracking**.
 
 The lists and components ending in `_hp` or `_hpt` need the G4NDL data file
-(1.1 GB, not preselected by the Geant4 installers). Without it they are not
-added, and a message says so.
+(1.1 GB, not preselected by the Geant4 installers). Without it the command
+is refused.
 
 Production cuts and step limits:
 
