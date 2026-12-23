@@ -121,6 +121,7 @@ PhysicsList::PhysicsList() :
     fGnucIsRegistered = false;
     fStopIsRegistered = false;
     fQGSIsRegistered = false;
+    fNeutronCutIsRegistered = false;
     fNTCIsRegistered = false;
 
     // protected member of the base class
@@ -515,9 +516,9 @@ void PhysicsList::AddPhysicsList(const G4String& name) {
                 G4cout << "PhysicsList::Add Quark-Gluon-String model + Binary (High Precision)" << G4endl;
         }
 
-    } else if (name == "neutron_tracking" && !fQGSIsRegistered) {
+    } else if (name == "neutron_tracking" && !fNeutronCutIsRegistered) {
         fHadronPhys.push_back(new G4NeutronTrackingCut());
-        fQGSIsRegistered = true;
+        fNeutronCutIsRegistered = true;
         if (verboseLevel > 0)
             G4cout << "PhysicsList::Add Neutron tracking physics" << G4endl;
 

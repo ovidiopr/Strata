@@ -109,6 +109,9 @@ Changes
 * **Command line.** `Strata --help` works. `Strata` ends with status 1 when a
   macro is missing or stops at a command, and does not go on to the next one;
   it always ended with 0. Unknown options and a wrong `-n` are reported.
+* **`neutron_tracking`** (Geant4's cut on neutrons after 10 µs) was never added
+  with `qgsp_bic`, `qgsp_bic_hp`, `hadron_therapy` or `hadron_therapy_hp`, and
+  added first it kept `qgsp_bic` out. They work together now.
 
 ## 1.3.0 (2026-12-17)
 

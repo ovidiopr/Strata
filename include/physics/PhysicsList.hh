@@ -75,6 +75,7 @@ private:
     G4bool fGnucIsRegistered;
     G4bool fStopIsRegistered;
     G4bool fQGSIsRegistered;
+    G4bool fNeutronCutIsRegistered;
     G4bool fNTCIsRegistered;
 
     G4String fEmName;
