@@ -36,7 +36,7 @@ binary-collision picture of TRIM, inside Geant4. Points to keep in mind:
   default). For keV ions set `/process/em/lowestMuHadEnergy 100 eV`.
 * NIEL is split with the Lindhard–Robinson partition [9] of the most
   abundant element of the material, an approximation for compounds.
-* The material is amorphous: no channelling, no crystal structure.
+* The material is amorphous, except in the crystal layers described below.
 
 ## Geant4 EM lists
 
@@ -128,9 +128,12 @@ spectrum's surface yield reproduces the measured aligned to random ratio at
 depth within 0.08.
 
 Limits: axial channeling only (planar channeling is not modelled); light
-ions; the potential of neutral Molière atoms; and the collisions in channeled
-steps deposit their energy locally, without recoils, so no damage is counted
-there. See Gemmell [18] for a review of channeling.
+ions; the potential of neutral Molière atoms; and the atoms knocked in
+channeled steps are not tracked: their energy stays where they are hit, and
+from 10 eV, as in `standardNR`, they count for the NIEL and for h1[4] to
+h1[6], whatever the physics list. For 2 MeV He in 500 nm of Si, aligned but
+with all atoms displaced, this gives 10 % more dpa and 23 % more NIEL than
+the amorphous layer in `standardNR`. See Gemmell [18] for a review of channeling.
 
 ## References
 

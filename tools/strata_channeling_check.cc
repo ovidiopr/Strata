@@ -11,6 +11,7 @@
 // material without a crystal.  The runs here take a few seconds; the
 // Geant4 datasets have to be configured.
 
+#include "analysis/HistoManager.hh"
 #include "channeling/ChannelingModel.hh"
 #include "channeling/CrystalAxis.hh"
 #include "geometry/DetectorConstruction.hh"
@@ -74,6 +75,21 @@ double Deposited(const std::string& aTilt) {
     return StrataResultStore::Instance().Get(stats, voxels) ? stats.edep : 0.;
 }
 
+// Damage per ion with a fraction aFraction of the atoms displaced
+struct Damage { double niel = 0., dpa = 0.; };
+Damage Damaged(const std::string& aTilt, const std::string& aFraction) {
+    G4UImanager::GetUIpointer()->ApplyCommand("/strata/geometry/crystalDefect 0 0 " + aFraction + " nm");
+    Deposited(aTilt);
+    StrataRunStats stats;
+    std::vector<StrataVoxelResult> voxels;
+    Damage d;
+    if (!StrataResultStore::Instance().Get(stats, voxels)) return d;
+    d.niel = stats.niel;
+    const auto* h = G4AnalysisManager::Instance()->GetH1(kStrataH1DpaNrt, false);
+    if (h != nullptr) d.dpa = h->sum_all_bin_heights();
+    return d;
+}
+
 }  // namespace
 
 int main() {
@@ -122,6 +138,23 @@ int main() {
         Check(aligned < 0.9*amorphous, name + ", aligned: less than amorphous",
               Values("(%.4g keV against %.4g keV)", aligned/keV, amorphous/keV));
     }
+
+    // The atoms knocked in channeled steps count as damage: with all the atoms of the
+    // crystal displaced there is as much as in the amorphous target, and aligned with the
+    // perfect crystal much less
+    ui->ApplyCommand("/gun/particle alpha");
+    ui->ApplyCommand("/gun/energy 2 MeV");
+    ui->ApplyCommand("/strata/damage/setEd G4_Si 15 eV");
+    ui->ApplyCommand("/strata/damage/enable true");
+    ui->ApplyCommand("/analysis/h1/set 4 100 0 500 nm");
+    const Damage random = Damaged("20", "0");
+    const Damage perfect = Damaged("0", "0");
+    const Damage displaced = Damaged("0", "1");
+    Check(displaced.dpa > 0.8*random.dpa && displaced.dpa < 1.6*random.dpa && displaced.niel > 0.5*random.niel,
+          "2 MeV alpha, all atoms displaced: as much damage as amorphous",
+          Values("(%.3g dpa cm2 against %.3g dpa cm2)", displaced.dpa, random.dpa));
+    Check(perfect.dpa > 0. && perfect.dpa < 0.3*random.dpa, "2 MeV alpha, aligned: less damage than amorphous",
+          Values("(%.3g dpa cm2 against %.3g dpa cm2)", perfect.dpa, random.dpa));
 
     // The vibrations follow the temperature, also between runs
     const double cold = ChannelingModel::Axis(detector, 0, 2)->GetSmallestAmplitude();

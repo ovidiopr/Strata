@@ -68,7 +68,7 @@ Run::Run(DetectorConstruction* det)
 
     fMscEntryCentral = 0;
 
-    fEnergyLeak[0] = fEnergyLeak[1] = fEnergyLeak2[0] = fEnergyLeak2[1] = 0.;
+    for (G4int k = 0; k < 3; ++k) fEnergyLeak[k] = fEnergyLeak2[k] = 0.;
 
     G4int voxelNumber = fDetector->GetVoxelNumber();
     if (voxelNumber > 0) {
@@ -138,10 +138,11 @@ void Run::Merge(const G4Run* run) {
 
     fMscEntryCentral += localRun->fMscEntryCentral;
 
-    fEnergyLeak[0] += localRun->fEnergyLeak[0];
-    fEnergyLeak[1] += localRun->fEnergyLeak[1];
-    fEnergyLeak2[0] += localRun->fEnergyLeak2[0];
-    fEnergyLeak2[1] += localRun->fEnergyLeak2[1];
+    fSide += localRun->fSide;
+    for (G4int k = 0; k < 3; ++k) {
+        fEnergyLeak[k] += localRun->fEnergyLeak[k];
+        fEnergyLeak2[k] += localRun->fEnergyLeak2[k];
+    }
 
     G4int voxelNumber = fDetector->GetVoxelNumber();
     if (voxelNumber > 0) {
@@ -160,7 +161,7 @@ void Run::EndOfRun() {
     G4int TotNbofEvents = numberOfEvent;
     if (TotNbofEvents == 0) return;
 
-    G4double EnergyBalance = fEnergyDeposit + fEnergyLeak[0] + fEnergyLeak[1];
+    G4double EnergyBalance = fEnergyDeposit + fEnergyLeak[0] + fEnergyLeak[1] + fEnergyLeak[2];
     EnergyBalance /= TotNbofEvents;
 
     // Compute energy deposition and niel
@@ -234,17 +235,14 @@ void Run::EndOfRun() {
         }
     }
 
-    fEnergyLeak[0] /= TotNbofEvents;
-    fEnergyLeak2[0] /= TotNbofEvents;
-    G4double rmsEl0 = fEnergyLeak2[0] - fEnergyLeak[0]*fEnergyLeak[0];
-    if (rmsEl0 > 0.) rmsEl0 = std::sqrt(rmsEl0/TotNbofEvents);
-    else rmsEl0 = 0.;
-
-    fEnergyLeak[1] /= TotNbofEvents;
-    fEnergyLeak2[1] /= TotNbofEvents;
-    G4double rmsEl1 = fEnergyLeak2[1] - fEnergyLeak[1]*fEnergyLeak[1];
-    if (rmsEl1 > 0.) rmsEl1 = std::sqrt(rmsEl1/TotNbofEvents);
-    else rmsEl1 = 0.;
+    G4double rmsLeak[3];
+    for (G4int k = 0; k < 3; ++k) {
+        fEnergyLeak[k] /= TotNbofEvents;
+        fEnergyLeak2[k] /= TotNbofEvents;
+        const G4double variance = fEnergyLeak2[k] - fEnergyLeak[k]*fEnergyLeak[k];
+        rmsLeak[k] = (variance > 0.) ? std::sqrt(variance/TotNbofEvents) : 0.;
+    }
+    const G4double side = 100.*fSide/TotNbofEvents;
 
     //Stopping Power from input Table.
     const G4Material* material;
@@ -317,10 +315,13 @@ void Run::EndOfRun() {
 
     G4cout << "\n Leakage :  primary = "
            << G4BestUnit(fEnergyLeak[0], "Energy") << " +- "
-           << G4BestUnit(rmsEl0, "Energy")
+           << G4BestUnit(rmsLeak[0], "Energy")
            << "   secondaries = "
            << G4BestUnit(fEnergyLeak[1], "Energy") << " +- "
-           << G4BestUnit(rmsEl1, "Energy") << G4endl;
+           << G4BestUnit(rmsLeak[1], "Energy")
+           << "   through the sides = "
+           << G4BestUnit(fEnergyLeak[2], "Energy") << " +- "
+           << G4BestUnit(rmsLeak[2], "Energy") << G4endl;
 
     G4cout << " Energy balance :  edep + eleak = "
            << G4BestUnit(EnergyBalance, "Energy") << G4endl;
@@ -354,6 +355,9 @@ void Run::EndOfRun() {
 
     G4cout << " Number of events with at least  1 particle reflected "
            << "(same charge as primary) = " << reflect[0] << " %" << G4endl;
+
+    G4cout << "\n Number of events with the primary particle out through the sides = "
+           << side << " %" << G4endl;
 
     // compute width of the Gaussian central part of the MultipleScattering
     //
@@ -437,8 +441,8 @@ void Run::EndOfRun() {
     stats.transmitPrimary = transmit[1];  stats.transmitAny = transmit[0];
     stats.reflectPrimary = reflect[1];    stats.reflectAny = reflect[0];
 
-    stats.leakPrimary = fEnergyLeak[0];   stats.leakPrimaryRms = rmsEl0;
-    stats.leakSecondary = fEnergyLeak[1]; stats.leakSecondaryRms = rmsEl1;
+    stats.leakPrimary = fEnergyLeak[0];   stats.leakPrimaryRms = rmsLeak[0];
+    stats.leakSecondary = fEnergyLeak[1]; stats.leakSecondaryRms = rmsLeak[1];
 
     stats.meanDEdx = meandEdx;
     stats.stoppingPower = stopPower/(MeV*cm2/g);
@@ -451,6 +455,9 @@ void Run::EndOfRun() {
     stats.mscHighland = ComputeMscHighland();
     stats.mscThetaCentral = fMscThetaCentral;
     stats.mscTailRatio = tailMsc;
+
+    stats.sidePrimary = side;
+    stats.leakSide = fEnergyLeak[2];      stats.leakSideRms = rmsLeak[2];
 
     StrataResultStore::Instance().Publish(stats, voxelResults);
 

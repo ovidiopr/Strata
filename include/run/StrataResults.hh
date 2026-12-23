@@ -73,6 +73,9 @@ struct StrataRunStats {
     double mscHighland;            ///< Highland formula
     double mscThetaCentral;        ///< half-width of the central part
     double mscTailRatio;           ///< per cent
+
+    double sidePrimary;            ///< per cent of events, out through the sides
+    double leakSide, leakSideRms;  ///< energy of whatever leaves that way
 };
 
 //==============================================================================

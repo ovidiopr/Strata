@@ -103,6 +103,9 @@ type
     mscHighland: cdouble;
     mscThetaCentral: cdouble;
     mscTailRatio: cdouble;
+
+    sidePrimary: cdouble;
+    leakSide, leakSideRms: cdouble;
   end;
   PStrataRunStatsC = ^TStrataRunStatsC;
 

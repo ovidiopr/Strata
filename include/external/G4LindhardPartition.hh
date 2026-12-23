@@ -34,6 +34,9 @@
 
 //
 
+#ifndef G4LindhardPartition_h
+#define G4LindhardPartition_h 1
+
 #include "globals.hh"
 
 class G4Material;
@@ -65,4 +68,6 @@ public:
         G4double z23[120];
         size_t   max_z;
 };
+
+#endif
 

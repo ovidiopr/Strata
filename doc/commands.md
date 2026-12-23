@@ -559,7 +559,8 @@ secondary cascades to separate files:
 ```
 
 Each line is one step: event, step, track, parent, particle, time, position,
-momentum, kinetic energy and process. The files are large (about 10 kB per
+momentum, kinetic energy and process. The last line, `# events N`, is the
+number of events of the run. The files are large (about 10 kB per
 event), so they are for looking at a few events.
 
 `strataSpecies.py` summarises them: which species are present, with what
@@ -568,6 +569,9 @@ energy and angle, optionally only those past a plane:
 ```sh
 python strataSpecies.py stripper_primaries.txt stripper_recoils.txt --past 50
 ```
+
+Its yields are per event of the run. Files of earlier versions do not hold
+the number of events; give it with `--events N`.
 
 `plotHisto.py` plots histogram files.
 

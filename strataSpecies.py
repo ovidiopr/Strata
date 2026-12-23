@@ -98,13 +98,20 @@ def read_tracks(paths):
 
     A primaries file and a cascades file from the same run hold different
     tracks (id 1 and the rest) so reading both gives the whole event.
+
+    With them comes the number of events of the run, which Strata writes at
+    the end of each file as "# events N", or None in files of before.
     """
     tracks = {}
+    run_events = None
     for path in paths:
         tag = os.path.basename(path)
         with open(path) as handle:
             for lineno, line in enumerate(handle, 1):
                 line = line.strip()
+                if line.startswith("# events "):
+                    run_events = max(run_events or 0, int(line.split()[2]))
+                    continue
                 if not line or line.startswith("#"):
                     continue
                 f = line.split()
@@ -118,7 +125,7 @@ def read_tracks(paths):
                     track = Track(int(f[0]), int(f[2]), int(f[3]), f[4])
                     tracks[key] = track
                 track.update(f)
-    return list(tracks.values())
+    return list(tracks.values()), run_events
 
 
 def summarise(tracks, past=None):
@@ -291,6 +298,8 @@ if __name__ == "__main__":
     parser.add_argument("--past", type=float, default=None, metavar="X",
                         help="count only tracks that reached x > X, in mm; "
                              "for tandem_stripper.mac the gas cell ends at 50")
+    parser.add_argument("--events", type=int, default=None, metavar="N",
+                        help="events run, for files that do not say it")
     parser.add_argument("--csv", metavar="FILE", help="write the table as CSV")
     parser.add_argument("--plot", nargs="?", const="species.png", metavar="FILE",
                         help="histogram the exit energies")
@@ -298,10 +307,16 @@ if __name__ == "__main__":
                         help="leave out the charge-state note")
     args = parser.parse_args()
 
-    tracks = read_tracks(args.filenames)
+    tracks, events = read_tracks(args.filenames)
     if not tracks:
         sys.exit("no tracks read")
-    events = len({t.event for t in tracks})
+    if args.events is not None:
+        events = args.events
+    elif events is None:
+        events = len({t.event for t in tracks})
+        print("These files do not say how many events were run; counting the "
+              "ones that left a track.  Give the number with --events.",
+              file=sys.stderr)
     rows = summarise(tracks, args.past)
     table = report(rows, events, args.past, not args.no_charge)
 

@@ -40,6 +40,11 @@ public:
     // Counts the displacements a new recoil will produce
     void AccumulateRecoil(const G4Track* aTrack);
 
+    // The same for an atom of Z and mass (amu) knocked by the primary without becoming a track
+    void AccumulateRecoil(G4int aZ, G4double aA, const G4ThreeVector& aWhere, G4double aEnergy) {
+        Count(aZ, aA, aWhere, aEnergy);
+    }
+
     void SetEnabled(G4bool v)        { fEnabled = v; }
     G4bool GetEnabled() const        { return fEnabled; }
 

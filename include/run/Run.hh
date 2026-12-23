@@ -122,6 +122,9 @@ public:
         }
     };
 
+    /// The primary left through the sides of the target
+    void CountSide() { ++fSide; }
+
     void AddEnergyLeak(G4double eleak, G4int index) {
         fEnergyLeak[index] += eleak;
         fEnergyLeak2[index] += eleak*eleak;
@@ -163,7 +166,10 @@ private:
     G4int fTransmit[2], fReflect[2];
     G4int fMscEntryCentral;
 
-    G4double fEnergyLeak[2], fEnergyLeak2[2];
+    G4int fSide = 0;
+
+    // Of the primary, of the secondaries, and of both through the sides
+    G4double fEnergyLeak[3], fEnergyLeak2[3];
 
     G4double* fVoxelEdep;
 };

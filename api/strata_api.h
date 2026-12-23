@@ -117,6 +117,9 @@ typedef struct {
     double mscHighland;
     double mscThetaCentral;
     double mscTailRatio;
+
+    double sidePrimary;          // per cent, out through the sides of the target
+    double leakSide, leakSideRms;
 } StrataRunStatsC;
 
 // What one test volume absorbed

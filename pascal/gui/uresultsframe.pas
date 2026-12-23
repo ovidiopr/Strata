@@ -82,7 +82,7 @@ begin
   if (AEngine = nil) or (not AEngine.IsOpen) or (not AEngine.HasResults) then Exit;
   s := AEngine.Stats;
 
-  sgSummary.RowCount := 19;
+  sgSummary.RowCount := 20;
   Put(1, 'Primary', AEngine.ParticleName);
   Put(2, 'Beam energy', Format('%.5g MeV', [s.beamEnergy]));
   Put(3, 'Events', IntToStr(s.events));
@@ -97,10 +97,11 @@ begin
   Put(12, 'Secondaries/event', Format('%.4g e-, %.4g gamma, %.4g e+', [s.electronPerEvent, s.gammaPerEvent, s.positronPerEvent]));
   Put(13, 'Transmitted',Format('%.4g %% primary, %.4g %% any', [s.transmitPrimary, s.transmitAny]));
   Put(14, 'Reflected', Format('%.4g %% primary, %.4g %% any', [s.reflectPrimary, s.reflectAny]));
-  Put(15, 'Mean dE/dx (simulated)', Format('%.5g MeV/mm', [s.meanDEdx]));
-  Put(16, 'dE/dx restricted (table)', Format('%.5g MeV/mm', [s.dedxRestricted]));
-  Put(17, 'dE/dx full (table)', Format('%.5g MeV/mm', [s.dedxFull]));
-  Put(18, 'MSC theta0 (Highland)', Format('%.5g mrad', [s.mscHighland*1000.0]));
+  Put(15, 'Out through the sides', Format('%.4g %% primary, %.5g MeV/event in all', [s.sidePrimary, s.leakSide]));
+  Put(16, 'Mean dE/dx (simulated)', Format('%.5g MeV/mm', [s.meanDEdx]));
+  Put(17, 'dE/dx restricted (table)', Format('%.5g MeV/mm', [s.dedxRestricted]));
+  Put(18, 'dE/dx full (table)', Format('%.5g MeV/mm', [s.dedxFull]));
+  Put(19, 'MSC theta0 (Highland)', Format('%.5g mrad', [s.mscHighland*1000.0]));
 
   v := AEngine.VoxelDoses;
   sgVoxels.RowCount := Max(2, Length(v) + 1);

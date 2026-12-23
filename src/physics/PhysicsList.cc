@@ -197,6 +197,11 @@ void PhysicsList::ConstructProcess() {
     // Electromagnetic physics list
     fEmPhysicsList->ConstructProcess();
 
+    // The dna models fill the vacancies of oxygen whenever there is something
+    // to do it, on or off, and without its data stop the run
+    if (fEmName.rfind("dna", 0) == 0 && !G4EmParameters::Instance()->Fluo())
+        G4LossTableManager::Instance()->SetAtomDeexcitation(nullptr);
+
     // Decay physics list
     fDecPhysicsList->ConstructProcess();
 
@@ -577,6 +582,9 @@ G4String PhysicsList::TryAddPhysicsList(const G4String& name) {
     const Deexcitation asked = Deexcitation::Now();
     fProblem.clear();
     AddPhysicsList(name);
+    // Geant4 asks for the particles once, before a macro has chosen a list,
+    // and the dna lists have some of their own
+    fEmPhysicsList->ConstructParticle();
     asked.Apply();
     return fProblem;
 }

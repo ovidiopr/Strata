@@ -12,6 +12,7 @@
 
 #include "channeling/ChannelingModel.hh"
 
+#include "analysis/DamageCalculator.hh"
 #include "channeling/CrystalAxis.hh"
 #include "channeling/CrystalStructure.hh"
 #include "geometry/DetectorConstruction.hh"
@@ -53,6 +54,9 @@ constexpr G4double kMaxSubstep = 1.*nm;
 constexpr G4double kAmplitudeFraction = 0.5;
 /// Large-angle nuclear collisions are sampled above this fraction of Lindhard's angle
 constexpr G4double kHardFraction = 0.1;
+/// Knock-on atoms slower than this are not counted, as in the nuclear collisions of the
+/// screened process, which are not sampled below it (its physics cutoff)
+constexpr G4double kMinRecoil = 10.*eV;
 /// Below this the ion has stopped
 constexpr G4double kStopEnergy = 1.*keV;
 
@@ -290,7 +294,7 @@ void ChannelingModel::DoIt(const G4FastTrack& aFastTrack, G4FastStep& aFastStep)
     G4double energy = track->GetKineticEnergy();
     G4double time = track->GetGlobalTime();
     const G4double target = SegmentLength(track);
-    G4double travelled = 0., deposit = 0.;
+    G4double travelled = 0., deposit = 0., niel = 0.;
 
     while (travelled < target && energy > kStopEnergy) {
         const G4double psi1 = axis.LindhardAngle(energy);
@@ -350,7 +354,15 @@ void ChannelingModel::DoIt(const G4FastTrack& aFastTrack, G4FastStep& aFastStep)
                 const G4double phi = twopi*G4UniformRand();
                 Perpendiculars(dir, u1, u2);
                 dir = (std::cos(theta)*dir + std::sin(theta)*(std::cos(phi)*u1 + std::sin(phi)*u2)).unit();
-                deposit += (1. - k)*energy;
+                // The atom is not tracked: its energy stays here, and the part
+                // that does not go to electrons is damage
+                const G4double recoil = (1. - k)*energy;
+                const G4double a2 = mass2[e]/amu_c2;
+                deposit += recoil;
+                if (recoil >= kMinRecoil) {
+                    niel += recoil*fPartition.PartitionNIEL(zs[e], a2, material, recoil);
+                    if (track->GetTrackID() == 1) fDetector->GetDamage()->AccumulateRecoil(zs[e], a2, pos, recoil);
+                }
                 energy *= k;
             }
         }
@@ -376,6 +388,7 @@ void ChannelingModel::DoIt(const G4FastTrack& aFastTrack, G4FastStep& aFastStep)
     for (std::size_t e = 0; e < nEl; ++e)
         info.weight.emplace_back(zs[e], travelled > 0. ? weight[e]/travelled : 1.);
 
+    aFastStep.ProposeNonIonizingEnergyDeposit(niel);
     aFastStep.ProposePrimaryTrackFinalPosition(pos, false);
     aFastStep.ProposePrimaryTrackFinalMomentumDirection(dir, false);
     aFastStep.ProposePrimaryTrackPathLength(travelled);

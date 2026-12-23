@@ -39,6 +39,7 @@
 #include "analysis/HistoManager.hh"
 
 #include "G4RunManager.hh"
+#include "G4Step.hh"
 #include "G4Track.hh"
 #include "G4DynamicParticle.hh"
 #include "G4PrimaryParticle.hh"
@@ -106,7 +107,11 @@ void TrackingAction::PostUserTrackingAction(const G4Track* aTrack) {
     G4bool reflect = (((fDirX >= 0.0 && position.x() <= fXstartAbs) ||
                        (fDirX < 0.0 && position.x() <= fXendAbs))
                       && energy > 0.0);
-    G4bool notabsor = (transmit || reflect);
+    // Whatever else leaves the world does it past the ends of the layers
+    const G4StepPoint* last = (aTrack->GetStep() != nullptr) ? aTrack->GetStep()->GetPostStepPoint() : nullptr;
+    const G4bool side = !transmit && !reflect && energy > 0.0
+                        && last != nullptr && last->GetStepStatus() == fWorldBoundary;
+    G4bool notabsor = (transmit || reflect || side);
 
     // transmitted + reflected particles counter
     G4int flag = 0;
@@ -114,6 +119,7 @@ void TrackingAction::PostUserTrackingAction(const G4Track* aTrack) {
     if (aTrack->GetTrackID() == 1) flag = 2;
     if (transmit) fEventAction->SetTransmitFlag(flag);
     if (reflect) fEventAction->SetReflectFlag(flag);
+    if (side && aTrack->GetTrackID() == 1) run->CountSide();
 
     // Histograms: a track is counted in every group it belongs to
     const G4ParticleDefinition* particle = aTrack->GetDefinition();
@@ -156,7 +162,8 @@ void TrackingAction::PostUserTrackingAction(const G4Track* aTrack) {
     if (notabsor) {
         G4int trackID = aTrack->GetTrackID();
         G4int index = 0;
-        if (trackID > 1) index = 1;    //primary=0, secondaries=1
+        if (trackID > 1) index = 1;    //primary=0, secondaries=1, either through the sides=2
+        if (side) index = 2;
         G4double eleak = aTrack->GetKineticEnergy();
         if ((aTrack->GetDefinition() == G4Positron::Positron()) && (trackID > 1))
             eleak += 2*electron_mass_c2;

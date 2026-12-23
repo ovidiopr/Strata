@@ -118,6 +118,21 @@ Changes
   from its exported macro. Macros that need it have to ask for it with
   `/process/em/fluo true`, as `acosta.mac` does now. What is asked for before
   `/strata/physics/addPhysics` is kept too.
+* **Track files.** With several threads, the files joined at the end of a run
+  were any named like `<name>_t<number>.txt`, so a file of the user with such
+  a name was added to the tracks and deleted. Only the files written by the
+  run are joined now. The last line of a track file says how many events were
+  run (`# events N`), and `strataSpecies.py` uses it for the yields per
+  event: it counted the events that left a track, and gave too much for
+  short files or rare particles. `--events N` is for the files of before.
+* **Damage in channeled ions.** The atoms knocked in channeled steps were
+  left out of the NIEL, h1[4], h1[5] and h1[6], so an aligned crystal seemed
+  not to be damaged. They count now, from 10 eV, as in `standardNR`.
+* **Particles that leave through the sides** of the target are in the
+  leakage and in the energy balance, which was short of them, and the summary
+  has their energy and the share of the primaries that leave that way.
+* **The `dna` lists run.** `dna`, `dna_opt2`, `dna_opt4` and `dna_opt6`
+  stopped at `/run/initialize`.
 
 ## 1.3.0 (2026-12-17)
 

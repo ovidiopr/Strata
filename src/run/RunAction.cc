@@ -36,6 +36,7 @@
 
 #include "run/RunAction.hh"
 
+#include "G4AutoLock.hh"
 #include "G4Threading.hh"
 
 #include <algorithm>
@@ -86,11 +87,10 @@ bool StartsWith(const NativeString& s, const NativeString& prefix) {
     return s.size() >= prefix.size() && s.compare(0, prefix.size(), prefix) == 0;
 }
 
-bool AllDigits(const NativeString& s) {
-    return !s.empty() && std::all_of(s.begin(), s.end(), [](NativeString::value_type c) {
-        return c >= '0' && c <= '9';
-    });
-}
+/// The parts of the track files the workers of the present run have opened,
+/// by the name of the whole file
+G4Mutex gTrackPartsMutex = G4MUTEX_INITIALIZER;
+std::map<std::string, std::vector<std::string>> gTrackParts;
 
 }  // namespace
 
@@ -221,18 +221,14 @@ void RunAction::BeginOfRunAction(const G4Run* aRun) {
 
 //==============================================================================
 
-/// The part a given thread writes: "tracks.txt" becomes "tracks_t0.txt"
+/// The part a given thread writes: "tracks.txt.strata-part0", and so on.
 /// Empty when this thread writes the file itself, which is the sequential
 /// case and the master
 G4String RunAction::TrackPartName(const G4String& aName) {
     if (!G4Threading::IsMultithreadedApplication()) return "";
     const G4int tid = G4Threading::G4GetThreadId();
     if (tid < 0) return "";                   // the master writes no steps
-    const std::filesystem::path p{std::string(aName)};
-    std::ostringstream part;
-    part << (p.parent_path() / p.stem()).string() << "_t" << tid
-         << p.extension().string();
-    return part.str();
+    return aName + ".strata-part" + std::to_string(tid);
 }
 
 void RunAction::OpenTrackFile(std::ofstream& aFile, const G4String& aName) {
@@ -248,30 +244,21 @@ void RunAction::OpenTrackFile(std::ofstream& aFile, const G4String& aName) {
     } else {
         // A worker's own part, with no header of its own
         aFile.open(part, std::ios::out);
+        if (aFile.is_open()) {
+            G4AutoLock lock(&gTrackPartsMutex);
+            gTrackParts[aName].push_back(part);
+        }
     }
 }
 
 /// Joins the per-thread parts onto the file the user asked for and
 /// removes them
 void RunAction::MergeTrackFile(const G4String& aName) {
-    if (!G4Threading::IsMultithreadedApplication()) return;
-
-    const std::filesystem::path whole{std::string(aName)};
-    const NativeString stem = NativeWithSuffix(whole.stem(), "_t");
-    const NativeString ext = whole.extension().native();
-    std::error_code ec;
-    std::filesystem::path dir = whole.parent_path();
-    if (dir.empty()) dir = std::filesystem::current_path(ec);
-
-    std::vector<std::filesystem::path> partPaths;
-    for (const auto& entry : std::filesystem::directory_iterator(dir, ec)) {
-        const NativeString n = entry.path().filename().native();
-        if (n.size() < stem.size() + ext.size() || !StartsWith(n, stem)
-            || entry.path().extension().native() != ext)
-            continue;
-        if (!AllDigits(n.substr(stem.size(), n.size() - stem.size() - ext.size())))
-            continue;
-        partPaths.push_back(entry.path());
+    // Only the files the workers of this run opened, whatever else is there
+    std::vector<std::string> partPaths;
+    {
+        G4AutoLock lock(&gTrackPartsMutex);
+        partPaths.swap(gTrackParts[aName]);
     }
     if (partPaths.empty()) return;
 
@@ -310,13 +297,14 @@ void RunAction::MergeTrackFile(const G4String& aName) {
 
     for (std::size_t i = 0; i < parts.size(); ++i) {
         if (parts[i].is_open()) parts[i].close();
+        std::error_code ec;
         std::filesystem::remove(partPaths[i], ec);
     }
 }
 
 //==============================================================================
 
-void RunAction::EndOfRunAction(const G4Run*) {
+void RunAction::EndOfRunAction(const G4Run* aRun) {
     // One last copy of this thread's spectra, with every event in it, before
     // anything else touches them
     if (!isMaster || !G4Threading::IsMultithreadedApplication())
@@ -389,8 +377,12 @@ void RunAction::EndOfRunAction(const G4Run*) {
     // exception out of here leaves Geant4's master waiting for ever
     if (isMaster) {
         try {
-            if (fSavePrim) MergeTrackFile(fPrimName);
-            if (fSaveCasc) MergeTrackFile(fCascName);
+            for (const G4String& name : {fSavePrim ? fPrimName : G4String(), fSaveCasc ? fCascName : G4String()}) {
+                if (name.empty()) continue;
+                MergeTrackFile(name);
+                // An event that left nothing in the file still happened
+                std::ofstream(name, std::ios::out | std::ios::app) << "# events " << aRun->GetNumberOfEvent() << '\n';
+            }
         } catch (const std::exception& e) {
             G4cerr << "Strata: the track files could not be merged: " << e.what() << G4endl;
         }

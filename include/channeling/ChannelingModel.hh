@@ -13,6 +13,8 @@
 #ifndef ChannelingModel_h
 #define ChannelingModel_h 1
 
+#include "external/G4LindhardPartition.hh"
+
 #include "G4VFastSimulationModel.hh"
 
 #include <map>
@@ -90,6 +92,7 @@ private:
 
     const DetectorConstruction* fDetector;
     G4int fLayer;
+    G4LindhardRobinsonPartition fPartition;
 
     // Electronic stopping tables of this thread
     struct Table {
