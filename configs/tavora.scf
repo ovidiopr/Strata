@@ -12,7 +12,7 @@
   <beam angle="0" energy="35" events="100000" radius="0" particle="e-" energyUnit="keV">
     <ion a="28" z="14" charge="-1"/>
   </beam>
-  <physics list="standardNR"/>
+  <physics list="standard_opt0"/>
   <spectra>
     <spectrum id="106" fcn="" max="40" min="0" bins="40" unit="keV"/>
   </spectra>

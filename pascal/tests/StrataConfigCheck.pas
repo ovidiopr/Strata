@@ -650,6 +650,25 @@ begin
     ref.EFieldOn := False;
     ref.FieldOn := True;
 
+    { --- a macro without a list runs with the engine's own --- }
+    macro.Clear;
+    macro.Add('/run/initialize');
+    macro.SaveToFile(macFile);
+    back := TStrataConfig.Create;
+    try
+      back.LoadFromMacro(macFile, nil);
+      Check('a macro without a physics list gets the engine''s',
+        back.PhysicsList = 'standard_opt0', back.PhysicsList);
+      macro.Insert(0, '/strata/physics/addPhysics elastic');
+      macro.SaveToFile(macFile);
+      back.LoadFromMacro(macFile, nil);
+      Check('and so does one that only adds a component',
+        (back.PhysicsList = 'standard_opt0') and (back.OptionalPhysics.IndexOf('elastic') = 0),
+        back.PhysicsList);
+    finally
+      back.Free;
+    end;
+
     { --- the backscattering detector --- }
     ref.RBSOn := True;
     ref.RBSAngle := 170;

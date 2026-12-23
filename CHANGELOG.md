@@ -133,6 +133,18 @@ Changes
   has their energy and the share of the primaries that leave that way.
 * **The `dna` lists run.** `dna`, `dna_opt2`, `dna_opt4` and `dna_opt6`
   stopped at `/run/initialize`.
+* **Importing a macro without a physics list** gives `standard_opt0`, the one
+  it runs with; it gave `standardNR`. The example macros without a list
+  (`bichsel`, `gottsch`, `shen1`, `shen2`, `tavora`, `vincour`) name it, and
+  their configurations use it too.
+* **Closing the window** asks about both the configuration and the macro when
+  they have unsaved changes; only the one on the screen was asked for.
+* **Geant4 datasets** are unpacked apart and moved to their folder when they
+  are complete. One interrupted halfway was taken for installed. A folder
+  left like that by an earlier version has to be downloaded again.
+* The temporary folders of the Geant4 viewer (`strata-viewer-...`) are deleted
+  after a week; they were never deleted.
+* The Debian package installs GTK 2, which the window needs.
 
 ## 1.3.0 (2026-12-17)
 

@@ -356,6 +356,7 @@ begin
 
   // Before LoadBackend, not after
   FApp.RestorePreferences;
+  TStrataApp.SweepViewerDirectories;
   LoadBackend;
   FApp.ConfigureGeant4;
 
@@ -390,11 +391,11 @@ begin
     FEngine.WaitForRun(30000);
   end;
 
-  // Only the document the window shows; the other one is not on screen
+  // Both documents, the one the window shows first
   if FEditing then
-    CanClose := fraEditor.MayReplaceMacro
+    CanClose := fraEditor.MayReplaceMacro and fraPanels.MayReplaceConfig
   else
-    CanClose := fraPanels.MayReplaceConfig;
+    CanClose := fraPanels.MayReplaceConfig and fraEditor.MayReplaceMacro;
 end;
 
 procedure TMainForm.HandleException(Sender: TObject; E: Exception);

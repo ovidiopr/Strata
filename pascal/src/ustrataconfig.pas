@@ -2096,6 +2096,21 @@ begin
     Result := Result + ' ' + ASpectrum.Fcn;
 end;
 
+// The names of /strata/physics/addPhysics that add to a list and are not one
+function IsPhysicsComponent(const AName: String): Boolean;
+const
+  kComponents: array[0..14] of String = ('rad_decay', 'binary_cascade',
+    'extra_physics', 'elastic', 'elastic_hp', 'elastic_hpt', 'DElastic',
+    'HElastic', 'binary', 'binary_ion', 'gamma_nuc', 'stopping', 'qgsp_bic',
+    'qgsp_bic_hp', 'neutron_tracking');
+var
+  name: String;
+begin
+  Result := False;
+  for name in kComponents do
+    if name = AName then Exit(True);
+end;
+
 function TStrataConfig.LoadFromMacro(const AFileName: String; AUnknown: TStrings): Integer;
 var
   lines, w: TStringList;
@@ -2138,6 +2153,8 @@ begin
     lines.LoadFromFile(AFileName);
     Clear;
     SetLength(Layers, 0);
+    // What the engine runs with until a macro names a list
+    PhysicsList := 'standard_opt0';
 
     for i := 0 to lines.Count - 1 do
     begin
@@ -2514,8 +2531,9 @@ begin
       else if cmd = '/strata/physics/addPhysics' then
       begin
         // The window writes the base list first and the optional components
-        // after it, so that is how they are read back
-        if physicsSeen = 0 then
+        // after it, so that is how they are read back.  A component before
+        // any list goes with the one the engine starts with
+        if (physicsSeen = 0) and not IsPhysicsComponent(WordAt(w, 1)) then
           PhysicsList := WordAt(w, 1)
         else
           OptionalPhysics.Add(WordAt(w, 1));

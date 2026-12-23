@@ -12,7 +12,7 @@
   <beam angle="0" energy="766" events="100000" radius="0" particle="proton" energyUnit="keV">
     <ion a="28" z="14" charge="-1"/>
   </beam>
-  <physics list="standardNR"/>
+  <physics list="standard_opt0"/>
   <spectra>
     <spectrum id="112" fcn="" max="9" min="0" bins="100" unit="deg"/>
     <spectrum id="113" fcn="" max="9" min="-9" bins="100" unit="deg"/>

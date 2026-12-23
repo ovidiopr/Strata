@@ -9,7 +9,8 @@ unit uStrataApp;
 interface
 
 uses
-  Classes, SysUtils, Process, IniFiles, uStrataApi, uStrataEngine, uStrataIbandl;
+  Classes, SysUtils, Process, IniFiles, uStrataApi, uStrataEngine, uStrataIbandl,
+  uStrataFetch;
 
 type
   // The preferences
@@ -60,6 +61,8 @@ type
 
     // A scratch directory for the viewer, with the macros folder it reads
     function NewViewerDirectory(out ADir, AError: String): Boolean;
+    // Deletes the ones of more than ADays days ago, and says how many
+    class function SweepViewerDirectories(ADays: Integer = 7): Integer;
     // Runs ASetupMac in the viewer, then shoots AEvents
     function LaunchViewer(const ASetupMac: String; AEvents: Integer; out ACommand, AError: String): Boolean;
 
@@ -92,6 +95,9 @@ implementation
 uses
   BaseUnix;
 {$ENDIF}
+
+const
+  kViewerPrefix = 'strata-viewer-';
 
 {$IFDEF WINDOWS}
 function SetEnvironmentVariableW(lpName, lpValue: PWideChar): LongBool; stdcall;
@@ -636,10 +642,39 @@ begin
   Result := True;
 end;
 
+class function TStrataApp.SweepViewerDirectories(ADays: Integer): Integer;
+var
+  found: TSearchRec;
+  old: TStringList;
+  base, oldest: String;
+  i: Integer;
+begin
+  Result := 0;
+  base := IncludeTrailingPathDelimiter(GetTempDir);
+  // The date is in the name, and sorts as text
+  oldest := kViewerPrefix + FormatDateTime('yyyymmdd-hhnnss', Now - ADays);
+  old := TStringList.Create;
+  try
+    if FindFirst(base + kViewerPrefix + '*', faAnyFile or faSymLink, found) = 0 then
+    begin
+      repeat
+        if ((found.Attr and faDirectory) <> 0) and ((found.Attr and faSymLink) = 0)
+           and (Length(found.Name) = Length(oldest)) and (CompareStr(found.Name, oldest) < 0) then
+          old.Add(found.Name);
+      until FindNext(found) <> 0;
+      FindClose(found);
+    end;
+    for i := 0 to old.Count - 1 do
+      if StrataDeleteTree(base + old[i]) then Inc(Result);
+  finally
+    old.Free;
+  end;
+end;
+
 function TStrataApp.NewViewerDirectory(out ADir, AError: String): Boolean;
 begin
   AError := '';
-  ADir := IncludeTrailingPathDelimiter(GetTempDir) + 'strata-viewer-'
+  ADir := IncludeTrailingPathDelimiter(GetTempDir) + kViewerPrefix
           + FormatDateTime('yyyymmdd-hhnnss', Now);
   Result := ForceDirectories(ADir + PathDelim + 'macros');
   if Result then

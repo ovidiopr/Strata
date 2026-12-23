@@ -15,6 +15,8 @@
 /strata/geometry/layerThickness 0 50 um
 /strata/geometry/layerMaterial 0 Silver
 #
+/strata/physics/addPhysics standard_opt0
+#
 /run/initialize
 #
 /strata/gun/setDefault

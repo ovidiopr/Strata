@@ -65,8 +65,10 @@ type
     procedure FinishDownload;
     procedure BeginVerify;
     procedure StepVerify;
+    function UnpackDir: String;
     procedure BeginExtract;
     procedure StepExtract;
+    procedure FinishExtract;
   public
     destructor Destroy; override;
 
@@ -100,6 +102,10 @@ function StrataDatasetPresent(const ABase: String;
 
 // What a size looks like to a person
 function StrataBytesText(ABytes: Int64): String;
+
+// Deletes a directory and all it holds, True when nothing is left.  A link is
+// removed, not followed
+function StrataDeleteTree(const ADir: String): Boolean;
 
 implementation
 
@@ -200,6 +206,27 @@ begin
     Result := Format('%.0f kB', [ABytes/1.0e3])
   else
     Result := Format('%d bytes', [ABytes]);
+end;
+
+function StrataDeleteTree(const ADir: String): Boolean;
+var
+  found: TSearchRec;
+  base: String;
+begin
+  base := IncludeTrailingPathDelimiter(ADir);
+  if FindFirst(base + '*', faAnyFile or faSymLink, found) = 0 then
+  begin
+    repeat
+      if (found.Name = '.') or (found.Name = '..') then Continue;
+      if ((found.Attr and faDirectory) <> 0) and ((found.Attr and faSymLink) = 0) then
+        StrataDeleteTree(base + found.Name)
+      else if not DeleteFile(base + found.Name) then
+        RemoveDir(base + found.Name);            // a link to a directory, on Windows
+    until FindNext(found) <> 0;
+    FindClose(found);
+  end;
+  RemoveDir(ExcludeTrailingPathDelimiter(ADir));
+  Result := not DirectoryExists(ADir);
 end;
 
 { TStrataFetcher }
@@ -525,13 +552,25 @@ begin
   BeginExtract;
 end;
 
+// A dataset is unpacked here and moved to its place when it is whole, so that
+// one that was interrupted is not taken for installed
+function TStrataFetcher.UnpackDir: String;
+begin
+  Result := IncludeTrailingPathDelimiter(DownloadDir) + 'unpacking';
+end;
+
 procedure TStrataFetcher.BeginExtract;
 begin
   FStage := fsExtracting;
   FStatus := 'Unpacking ' + kStrataDatasets[FIndex].Archive;
   FUnpacked := 0;
   try
-    ForceDirectories(FDestination);
+    StrataDeleteTree(UnpackDir);
+    if not ForceDirectories(UnpackDir) then
+    begin
+      Fail('Could not create ' + UnpackDir);
+      Exit;
+    end;
     FGz := TGZFileStream.Create(FArchive, gzopenread);
     FTar := TTarArchive.Create(FGz);
     FTar.Reset;
@@ -557,13 +596,11 @@ begin
       if not FTar.FindNext(rec) then
       begin
         CloseStreams;
-        // The archive has done its job; 1.5 GB of them is not worth keeping
-        DeleteFile(FArchive);
-        NextWanted;
+        FinishExtract;
         Exit;
       end;
 
-      path := IncludeTrailingPathDelimiter(FDestination)
+      path := IncludeTrailingPathDelimiter(UnpackDir)
               + StringReplace(rec.Name, '/', PathDelim, [rfReplaceAll]);
       case rec.FileType of
         ftDirectory:
@@ -580,6 +617,33 @@ begin
   except
     on E: Exception do Fail('Could not unpack ' + FArchive + ': ' + E.Message);
   end;
+end;
+
+procedure TStrataFetcher.FinishExtract;
+var
+  whole, place: String;
+begin
+  whole := IncludeTrailingPathDelimiter(UnpackDir) + kStrataDatasets[FIndex].Directory;
+  place := IncludeTrailingPathDelimiter(FDestination) + kStrataDatasets[FIndex].Directory;
+  if not DirectoryExists(whole) then
+  begin
+    Fail(FArchive + ' does not hold ' + kStrataDatasets[FIndex].Directory);
+    Exit;
+  end;
+  if DirectoryExists(place) and (not StrataDeleteTree(place)) then
+  begin
+    Fail('Could not replace ' + place);
+    Exit;
+  end;
+  if not RenameFile(whole, place) then
+  begin
+    Fail('Could not move ' + whole + ' to ' + place);
+    Exit;
+  end;
+  StrataDeleteTree(UnpackDir);
+  // The archive has done its job; 1.5 GB of them is not worth keeping
+  DeleteFile(FArchive);
+  NextWanted;
 end;
 
 procedure TStrataFetcher.Step;

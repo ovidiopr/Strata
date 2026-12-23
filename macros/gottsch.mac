@@ -16,6 +16,7 @@
 /strata/geometry/layerThickness 0 0.8 mm
 /strata/geometry/layerMaterial 0 Aluminium
 #
+/strata/physics/addPhysics standard_opt0
 /run/setCut 1 mm
 #
 /run/initialize

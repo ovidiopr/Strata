@@ -261,7 +261,11 @@ Strata strata-setup.mac
 ```
 
 Commands in an imported macro that have no place in the panels are listed
-in the Log tab.
+in the Log tab. A macro that names no physics list runs with
+`standard_opt0`, and is imported with it.
+
+Closing the window offers to save the configuration and the macro, if they
+have changed, whichever of the two is on the screen.
 
 Opening or saving a file makes its folder the working folder, so results
 are written next to it. When the open file is changed by another program,
@@ -321,7 +325,8 @@ parameters.
   `~/Library/Application Support/Strata/data` (macOS),
   `~/.local/share/strata/data` (Linux) or `%LOCALAPPDATA%\Strata\data`
   (Windows). No administrator rights are needed. An interrupted download
-  resumes where it stopped.
+  resumes where it stopped, and a dataset appears in its folder only when it
+  is complete.
 
 ---
 

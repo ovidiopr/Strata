@@ -17,6 +17,7 @@
 #/strata/geometry/layerThickness 0 92.6 um
 /strata/geometry/layerMaterial 0 Silicon
 #
+/strata/physics/addPhysics standard_opt0
 /run/setCut 7 um
 /run/setCutForAGivenParticle gamma 2.13 mm
 /run/initialize
