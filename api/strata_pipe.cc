@@ -414,21 +414,22 @@ namespace {
 
 // Writing to a pipe whose reader has died raises SIGPIPE, which ends the
 // process unless it handles it.  The front end decides about its own signals,
-// so this one is only held back, and taken off the queue, around our writes
+// so this one is only held back, and taken off the queue, around our writes.
+// The calls without :: are macros on macOS
 class HoldSigPipe {
 public:
     HoldSigPipe() {
         sigset_t pending;
-        ::sigemptyset(&fPipe);
-        ::sigaddset(&fPipe, SIGPIPE);
-        fWasPending = ::sigpending(&pending) == 0 && ::sigismember(&pending, SIGPIPE) == 1;
+        sigemptyset(&fPipe);
+        sigaddset(&fPipe, SIGPIPE);
+        fWasPending = ::sigpending(&pending) == 0 && sigismember(&pending, SIGPIPE) == 1;
         fHeld = ::pthread_sigmask(SIG_BLOCK, &fPipe, &fBefore) == 0;
     }
     ~HoldSigPipe() {
         if (!fHeld) return;
         const int error = errno;
         sigset_t pending;
-        if (!fWasPending && ::sigpending(&pending) == 0 && ::sigismember(&pending, SIGPIPE) == 1) {
+        if (!fWasPending && ::sigpending(&pending) == 0 && sigismember(&pending, SIGPIPE) == 1) {
             int taken = 0;
             ::sigwait(&fPipe, &taken);
         }

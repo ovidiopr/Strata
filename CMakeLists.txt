@@ -138,6 +138,9 @@ if (STRATA_BUILD_SHARED)
     add_library(libstrata SHARED api/strata_client.cc api/strata_protocol.cc
                 api/strata_pipe.cc)
     target_include_directories(libstrata PUBLIC ${PROJECT_SOURCE_DIR}/api)
+    # Everything else gets this from Geant4, which this does not link.  Apple's
+    # compiler takes an older standard by itself
+    target_compile_features(libstrata PRIVATE cxx_std_17)
     # Without this the header is read as dllimport while the DLL is built
     target_compile_definitions(libstrata PRIVATE STRATA_BUILDING_DLL)
     # Windows has no run path, so the engine finds the Geant4 DLLs through
