@@ -413,7 +413,8 @@ spectrum.
 /strata/rbs/solidAngle 1 msr     # solid angle of the detector
 /strata/rbs/resolution 15 keV    # detector resolution, FWHM
 /strata/rbs/resolutionSlope 0    # FWHM = resolution + slope*E
-/strata/rbs/tilt 0 deg           # target tilt; follows the beam angle if not set
+/strata/rbs/tilt 0 deg           # target tilt; the beam angle if not set
+/strata/rbs/followBeam true      # back to the beam angle after setting a tilt
 /strata/rbs/geometry IBM         # IBM or Cornell
 /strata/rbs/deadLayer G4_Si 50 nm   # detector window; thickness 0 removes it
 /strata/rbs/screening true       # Andersen screening correction

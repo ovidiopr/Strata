@@ -101,7 +101,10 @@ PrimaryGeneratorMessenger::~PrimaryGeneratorMessenger() {
 
 void PrimaryGeneratorMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
     if (command == fDefaultCmd)
-    {fAction->SetDefaultKinematic();}
+    {
+        fAction->SetDefaultKinematic();
+        fAction->SetBeamAngle(0.);    // the backscattering detector follows it
+    }
     if (command == fRndmCmd) { fAction->SetRndmBeam(G4UIcmdWithADoubleAndUnit::GetNewDoubleValue(newValue)); }
     if (command == fAngleCmd) { fAction->SetBeamAngle(G4UIcmdWithADoubleAndUnit::GetNewDoubleValue(newValue)); }
     if (command == fChargeCmd) {

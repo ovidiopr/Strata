@@ -390,7 +390,10 @@ begin
     CheckNum(AVia + ': RBS resolution', ARef.RBSResolution, AGot.RBSResolution);
     CheckStr(AVia + ': RBS resolution unit', ARef.RBSResolutionUnit,
       AGot.RBSResolutionUnit);
-    CheckNum(AVia + ': RBS tilt', ARef.RBSTilt, AGot.RBSTilt);
+    Check(AVia + ': RBS tilt follows the beam', ARef.RBSTiltFollowsBeam = AGot.RBSTiltFollowsBeam);
+    // A macro has no place for a tilt that is not in use
+    if not ARef.RBSTiltFollowsBeam then
+      CheckNum(AVia + ': RBS tilt', ARef.RBSTilt, AGot.RBSTilt);
     Check(AVia + ': RBS screening', ARef.RBSScreening = AGot.RBSScreening);
     CheckStr(AVia + ': RBS geometry', ARef.RBSGeometry, AGot.RBSGeometry);
     CheckNum(AVia + ': RBS resolution slope', ARef.RBSResolutionSlope, AGot.RBSResolutionSlope);
@@ -655,6 +658,7 @@ begin
     ref.RBSResolution := 18;
     ref.RBSResolutionUnit := 'keV';
     ref.RBSTilt := 7;
+    ref.RBSTiltFollowsBeam := False;
     ref.RBSScreening := False;
     ref.RBSGeometry := 'Cornell';
     ref.RBSResolutionSlope := 0.004;
@@ -699,6 +703,38 @@ begin
     finally
       back.Free;
     end;
+
+    { A tilt of zero that was set is not the same as one that follows the beam }
+    ref.RBSTilt := 0;
+    ref.SaveToMacro(macFile);
+    macro.LoadFromFile(macFile);
+    Check('a tilt of zero is written when it was set', macro.IndexOf('/strata/rbs/tilt 0 deg') > 0);
+    ref.RBSTiltFollowsBeam := True;
+    ref.SaveToXML(xmlFile);
+    back := TStrataConfig.Create;
+    try
+      back.RBSTiltFollowsBeam := False;
+      back.LoadFromXML(xmlFile);
+      Compare('xml rbs tilt from the beam', ref, back);
+    finally
+      back.Free;
+    end;
+    ref.SaveToMacro(macFile);
+    macro.LoadFromFile(macFile);
+    Check('and not when it follows the beam', Pos('/strata/rbs/tilt', macro.Text) = 0);
+    macro.LoadFromFile(xmlFile);
+    macro.Text := StringReplace(macro.Text, 'tiltFollowsBeam="yes"', '', [rfReplaceAll]);
+    macro.Text := StringReplace(macro.Text, 'tilt="0"', 'tilt="7"', [rfReplaceAll]);
+    macro.SaveToFile(xmlFile);
+    back := TStrataConfig.Create;
+    try
+      back.LoadFromXML(xmlFile);
+      Check('an older file with a tilt keeps it', (not back.RBSTiltFollowsBeam) and (back.RBSTilt = 7));
+    finally
+      back.Free;
+    end;
+    ref.RBSTilt := 7;
+    ref.RBSTiltFollowsBeam := False;
     ref.RBSOn := False;
     SetLength(ref.RBSTables, 0);
     ref.RBSMeasuredFile := '';

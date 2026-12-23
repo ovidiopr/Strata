@@ -35,7 +35,7 @@ object RBSFrame: TRBSFrame
     end
     object gbRBSDetector: TGroupBox
       Left = 4
-      Height = 275
+      Height = 297
       Top = 26
       Width = 377
       Align = alTop
@@ -49,7 +49,7 @@ object RBSFrame: TRBSFrame
       ChildSizing.EnlargeHorizontal = crsScaleChilds
       ChildSizing.Layout = cclLeftToRightThenTopToBottom
       ChildSizing.ControlsPerLine = 2
-      ClientHeight = 248
+      ClientHeight = 270
       ClientWidth = 367
       TabOrder = 1
       object lblRBSAngle: TLabel
@@ -119,13 +119,41 @@ object RBSFrame: TRBSFrame
         Style = csDropDownList
         TabOrder = 1
       end
+      object chkRBSTiltFollows: TCheckBox
+        AnchorSideLeft.Control = gbRBSDetector
+        AnchorSideTop.Control = cbRBSGeometry
+        AnchorSideTop.Side = asrBottom
+        Left = 6
+        Height = 18
+        Top = 54
+        Width = 141
+        BorderSpacing.Around = 4
+        Caption = 'Tilt follows the beam'
+        Checked = True
+        State = cbChecked
+        TabOrder = 2
+        OnChange = chkRBSTiltFollowsChange
+      end
+      object lblRBSTiltSpacer: TLabel
+        AnchorSideLeft.Control = chkRBSTiltFollows
+        AnchorSideLeft.Side = asrBottom
+        AnchorSideTop.Control = chkRBSTiltFollows
+        AnchorSideTop.Side = asrCenter
+        Left = 153
+        Height = 1
+        Top = 63
+        Width = 1
+        BorderSpacing.Around = 4
+        Layout = tlCenter
+        ParentColor = False
+      end
       object lblRBSTilt: TLabel
         AnchorSideLeft.Control = gbRBSDetector
         AnchorSideTop.Control = seRBSTilt
         AnchorSideTop.Side = asrCenter
         Left = 6
         Height = 16
-        Top = 56
+        Top = 78
         Width = 64
         BorderSpacing.Around = 4
         Caption = 'Sample tilt'
@@ -135,14 +163,14 @@ object RBSFrame: TRBSFrame
       object seRBSTilt: TSciEdit
         AnchorSideLeft.Control = lblRBSTilt
         AnchorSideLeft.Side = asrBottom
-        AnchorSideTop.Control = cbRBSGeometry
+        AnchorSideTop.Control = chkRBSTiltFollows
         AnchorSideTop.Side = asrBottom
         AnchorSideRight.Control = gbRBSDetector
         AnchorSideRight.Side = asrBottom
         Left = 76
         Height = 21
         Hint = 'Angle [rad] (Equivalents: deg, °)'
-        Top = 54
+        Top = 76
         Width = 285
         Text = '0.0000 deg'
         UnitFamily = ufAngle
@@ -151,7 +179,7 @@ object RBSFrame: TRBSFrame
         Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Around = 4
         ParentFont = False
-        TabOrder = 2
+        TabOrder = 3
       end
       object lblRBSSolidAngle: TLabel
         AnchorSideLeft.Control = gbRBSDetector
@@ -159,7 +187,7 @@ object RBSFrame: TRBSFrame
         AnchorSideTop.Side = asrCenter
         Left = 6
         Height = 16
-        Top = 81
+        Top = 103
         Width = 67
         BorderSpacing.Around = 4
         Caption = 'Solid angle'
@@ -175,7 +203,7 @@ object RBSFrame: TRBSFrame
         AnchorSideRight.Side = asrBottom
         Left = 79
         Height = 21
-        Top = 79
+        Top = 101
         Width = 282
         Text = '1.0000 msr'
         UnitFamily = ufCustom
@@ -185,7 +213,7 @@ object RBSFrame: TRBSFrame
         Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Around = 4
         ParentFont = False
-        TabOrder = 3
+        TabOrder = 4
       end
       object lblRBSResolution: TLabel
         AnchorSideLeft.Control = gbRBSDetector
@@ -193,7 +221,7 @@ object RBSFrame: TRBSFrame
         AnchorSideTop.Side = asrCenter
         Left = 6
         Height = 16
-        Top = 106
+        Top = 128
         Width = 118
         BorderSpacing.Around = 4
         Caption = 'Resolution (FWHM)'
@@ -210,7 +238,7 @@ object RBSFrame: TRBSFrame
         Left = 130
         Height = 21
         Hint = 'Energy [J] (Equivalents: N*m, W*s, kg*m^2/s^2, eV, Wh)'
-        Top = 104
+        Top = 126
         Width = 231
         Text = '15.000 keV'
         UnitFamily = ufEnergy
@@ -219,7 +247,7 @@ object RBSFrame: TRBSFrame
         Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Around = 4
         ParentFont = False
-        TabOrder = 4
+        TabOrder = 5
       end
       object lblRBSSlope: TLabel
         AnchorSideLeft.Control = gbRBSDetector
@@ -227,7 +255,7 @@ object RBSFrame: TRBSFrame
         AnchorSideTop.Side = asrCenter
         Left = 6
         Height = 16
-        Top = 131
+        Top = 153
         Width = 156
         BorderSpacing.Around = 4
         Caption = 'FWHM slope (per energy)'
@@ -243,14 +271,14 @@ object RBSFrame: TRBSFrame
         AnchorSideRight.Side = asrBottom
         Left = 168
         Height = 20
-        Top = 129
+        Top = 151
         Width = 193
         Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Around = 4
         DecimalPlaces = 5
         Increment = 0.001
         MaxValue = 1
-        TabOrder = 5
+        TabOrder = 6
       end
       object lblRBSDeadMaterial: TLabel
         AnchorSideLeft.Control = gbRBSDetector
@@ -258,7 +286,7 @@ object RBSFrame: TRBSFrame
         AnchorSideTop.Side = asrCenter
         Left = 6
         Height = 16
-        Top = 155
+        Top = 177
         Width = 116
         BorderSpacing.Around = 4
         Caption = 'Dead layer material'
@@ -274,7 +302,7 @@ object RBSFrame: TRBSFrame
         AnchorSideRight.Side = asrBottom
         Left = 128
         Height = 20
-        Top = 153
+        Top = 175
         Width = 233
         Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Around = 4
@@ -285,7 +313,7 @@ object RBSFrame: TRBSFrame
           'G4_Al'
           'G4_MYLAR'
         )
-        TabOrder = 6
+        TabOrder = 7
       end
       object lblRBSDeadThickness: TLabel
         AnchorSideLeft.Control = gbRBSDetector
@@ -293,7 +321,7 @@ object RBSFrame: TRBSFrame
         AnchorSideTop.Side = asrCenter
         Left = 6
         Height = 16
-        Top = 179
+        Top = 201
         Width = 126
         BorderSpacing.Around = 4
         Caption = 'Dead layer thickness'
@@ -310,7 +338,7 @@ object RBSFrame: TRBSFrame
         Left = 138
         Height = 21
         Hint = 'Length [m] (Equivalents: in, ft, yd, mi, NM, ly)'
-        Top = 177
+        Top = 199
         Width = 223
         Text = '0.0000 m'
         UnitFamily = ufLength
@@ -319,7 +347,7 @@ object RBSFrame: TRBSFrame
         Anchors = [akTop, akLeft, akRight]
         BorderSpacing.Around = 4
         ParentFont = False
-        TabOrder = 7
+        TabOrder = 8
       end
       object chkRBSScreening: TCheckBox
         AnchorSideLeft.Control = gbRBSDetector
@@ -327,11 +355,11 @@ object RBSFrame: TRBSFrame
         AnchorSideTop.Side = asrBottom
         Left = 6
         Height = 18
-        Top = 202
+        Top = 224
         Width = 139
         BorderSpacing.Around = 4
         Caption = 'Andersen screening'
-        TabOrder = 8
+        TabOrder = 9
       end
       object chkRBSStraggling: TCheckBox
         AnchorSideLeft.Control = chkRBSScreening
@@ -340,11 +368,11 @@ object RBSFrame: TRBSFrame
         AnchorSideTop.Side = asrBottom
         Left = 151
         Height = 18
-        Top = 202
+        Top = 224
         Width = 107
         BorderSpacing.Around = 4
         Caption = 'Exit straggling'
-        TabOrder = 9
+        TabOrder = 10
       end
       object chkRBSIsotopes: TCheckBox
         AnchorSideLeft.Control = gbRBSDetector
@@ -352,11 +380,11 @@ object RBSFrame: TRBSFrame
         AnchorSideTop.Side = asrBottom
         Left = 6
         Height = 18
-        Top = 224
+        Top = 246
         Width = 191
         BorderSpacing.Around = 4
         Caption = 'Isotopes at their own masses'
-        TabOrder = 10
+        TabOrder = 11
       end
       object lblRBSSpacer: TLabel
         AnchorSideLeft.Control = chkRBSIsotopes
@@ -365,7 +393,7 @@ object RBSFrame: TRBSFrame
         AnchorSideTop.Side = asrCenter
         Left = 203
         Height = 1
-        Top = 233
+        Top = 255
         Width = 1
         BorderSpacing.Around = 4
         Layout = tlCenter

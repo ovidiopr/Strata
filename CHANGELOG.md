@@ -29,6 +29,13 @@ Changes
   word. They are used now, scaled by the density (light ions already did),
   and each run ends with the list of the loaded tables and whether they
   were used.
+* **RBS with a tilted beam from the window.** The window always sent a sample
+  tilt, zero by default, so the exit path was that of a beam at normal
+  incidence; an exported macro followed the beam and gave another spectrum.
+  The tilt follows the beam unless **Tilt follows the beam** is cleared on the
+  RBS tab. `/strata/rbs/followBeam` does it in a macro, and
+  `/strata/gun/setDefault` also resets the angle the detector uses.
+  Configurations saved with a tilt of zero follow the beam now.
 
 ## 1.3.0 (2026-12-17)
 

@@ -32,6 +32,8 @@ type
     seRBSAngle: TSciEdit;
     lblRBSGeometry: TLabel;
     cbRBSGeometry: TComboBox;
+    chkRBSTiltFollows: TCheckBox;
+    lblRBSTiltSpacer: TLabel;
     lblRBSTilt: TLabel;
     seRBSTilt: TSciEdit;
     lblRBSSolidAngle: TLabel;
@@ -90,6 +92,7 @@ type
     odRBSTable: TOpenDialog;
     odRBSMeasured: TOpenDialog;
     procedure chkRBSChange(Sender: TObject);
+    procedure chkRBSTiltFollowsChange(Sender: TObject);
     procedure btnRBSAddTableClick(Sender: TObject);
     procedure btnRBSRemoveTableClick(Sender: TObject);
     procedure btnRBSSuggestClick(Sender: TObject);
@@ -209,7 +212,8 @@ begin
   chkRBS.Enabled := not ARunning;
   seRBSAngle.Enabled := on_;
   cbRBSGeometry.Enabled := on_;
-  seRBSTilt.Enabled := on_;
+  chkRBSTiltFollows.Enabled := on_;
+  seRBSTilt.Enabled := on_ and (not chkRBSTiltFollows.Checked);
   seRBSSolidAngle.Enabled := on_;
   seRBSResolution.Enabled := on_;
   fseRBSSlope.Enabled := on_;
@@ -251,6 +255,7 @@ begin
   SetQuantity(seRBSAngle, AConfig.RBSAngle, 'deg', 'deg');
   if SameText(AConfig.RBSGeometry, 'Cornell') then cbRBSGeometry.ItemIndex := 1
   else cbRBSGeometry.ItemIndex := 0;
+  chkRBSTiltFollows.Checked := AConfig.RBSTiltFollowsBeam;
   SetQuantity(seRBSTilt, AConfig.RBSTilt, 'deg', 'deg');
   SetQuantity(seRBSSolidAngle, AConfig.RBSSolidAngle, AConfig.RBSSolidAngleUnit, 'msr');
   SetQuantity(seRBSResolution, AConfig.RBSResolution, AConfig.RBSResolutionUnit, 'keV');
@@ -303,6 +308,7 @@ begin
   AConfig.RBSAngle := ReadRef(seRBSAngle, sqAngle, 165);
   if cbRBSGeometry.ItemIndex = 1 then AConfig.RBSGeometry := 'Cornell'
   else AConfig.RBSGeometry := 'IBM';
+  AConfig.RBSTiltFollowsBeam := chkRBSTiltFollows.Checked;
   AConfig.RBSTilt := ReadRef(seRBSTilt, sqAngle, 0);
   if ReadAsTyped(seRBSSolidAngle, sqSolidAngle, v, u) then
   begin
@@ -360,7 +366,10 @@ begin
   FEngine.ApplyFmt('/strata/rbs/angle %s deg', [NumToG4(ReadRef(seRBSAngle, sqAngle, 165))]);
   if cbRBSGeometry.ItemIndex = 1 then FEngine.Apply('/strata/rbs/geometry Cornell')
   else FEngine.Apply('/strata/rbs/geometry IBM');
-  FEngine.ApplyFmt('/strata/rbs/tilt %s deg', [NumToG4(ReadRef(seRBSTilt, sqAngle, 0))]);
+  if chkRBSTiltFollows.Checked then
+    FEngine.Apply('/strata/rbs/followBeam true')
+  else
+    FEngine.ApplyFmt('/strata/rbs/tilt %s deg', [NumToG4(ReadRef(seRBSTilt, sqAngle, 0))]);
   FEngine.ApplyFmt('/strata/rbs/solidAngle %s msr',
                    [NumToG4(ReadRef(seRBSSolidAngle, sqSolidAngle, 1))]);
   FEngine.ApplyFmt('/strata/rbs/resolution %s MeV',
@@ -385,6 +394,12 @@ begin
 end;
 
 { --- the tables ------------------------------------------------------------- }
+
+// The tilt box is only for a sample tilted against the beam
+procedure TRBSFrame.chkRBSTiltFollowsChange(Sender: TObject);
+begin
+  UpdateState(FRunning);
+end;
 
 procedure TRBSFrame.chkRBSChange(Sender: TObject);
 begin

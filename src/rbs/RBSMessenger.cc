@@ -70,11 +70,20 @@ RBSMessenger::RBSMessenger(RBSDetector* rbs)
 
     fTiltCmd = new G4UIcmdWithADoubleAndUnit("/strata/rbs/tilt", this);
     fTiltCmd->SetGuidance("Tilt of the sample, beam to surface normal.");
+    fTiltCmd->SetGuidance("Until it is given, the tilt is the angle of the beam.");
     fTiltCmd->SetParameterName("tilt", true);
     fTiltCmd->SetDefaultValue(0.);
     fTiltCmd->SetDefaultUnit("deg");
     fTiltCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
     fTiltCmd->SetToBeBroadcasted(false);
+
+    fFollowBeamCmd = new G4UIcmdWithABool("/strata/rbs/followBeam", this);
+    fFollowBeamCmd->SetGuidance("Take the tilt of the sample from the angle of the beam, as at the start.");
+    fFollowBeamCmd->SetGuidance("/strata/rbs/tilt switches it off.");
+    fFollowBeamCmd->SetParameterName("follow", true);
+    fFollowBeamCmd->SetDefaultValue(true);
+    fFollowBeamCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fFollowBeamCmd->SetToBeBroadcasted(false);
 
     fScreeningCmd = new G4UIcmdWithABool("/strata/rbs/screening", this);
     fScreeningCmd->SetGuidance("Apply Andersen's screening correction.");
@@ -181,6 +190,7 @@ RBSMessenger::~RBSMessenger() {
     delete fSolidAngleCmd;
     delete fResolutionCmd;
     delete fTiltCmd;
+    delete fFollowBeamCmd;
     delete fScreeningCmd;
     delete fGeometryCmd;
     delete fDeadLayerCmd;
@@ -208,6 +218,8 @@ void RBSMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         fRBS->SetResolution(fResolutionCmd->GetNewDoubleValue(newValue));
     else if (command == fTiltCmd)
         fRBS->SetTilt(fTiltCmd->GetNewDoubleValue(newValue));
+    else if (command == fFollowBeamCmd)
+        fRBS->SetFollowBeam(fFollowBeamCmd->GetNewBoolValue(newValue));
     else if (command == fScreeningCmd)
         fRBS->SetScreening(fScreeningCmd->GetNewBoolValue(newValue));
     else if (command == fGeometryCmd)

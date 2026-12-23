@@ -40,6 +40,7 @@ private:
     G4UIcmdWithADoubleAndUnit* fSolidAngleCmd;
     G4UIcmdWithADoubleAndUnit* fResolutionCmd;
     G4UIcmdWithADoubleAndUnit* fTiltCmd;
+    G4UIcmdWithABool*          fFollowBeamCmd;
     G4UIcmdWithABool*          fScreeningCmd;
     G4UIcmdWithAString*        fGeometryCmd;
     G4UIcommand*               fDeadLayerCmd;

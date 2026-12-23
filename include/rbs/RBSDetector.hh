@@ -102,6 +102,8 @@ public:
     // /strata/rbs/tilt stays as an override for anyone who wants the two
     // set apart.  Whichever is used, the correction is applied once
     void SetBeamAngle(G4double v)    { fBeamAngle = v; fGeometryStale = true; }
+    // Back to following the beam after SetTilt()
+    void SetFollowBeam(G4bool v)     { fTiltSet = !v; fGeometryStale = true; }
     G4double EffectiveTilt() const   { return fTiltSet ? fTilt : fBeamAngle; }
     void SetScreening(G4bool v)      { fScreening = v; }
     void SetGeometry(Geometry v)     { fGeometry = v; fGeometryStale = true; }
@@ -172,7 +174,7 @@ private:
     G4double  fSolidAngle;         // of the detector
     G4double  fResolution;         // FWHM of the detector, in energy
     G4double  fTilt;               // of the sample, beam to surface normal
-    G4bool    fTiltSet = false;    // whether /strata/rbs/tilt was used
+    G4bool    fTiltSet = false;    // whether /strata/rbs/tilt is in use
     G4double  fBeamAngle = 0.;     // what the gun is set to
     G4bool    fScreening  = true;  // apply Andersen's correction
     Geometry  fGeometry   = kIBM;

@@ -164,7 +164,8 @@ went to the underflow and overflow bins. The status line says which. See
 The left side sets up the detector; the right side shows the spectrum.
 
 * **Record a backscattering spectrum** switches on histogram 80.
-* **Detector**: the scattering angle, IBM or Cornell geometry, sample tilt,
+* **Detector**: the scattering angle, IBM or Cornell geometry, sample tilt
+  (the angle of the beam, unless **Tilt follows the beam** is cleared),
   solid angle, resolution (FWHM, plus a slope in energy), the dead layer in
   front of the detector (material and thickness; zero for none), Andersen
   screening, straggling on the way out, and isotopes scattering at their

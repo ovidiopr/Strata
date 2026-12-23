@@ -166,6 +166,7 @@ type
     RBSSolidAngleUnit: String;
     RBSResolution: Double;
     RBSResolutionUnit: String;
+    RBSTiltFollowsBeam: Boolean;     // the tilt is the beam angle, and RBSTilt is not used
     RBSTilt: Double;
     RBSScreening: Boolean;
     RBSGeometry: String;             // IBM or Cornell
@@ -719,6 +720,7 @@ begin
   RBSSolidAngleUnit := 'msr';
   RBSResolution := 15;
   RBSResolutionUnit := 'keV';
+  RBSTiltFollowsBeam := True;
   RBSTilt := 0;
   RBSScreening := True;
   RBSGeometry := 'IBM';
@@ -1059,6 +1061,7 @@ begin
       Attr(node, 'solidAngleUnit', RBSSolidAngleUnit);
       AttrNum(node, 'resolution', RBSResolution);
       Attr(node, 'resolutionUnit', RBSResolutionUnit);
+      Attr(node, 'tiltFollowsBeam', BoolWord(RBSTiltFollowsBeam));
       AttrNum(node, 'tilt', RBSTilt);
       Attr(node, 'screening', BoolWord(RBSScreening));
       Attr(node, 'geometry', RBSGeometry);
@@ -1461,6 +1464,11 @@ begin
       RBSResolution := GetNum(TDOMElement(node), 'resolution', RBSResolution);
       RBSResolutionUnit := Get(TDOMElement(node), 'resolutionUnit', RBSResolutionUnit);
       RBSTilt := GetNum(TDOMElement(node), 'tilt', RBSTilt);
+      // Files from before the choice existed: a tilt of zero was one not set
+      if Get(TDOMElement(node), 'tiltFollowsBeam', '') = '' then
+        RBSTiltFollowsBeam := RBSTilt = 0
+      else
+        RBSTiltFollowsBeam := SameText(Get(TDOMElement(node), 'tiltFollowsBeam', ''), 'yes');
       RBSScreening := SameText(Get(TDOMElement(node), 'screening', 'yes'), 'yes');
       RBSGeometry := Get(TDOMElement(node), 'geometry', RBSGeometry);
       RBSResolutionSlope := GetNum(TDOMElement(node), 'resolutionSlope', RBSResolutionSlope);
@@ -1861,7 +1869,7 @@ begin
                        [StrataNumToText(RBSSolidAngle), RBSSolidAngleUnit]));
       lines.Add(Format('/strata/rbs/resolution %s %s',
                        [StrataNumToText(RBSResolution), StrataG4UnitSpelling(RBSResolutionUnit)]));
-      if RBSTilt <> 0 then
+      if not RBSTiltFollowsBeam then
         lines.Add(Format('/strata/rbs/tilt %s deg', [StrataNumToText(RBSTilt)]));
       if not RBSScreening then lines.Add('/strata/rbs/screening false');
       if SameText(RBSGeometry, 'Cornell') then lines.Add('/strata/rbs/geometry Cornell');
@@ -2267,7 +2275,13 @@ begin
       end
 
       else if cmd = '/strata/rbs/tilt' then
-        RBSTilt := StrataTextToNum(WordAt(w, 1), RBSTilt)
+      begin
+        RBSTilt := StrataTextToNum(WordAt(w, 1), RBSTilt);
+        RBSTiltFollowsBeam := False;
+      end
+
+      else if cmd = '/strata/rbs/followBeam' then
+        RBSTiltFollowsBeam := (WordAt(w, 1) = '') or SameText(WordAt(w, 1), 'true') or (WordAt(w, 1) = '1')
 
       else if cmd = '/strata/rbs/screening' then
         RBSScreening := (WordAt(w, 1) = '') or SameText(WordAt(w, 1), 'true') or (WordAt(w, 1) = '1')
