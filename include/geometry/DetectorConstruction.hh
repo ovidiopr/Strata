@@ -73,6 +73,7 @@ public:
     virtual ~DetectorConstruction();
 
     G4bool LayerContainsVoxel(G4int, G4int) const;
+    // The layer that contains the whole voxel, -1 if none does
     G4int GetMotherIndex(G4int) const;
     G4LogicalVolume* GetMotherLayer(G4int);
 

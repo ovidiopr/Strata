@@ -52,6 +52,7 @@
 #include "G4UniformMagField.hh"
 
 #include "G4GeometryManager.hh"
+#include "G4GeometryTolerance.hh"
 #include "G4VisAttributes.hh"
 
 #include "G4NistManager.hh"
@@ -395,6 +396,17 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
         for (G4int j = 0; j < fVoxelNumber; j++) {
             // Index of layer containing the voxel
             G4int layNum = GetMotherIndex(j);
+            if (layNum < 0) {
+                G4ExceptionDescription description;
+                description << "Voxel " << j << " is not inside any one layer: it is not built, and "
+                            << "its dose will be zero.  Its size and position have to keep it within "
+                            << "a layer and the transverse size of the target.";
+                G4Exception("DetectorConstruction::Construct()", "Strata_VOXEL_0001",
+                            JustWarning, description);
+                fLVoxel[j] = nullptr;
+                fVoxelMass[j] = 0.;
+                continue;
+            }
             G4cout << "Voxel number: " << j << ", mother layer: " << layNum << G4endl;
 
             // Make the voxel position relative to its mother layer
@@ -439,6 +451,10 @@ void DetectorConstruction::PrintParameters() const {
         for (G4int j = 0; j < fVoxelNumber; j++) {
             // Index of layer containing the voxel
             G4int layNum = GetMotherIndex(j);
+            if (layNum < 0) {
+                G4cout << "fVoxel " << j + 1 << ": not built, it is not inside any one layer" << G4endl;
+                continue;
+            }
             G4cout << "fVoxel " << j + 1 << ": "
                    << fLayerMaterial[layNum]->GetName()
                    << ",  mass = " << G4BestUnit(fVoxelMass[j], "Mass")
@@ -464,12 +480,15 @@ G4double DetectorConstruction::GetMultiLayerSizeX() const {
 //==============================================================================
 
 G4bool DetectorConstruction::LayerContainsVoxel(G4int layerIdx, G4int voxelIdx) const {
-    return (G4bool) ((GetVoxelXmin(voxelIdx) >= GetLayerXmin(layerIdx))
-                  && (GetVoxelXmax(voxelIdx) <= GetLayerXmax(layerIdx))
-                  && (GetVoxelYmin(voxelIdx) >= GetLayersYZmin())
-                  && (GetVoxelYmax(voxelIdx) <= GetLayersYZmax())
-                  && (GetVoxelZmin(voxelIdx) >= GetLayersYZmin())
-                  && (GetVoxelZmax(voxelIdx) <= GetLayersYZmax()));
+    // Geant4's own tolerance for surfaces: a voxel as thick as its layer has
+    // faces that differ from the layer's by the rounding of the sums
+    const G4double tol = G4GeometryTolerance::GetInstance()->GetSurfaceTolerance();
+    return (G4bool) ((GetVoxelXmin(voxelIdx) >= GetLayerXmin(layerIdx) - tol)
+                  && (GetVoxelXmax(voxelIdx) <= GetLayerXmax(layerIdx) + tol)
+                  && (GetVoxelYmin(voxelIdx) >= GetLayersYZmin() - tol)
+                  && (GetVoxelYmax(voxelIdx) <= GetLayersYZmax() + tol)
+                  && (GetVoxelZmin(voxelIdx) >= GetLayersYZmin() - tol)
+                  && (GetVoxelZmax(voxelIdx) <= GetLayersYZmax() + tol));
 }
 
 //==============================================================================
@@ -480,8 +499,7 @@ G4int DetectorConstruction::GetMotherIndex(G4int voxelIdx) const {
         if (LayerContainsVoxel(i, voxelIdx))
             return i;
     }
-    // If no layer fully contains it, just assign it to the first layer
-    return 0;
+    return -1;
 }
 
 //==============================================================================

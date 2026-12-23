@@ -376,7 +376,7 @@ void Run::EndOfRun() {
         for (G4int j = 0; j < voxelNumber; j++) {
             G4double Edep = fVoxelEdep[j], ratio = 100*Edep/fEnergyDeposit/TotNbofEvents;
             G4double voxelMass = fDetector->GetVoxelMass(j);
-            G4double Dose = Edep/voxelMass;
+            G4double Dose = (voxelMass > 0.) ? Edep/voxelMass : 0.;
 
             voxelResults.push_back(StrataVoxelResult{Edep, ratio, Dose/gray, voxelMass/gram});
 

@@ -103,7 +103,9 @@ G4CHANNELING data file. It is installed beside `strata_dedx`.
 
 Boxes inside the target in which the dose is scored (*voxels*). Each one
 lies inside a single layer, which gives it its material; the position is
-that of its centre, in the frame of the target.
+that of its centre, in the frame of the target. It may fill the layer
+exactly. One that is not inside any single layer is not built: a warning says
+so and its dose is zero.
 
 ```
 /strata/geometry/voxelNumber 2

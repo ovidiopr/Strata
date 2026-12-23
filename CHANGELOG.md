@@ -19,6 +19,10 @@ Changes
 * **Crystal temperature between runs.** Changing the target temperature
   after a run kept the thermal vibrations of the first run in the channeling
   model. They follow the temperature now.
+* **Voxels as thick as their layer.** Rounding often put them in layer 0,
+  with its material and next to no dose. They go in their own layer now, and
+  a voxel that is not inside any single layer is reported and not built,
+  where it used to be put in layer 0.
 
 ## 1.3.0 (2026-12-17)
 
