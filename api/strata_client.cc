@@ -191,12 +191,6 @@ int CallStruct(std::uint32_t op, Writer& request, void* out, std::size_t size) {
     return rc;
 }
 
-// A path in UTF-8, whatever C++ calls that
-std::string Utf8Text(const std::filesystem::path& path) {
-    const auto text = path.u8string();
-    return std::string(text.begin(), text.end());
-}
-
 bool Valid(StrataSession* s) { return s != nullptr && gChild != kNoProcess; }
 
 }  // namespace
@@ -242,7 +236,7 @@ extern "C" int strata_set_data_dir(const char* dir) {
     if (!gDataDir.empty()) {
         // The engine does not stay in the directory it starts in
         std::error_code ec;
-        const std::filesystem::path full = std::filesystem::absolute(std::filesystem::u8path(gDataDir), ec);
+        const std::filesystem::path full = std::filesystem::absolute(PathFromUtf8(gDataDir), ec);
         if (!ec) gDataDir = Utf8Text(full);
     }
     Writer w;

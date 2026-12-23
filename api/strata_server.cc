@@ -67,7 +67,7 @@ void Dispatch(std::uint32_t op, Reader& in, Writer& out) {
     case kSetWorkingDir: {
         // Relative names are the front end's, looked up where it stands
         std::error_code ec;
-        std::filesystem::current_path(std::filesystem::u8path(in.Str()), ec);
+        std::filesystem::current_path(PathFromUtf8(in.Str()), ec);
         out.I32(ec ? STRATA_ERR_RANGE : STRATA_OK);
         break;
     }

@@ -18,6 +18,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -94,6 +95,22 @@ enum Op : std::uint32_t {
     kSetWorkingDir,
     kOpCount
 };
+
+//==============================================================================
+
+// Paths cross the pipe in UTF-8, which C++20 gives a type of its own
+inline std::string Utf8Text(const std::filesystem::path& path) {
+    const auto text = path.u8string();
+    return std::string(text.begin(), text.end());
+}
+
+inline std::filesystem::path PathFromUtf8(const std::string& text) {
+#if defined(__cpp_char8_t)
+    return std::filesystem::path(std::u8string(text.begin(), text.end()));
+#else
+    return std::filesystem::u8path(text);
+#endif
+}
 
 //==============================================================================
 
