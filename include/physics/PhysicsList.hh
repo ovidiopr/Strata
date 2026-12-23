@@ -55,6 +55,8 @@ public:
 
     virtual void ConstructParticle();
     void AddPhysicsList(const G4String &name);
+    /// The same; what went wrong, or an empty text
+    G4String TryAddPhysicsList(const G4String& name);
     virtual void ConstructProcess();
 
     void AddStepMax();
@@ -76,6 +78,7 @@ private:
     G4bool fNTCIsRegistered;
 
     G4String fEmName;
+    G4String fProblem;              // why the last AddPhysicsList added nothing
     G4VPhysicsConstructor* fEmPhysicsList;
     G4VPhysicsConstructor* fDecPhysicsList;
     std::vector<G4VPhysicsConstructor*> fHadronPhys;

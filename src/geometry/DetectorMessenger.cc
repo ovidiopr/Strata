@@ -96,7 +96,9 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det)
     fMagFieldCmd->SetGuidance("Magnetic field will be in Z direction.");
     fMagFieldCmd->SetParameterName("Bz", false);
     fMagFieldCmd->SetUnitCategory("Magnetic flux density");
+    fMagFieldCmd->SetGuidance("The same as /strata/BField/setValue 0 0 Bz, also before /run/initialize.");
     fMagFieldCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
+    fMagFieldCmd->SetToBeBroadcasted(false);   // it sends /strata/BField/setValue, which is
 
     fLayNbCmd = new G4UIcmdWithAnInteger("/strata/geometry/layerNumber", this);
     fLayNbCmd->SetGuidance("Set number of layers.");
@@ -264,6 +266,7 @@ DetectorMessenger::DetectorMessenger(DetectorConstruction* Det)
     fVoxNbCmd->SetParameterName("voxelNb", false);
     std::string voxel_range = "(voxelNb>=0)&&(voxelNb<=" + std::to_string(nMaxVoxel) + ")";
     fVoxNbCmd->SetRange(voxel_range.c_str());
+    fVoxNbCmd->SetGuidance("After /run/initialize only down to fewer than were built.");
     fVoxNbCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
 
     fVoxDefCmd = new G4UIcommand("/strata/geometry/voxelDefinition", this);
@@ -371,9 +374,29 @@ G4bool DetectorMessenger::LayerInStack(G4UIcommand* command, G4int index) {
 
 //==============================================================================
 
+G4bool DetectorMessenger::VoxelDefined(G4UIcommand* command, G4int index) {
+    const G4int n = fDetector->GetVoxelNumber();
+    if (index >= 0 && index < n) return true;
+    G4ExceptionDescription ed;
+    ed << "voxel " << index << " does not exist: there are " << n
+       << ", numbered from 0; set /strata/geometry/voxelNumber first";
+    command->CommandFailed(ed);
+    return false;
+}
+
+//==============================================================================
+
+void DetectorMessenger::UnknownMaterial(G4UIcommand* command, const G4String& name) {
+    G4ExceptionDescription ed;
+    ed << "no material called " << name << " is known; the present one stays";
+    command->CommandFailed(ed);
+}
+
+//==============================================================================
+
 void DetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
     if (command == fWMaterCmd) {
-        fDetector->SetWorldMaterial(newValue);
+        if (!fDetector->SetWorldMaterial(newValue)) UnknownMaterial(command, newValue);
     }
 
     if (command == fTargetTempCmd) {
@@ -418,7 +441,7 @@ void DetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         is >> num >> val >> dens >> unt;
         dens *= G4UIcommand::ValueOf(unt);
         if (!LayerInStack(command, num)) return;
-        fDetector->SetLayerMaterial(num, val, dens);
+        if (!fDetector->SetLayerMaterial(num, val, dens)) UnknownMaterial(command, val);
     }
 
     if (command == fCrystalCmd) {
@@ -500,7 +523,12 @@ void DetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
     }
 
     if (command == fVoxNbCmd) {
-        fDetector->SetVoxelNumber(G4UIcmdWithAnInteger::GetNewIntValue(newValue));
+        if (!fDetector->SetVoxelNumber(G4UIcmdWithAnInteger::GetNewIntValue(newValue))) {
+            G4ExceptionDescription ed;
+            ed << "the geometry is built, with room for " << fDetector->GetVoxelsBuilt()
+               << " voxel(s); more have to be defined before /run/initialize";
+            command->CommandFailed(ed);
+        }
     }
 
     if (command == fVoxDefCmd) {
@@ -511,6 +539,7 @@ void DetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         is >> num >> v1 >> v2 >> v3 >> unt;
         G4ThreeVector vec(v1, v2, v3);
         vec *= G4UIcommand::ValueOf(unt);
+        if (!VoxelDefined(command, num)) return;
         fDetector->SetVoxelSize(num, vec);
     }
 
@@ -522,6 +551,7 @@ void DetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         is >> num >> v1 >> v2 >> v3 >> unt;
         G4ThreeVector vec(v1, v2, v3);
         vec *= G4UIcommand::ValueOf(unt);
+        if (!VoxelDefined(command, num)) return;
         fDetector->SetVoxelPosition(num, vec);
     }
 }

@@ -63,6 +63,15 @@ Changes
   still work, and a value that cannot be read stops the run. A command typed
   by hand stays in force until its page changes.
 * `/strata/stepMax 0 nm` removes the step limit.
+* `/strata/geometry/setField` crashed before `/run/initialize` and did nothing
+  after it. It works in both places.
+* **Values that name nothing are errors.** An unknown physics list, world
+  or layer material, material in `/strata/damage/`, voxel, or a refused
+  `/strata/material/` command stops a macro with the reason. They were
+  reported as done, and an unknown layer material ended the program. The `_hp`
+  lists without their data are refused too. The window shows a plain message.
+* `/strata/geometry/voxelNumber` refuses more voxels than were built once
+  the geometry is. They were not there and had a dose of NaN.
 
 ## 1.3.0 (2026-12-17)
 

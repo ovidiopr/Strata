@@ -55,6 +55,8 @@ public:
 private:
     // Fails the command when the index is not a layer of the current stack
     G4bool LayerInStack(G4UIcommand* command, G4int index);
+    G4bool VoxelDefined(G4UIcommand* command, G4int index);
+    static void UnknownMaterial(G4UIcommand* command, const G4String& name);
 
 
     DetectorConstruction* fDetector;

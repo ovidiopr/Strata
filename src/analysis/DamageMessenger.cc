@@ -17,6 +17,10 @@
 #include "G4UIparameter.hh"
 #include "G4SystemOfUnits.hh"
 
+#include "G4Material.hh"
+#include "G4NistManager.hh"
+
+#include <algorithm>
 #include <sstream>
 
 //==============================================================================
@@ -87,6 +91,21 @@ DamageMessenger::~DamageMessenger() {
 
 //==============================================================================
 
+namespace {
+
+// Whether the material exists or Geant4 can build it, without building it
+G4bool Known(G4UIcommand* command, const G4String& name) {
+    if (G4Material::GetMaterial(name, false) != nullptr) return true;
+    const auto& nist = G4NistManager::Instance()->GetNistMaterialNames();
+    if (std::find(nist.begin(), nist.end(), name) != nist.end()) return true;
+    G4ExceptionDescription ed;
+    ed << "no material called " << name << " is known";
+    command->CommandFailed(ed);
+    return false;
+}
+
+}  // namespace
+
 void DamageMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
     if (command == fEnableCmd)
         fDamage->SetEnabled(G4UIcmdWithABool::GetNewBoolValue(newValue));
@@ -96,6 +115,7 @@ void DamageMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         G4double value = 0.;
         std::istringstream is(newValue);
         is >> material >> value >> unit;
+        if (!Known(command, material)) return;
         fDamage->SetDisplacementEnergy(material,
                                        value*G4UIcommand::ValueOf(unit));
     }
@@ -105,6 +125,7 @@ void DamageMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         G4double b = 0., c = 0.;
         std::istringstream is(newValue);
         is >> material >> b >> c;
+        if (!Known(command, material)) return;
         fDamage->SetArcConstants(material, b, c);
     }
 

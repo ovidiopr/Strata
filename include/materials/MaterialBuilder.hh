@@ -61,7 +61,7 @@ public:
 
     /// Prints every material currently defined, or one in full.
     void List() const;
-    void Print(const G4String& name) const;
+    G4bool Print(const G4String& name);
 
 private:
     MaterialBuilder() = default;

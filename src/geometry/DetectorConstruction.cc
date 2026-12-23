@@ -49,7 +49,8 @@
 #include "G4Region.hh"
 #include "G4RegionStore.hh"
 #include "G4PVPlacement.hh"
-#include "G4UniformMagField.hh"
+#include "G4StateManager.hh"
+#include "G4UImanager.hh"
 
 #include "G4GeometryManager.hh"
 #include "G4GeometryTolerance.hh"
@@ -63,6 +64,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <iomanip>
 #include <sstream>
 #include "G4UnitsTable.hh"
 
@@ -81,7 +83,7 @@ DetectorConstruction::DetectorConstruction()
           // different default would make ResolveMaterial build a variant of
           // every layer material for no reason the user asked for
           fTemperature(NTP_Temperature),
-          fMagField(nullptr),
+          fMagFieldZ(0.),
           fLWorld(nullptr),
           fLayerNumber(1),
           fLayerThickness(),
@@ -392,6 +394,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
     }
 
     // Voxels (optional)
+    fVoxelsBuilt = fVoxelNumber;
     if (fVoxelNumber > 0) {
         for (G4int j = 0; j < fVoxelNumber; j++) {
             // Index of layer containing the voxel
@@ -521,37 +524,31 @@ void DetectorConstruction::SetSizeYZ(G4double value) {
 
 //==============================================================================
 
-void DetectorConstruction::SetWorldMaterial(const G4String& materialChoice) {
+G4bool DetectorConstruction::SetWorldMaterial(const G4String& materialChoice) {
     // search the material by its name
     G4Material* ptrtoMaterial =
             G4NistManager::Instance()->FindOrBuildMaterial(materialChoice);
-    if (ptrtoMaterial && ptrtoMaterial != fWorldMaterial) {
+    if (ptrtoMaterial == nullptr) return false;
+    if (ptrtoMaterial != fWorldMaterial) {
         fWorldMaterial = ptrtoMaterial;
         if (fLWorld) {
             fLWorld->SetMaterial(fWorldMaterial);
             G4RunManager::GetRunManager()->PhysicsHasBeenModified();
         }
     }
+    return true;
 }
 
 //==============================================================================
 
 void DetectorConstruction::SetMagField(G4double fieldValue) {
-    //apply a global uniform magnetic field along Z axis
-    G4FieldManager* fieldMgr
-            = G4TransportationManager::GetTransportationManager()->GetFieldManager();
-
-    delete fMagField;        //delete the existing magn field
-
-    if (fieldValue != 0.)                        // create a new one if non nul
-    {
-        fMagField = new G4UniformMagField(G4ThreeVector(0., 0., fieldValue));
-        fieldMgr->SetDetectorField(fMagField);
-        fieldMgr->CreateChordFinder(fMagField);
-    } else {
-        fMagField = nullptr;
-        fieldMgr->SetDetectorField(fMagField);
-    }
+    fMagFieldZ = fieldValue;
+    // Each thread has its own field; before they exist, ConstructSDandField
+    // passes the value on
+    if (G4StateManager::GetStateManager()->GetCurrentState() == G4State_PreInit) return;
+    std::ostringstream command;
+    command << std::setprecision(17) << "/strata/BField/setValue 0 0 " << fieldValue/tesla << " tesla";
+    G4UImanager::GetUIpointer()->ApplyCommand(command.str());
 }
 
 //==============================================================================
@@ -570,6 +567,7 @@ void DetectorConstruction::ConstructSDandField() {
         BFieldSetup* BFSetup = new BFieldSetup();
         G4AutoDelete::Register(BFSetup); //Kernel will delete the messenger
         fBFieldSetup.Put(BFSetup);
+        if (fMagFieldZ != 0.) BFSetup->SetFieldValue(G4ThreeVector(0., 0., fMagFieldZ));
     }
 
     if (!fEFieldSetup.Get()) {
@@ -757,43 +755,29 @@ void DetectorConstruction::SetTemperature(G4double aDouble) {
 
 //==============================================================================
 
-void DetectorConstruction::SetLayerMaterial(G4int j, const G4String value, const G4double density) {
-    if (j >= 0 && j < nMaxLayer) {
-        fLayerDensity[j] = density;
-        if (!value.empty()) {
-            fLayerMaterialName[j] = value;
-            G4Material* ptrtoMaterial = ResolveMaterial(value, fLayerDensity[j]);
+G4bool DetectorConstruction::SetLayerMaterial(G4int j, const G4String& value, const G4double density) {
+    if (j < 0 || j >= nMaxLayer) return false;
 
-            if (!ptrtoMaterial) {
-                G4ExceptionDescription description;
-                description << "      Layer material (" << value << ") not found." << G4endl
-                            << "      Check that the name is spelled correctly.";
-                G4Exception("DetectorConstruction::SetLayerMaterial()",
-                            "Material_not_found", FatalException, description);
-            } else if (ptrtoMaterial != fLayerMaterial[j]) {
-                fLayerMaterial[j] = ptrtoMaterial;
+    G4Material* material = ResolveMaterial(value, density);
+    if (material == nullptr) return false;       // the layer keeps the one it has
 
-                for (G4int t = 0; t < fVoxelNumber; t++) {
-                    if ((fLVoxel[t]) && (j == GetMotherIndex(t))) {
-                        fLVoxel[t]->SetMaterial(ptrtoMaterial);
-                        fVoxelMass[t] = fVoxelSize[t].x()*fVoxelSize[t].y()*fVoxelSize[t].z()
-                                        *ptrtoMaterial->GetDensity();
-                    }
-                }
+    fLayerMaterialName[j] = value;
+    fLayerDensity[j] = density;
+    if (material == fLayerMaterial[j]) return true;
+    fLayerMaterial[j] = material;
 
-                if (fLLayers[j]) {
-                    fLLayers[j]->SetMaterial(fLayerMaterial[j]);
-                    G4RunManager::GetRunManager()->PhysicsHasBeenModified();
-                }
-
-            }
-        } else {
-            fLayerMaterial[j] = nullptr;
+    for (G4int t = 0; t < fVoxelNumber; t++) {
+        if (fLVoxel[t] && j == GetMotherIndex(t)) {
+            fLVoxel[t]->SetMaterial(material);
+            fVoxelMass[t] = fVoxelSize[t].x()*fVoxelSize[t].y()*fVoxelSize[t].z()*material->GetDensity();
         }
-    } else {
-        G4cout << "### DetectorConstruction::SetLayerMaterial WARNING: wrong layer "
-               << "number " << j << " is ignored" << G4endl;
     }
+
+    if (fLLayers[j]) {
+        fLLayers[j]->SetMaterial(material);
+        G4RunManager::GetRunManager()->PhysicsHasBeenModified();
+    }
+    return true;
 }
 
 //==============================================================================
@@ -845,13 +829,11 @@ G4Material* DetectorConstruction::GetLayerMaterial(G4int j) {
 
 //==============================================================================
 
-void DetectorConstruction::SetVoxelNumber(G4int value) {
-    if (value >= 0 && value <= nMaxVoxel) {
-        fVoxelNumber = value;
-    } else {
-        G4cout << "### DetectorConstruction::SetVoxelNumber WARNING: wrong voxel "
-               << "number " << value << " is ignored" << G4endl;
-    }
+G4bool DetectorConstruction::SetVoxelNumber(G4int value) {
+    const G4int top = (fVoxelsBuilt < 0) ? nMaxVoxel : fVoxelsBuilt;
+    if (value < 0 || value > top) return false;
+    fVoxelNumber = value;
+    return true;
 }
 
 //==============================================================================

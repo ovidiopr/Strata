@@ -2334,47 +2334,49 @@ begin
     Exit;
   end;
 
-  FEngine.ApplyFmt('/strata/material/create %s %s %s',
-    [matName, NumToG4(density), StrataReferenceUnit(sqDensity)]);
-  for r := 1 to rows do
-  begin
-    part := Trim(sgConstituents.Cells[colPartName, r]);
-    amount := Trim(sgConstituents.Cells[colPartAmount, r]);
-    if (part = '') or (amount = '') then Continue;
-    value := StrToFloatDef(amount, 0, G4Fmt);
-    kind := Trim(sgConstituents.Cells[colPartKind, r]);
-    if MaterialByAtoms then
-      FEngine.ApplyFmt('/strata/material/addElementByAtoms %s %d', [part, Round(value)])
-    else if SameText(kind, 'element') then
-      FEngine.ApplyFmt('/strata/material/addElement %s %s', [part, NumToG4(value)])
-    else if SameText(kind, 'isotope') and StrataSplitIsotope(part, sym, mass) then
-      FEngine.ApplyFmt('/strata/material/addIsotope %s %d %s', [sym, mass, NumToG4(value)])
-    else
-      FEngine.ApplyFmt('/strata/material/addMaterial %s %s', [part, NumToG4(value)]);
-  end;
-  FEngine.Apply('/strata/material/build');
-
-  // The backend reports a rejected definition in the log rather than in the
-  // command status, so confirm by asking whether the material now exists
-  RefreshMaterialCatalogue;
-  if FDefinedMaterials.IndexOf(matName) >= 0 then
-  begin
-    // The backend can say that a material exists but not how it was created
-    if FConfig.IndexOfMaterial(matName) < 0 then
+  try
+    FEngine.ApplyFmt('/strata/material/create %s %s %s',
+      [matName, NumToG4(density), StrataReferenceUnit(sqDensity)]);
+    for r := 1 to rows do
     begin
-      i := FConfig.AddMaterial;
-      RecordMaterialRecipe(i, matName, density);
+      part := Trim(sgConstituents.Cells[colPartName, r]);
+      amount := Trim(sgConstituents.Cells[colPartAmount, r]);
+      if (part = '') or (amount = '') then Continue;
+      value := StrToFloatDef(amount, 0, G4Fmt);
+      kind := Trim(sgConstituents.Cells[colPartKind, r]);
+      if MaterialByAtoms then
+        FEngine.ApplyFmt('/strata/material/addElementByAtoms %s %d', [part, Round(value)])
+      else if SameText(kind, 'element') then
+        FEngine.ApplyFmt('/strata/material/addElement %s %s', [part, NumToG4(value)])
+      else if SameText(kind, 'isotope') and StrataSplitIsotope(part, sym, mass) then
+        FEngine.ApplyFmt('/strata/material/addIsotope %s %d %s', [sym, mass, NumToG4(value)])
+      else
+        FEngine.ApplyFmt('/strata/material/addMaterial %s %s', [part, NumToG4(value)]);
     end;
-    RefreshGeometryGrid;
-    DoStatus(matName + ' created');
-    edMatName.Text := '';
-  end
-  else
-  begin
-    FEngine.Apply('/strata/material/cancel');
-    pcMain.ActivePage := tabLog;
-    DoStatus('The material was refused, see the Log tab');
+    FEngine.Apply('/strata/material/build');
+  except
+    on E: EStrataError do
+    begin
+      DoLog(E.Message);
+      if FEngine.TryApply('/strata/material/cancel', part) then
+        DoStatus('The material was refused, see the Log tab')
+      else
+        DoStatus(part);
+      pcMain.ActivePage := tabLog;
+      Exit;
+    end;
   end;
+
+  RefreshMaterialCatalogue;
+  // The backend can say that a material exists but not how it was created
+  if FConfig.IndexOfMaterial(matName) < 0 then
+  begin
+    i := FConfig.AddMaterial;
+    RecordMaterialRecipe(i, matName, density);
+  end;
+  RefreshGeometryGrid;
+  DoStatus(matName + ' created');
+  edMatName.Text := '';
 end;
 
 // The recipe as the grid now reads it

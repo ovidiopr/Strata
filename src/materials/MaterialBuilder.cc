@@ -34,7 +34,6 @@ MaterialBuilder* MaterialBuilder::Instance() {
 
 G4bool MaterialBuilder::Fail(const G4String& reason) {
     fLastError = reason;
-    G4cout << "### /strata/material: " << reason << G4endl;
     return false;
 }
 
@@ -272,12 +271,9 @@ void MaterialBuilder::List() const {
 
 //==============================================================================
 
-void MaterialBuilder::Print(const G4String& name) const {
+G4bool MaterialBuilder::Print(const G4String& name) {
     const G4Material* material = G4Material::GetMaterial(name, false);
-    if (material == nullptr) {
-        G4cout << "### /strata/material: '" << name << "' is not defined"
-               << G4endl;
-        return;
-    }
+    if (material == nullptr) return Fail("'" + name + "' is not defined");
     G4cout << *material << G4endl;
+    return true;
 }

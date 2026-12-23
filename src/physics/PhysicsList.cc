@@ -66,6 +66,8 @@
 #include "G4EnvironmentUtils.hh"
 
 #include <filesystem>
+#include <set>
+#include <sstream>
 #include "G4HadronDElasticPhysics.hh"
 #include "G4HadronHElasticPhysics.hh"
 #include "G4HadronInelasticQBBC.hh"
@@ -194,7 +196,7 @@ namespace {
 // to meet an _hp list rather than a rare one.
 //
 // ASub is a subdirectory that has to be there as well, empty for none
-G4bool NeutronDataPresent(const G4String& list, const G4String& sub = "") {
+G4bool NeutronDataPresent(const G4String& list, G4String& problem, const G4String& sub = "") {
     // G4FindDataDir, not getenv: Strata points Geant4 at one directory with
     // GEANT4_DATA_DIR and leaves the per-dataset variables unset, so the
     // environment is empty even when the data is there.  This is the
@@ -206,15 +208,11 @@ G4bool NeutronDataPresent(const G4String& list, const G4String& sub = "") {
         if (std::filesystem::is_directory(path)) return true;
     }
 
-    // G4cerr, so that a front end reading the log can tell this apart from
-    // the running commentary and show it as the error it is
-    G4cerr << "PhysicsList::AddPhysicsList: <" << list << "> needs the "
-           << "evaluated neutron data" << (sub.empty() ? "" : " and its " + sub
-                                           + " tables")
-           << ", which G4NEUTRONHPDATA does not point at. The list has not "
-           << "been added. Install G4NDL (<geant4-prefix>/share/Geant4/"
-           << "fetch-datasets.sh --one G4NDL) and start again."
-           << G4endl;
+    std::ostringstream why;
+    why << "<" << list << "> needs the evaluated neutron data" << (sub.empty() ? "" : " and its " + sub + " tables")
+        << ", which G4NEUTRONHPDATA does not point at. The list has not been added. Install G4NDL "
+        << "(<geant4-prefix>/share/Geant4/fetch-datasets.sh --one G4NDL) and start again.";
+    problem = why.str();
     return false;
 }
 
@@ -434,7 +432,7 @@ void PhysicsList::AddPhysicsList(const G4String& name) {
             G4cout << "PhysicsList::Add hadron elastic physics (Chips Elastic Model)" << G4endl;
 
     } else if (name == "elastic_hp" && !fHelIsRegistered) {
-        if (NeutronDataPresent(name)) {
+        if (NeutronDataPresent(name, fProblem)) {
             fHadronPhys.push_back(new G4HadronElasticPhysicsHP(verboseLevel));
             fHelIsRegistered = true;
             if (verboseLevel > 0)
@@ -449,7 +447,7 @@ void PhysicsList::AddPhysicsList(const G4String& name) {
     // calculation.  Anything that thermalises neutrons -- a moderator, a
     // shield, a room -- needs this list and not elastic_hp
     } else if (name == "elastic_hpt" && !fHelIsRegistered) {
-        if (NeutronDataPresent(name, "ThermalScattering")) {
+        if (NeutronDataPresent(name, fProblem, "ThermalScattering")) {
             fHadronPhys.push_back(new G4HadronElasticPhysicsHPT(verboseLevel));
             fHelIsRegistered = true;
             if (verboseLevel > 0)
@@ -510,7 +508,7 @@ void PhysicsList::AddPhysicsList(const G4String& name) {
             G4cout << "PhysicsList::Add Quark-Gluon-String model + Binary" << G4endl;
 
     } else if (name == "qgsp_bic_hp" && !fQGSIsRegistered) {
-        if (NeutronDataPresent(name)) {
+        if (NeutronDataPresent(name, fProblem)) {
             fHadronPhys.push_back(new G4HadronPhysicsQGSP_BIC_HP());
             fQGSIsRegistered = true;
             if (verboseLevel > 0)
@@ -525,10 +523,25 @@ void PhysicsList::AddPhysicsList(const G4String& name) {
 
     } else {
 
-        G4cout << "PhysicsList::AddPhysicsList: <" << name << ">"
-               << " is not defined"
-               << G4endl;
+        // Every known name has its branch above, so one that comes this far is
+        // either registered already or not a name
+        static const std::set<G4String> once = {
+            "rad_decay", "binary_cascade", "elastic_hpt", "binary", "binary_ion", "stopping",
+            "qgsp_bic", "qgsp_bic_hp", "neutron_tracking"};
+        if (once.count(name) > 0)
+            G4cout << "PhysicsList::AddPhysicsList: <" << name << "> is ignored: it, or a component "
+                   << "that excludes it, is already registered" << G4endl;
+        else
+            fProblem = "there is no physics list or component called <" + name + ">";
     }
+}
+
+//==============================================================================
+
+G4String PhysicsList::TryAddPhysicsList(const G4String& name) {
+    fProblem.clear();
+    AddPhysicsList(name);
+    return fProblem;
 }
 
 //==============================================================================

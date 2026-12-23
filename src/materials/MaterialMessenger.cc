@@ -172,6 +172,7 @@ MaterialMessenger::~MaterialMessenger() {
 
 void MaterialMessenger::SetNewValue(G4UIcommand* command, G4String value) {
     MaterialBuilder* builder = MaterialBuilder::Instance();
+    G4bool ok = true;
 
     if (command == fCreateCmd) {
         G4String name;
@@ -179,28 +180,28 @@ void MaterialMessenger::SetNewValue(G4UIcommand* command, G4String value) {
         G4double density = 0.;
         std::istringstream is(value);
         is >> name >> density >> unit;
-        builder->Begin(name, density*G4UIcommand::ValueOf(unit));
+        ok = builder->Begin(name, density*G4UIcommand::ValueOf(unit));
 
     } else if (command == fAddMaterialCmd) {
         G4String name;
         G4double fraction = 0.;
         std::istringstream is(value);
         is >> name >> fraction;
-        builder->AddMaterial(name, fraction);
+        ok = builder->AddMaterial(name, fraction);
 
     } else if (command == fAddElementCmd) {
         G4String symbol;
         G4double fraction = 0.;
         std::istringstream is(value);
         is >> symbol >> fraction;
-        builder->AddElement(symbol, fraction);
+        ok = builder->AddElement(symbol, fraction);
 
     } else if (command == fAddAtomsCmd) {
         G4String symbol;
         G4int atoms = 0;
         std::istringstream is(value);
         is >> symbol >> atoms;
-        builder->AddElementByAtoms(symbol, atoms);
+        ok = builder->AddElementByAtoms(symbol, atoms);
 
     } else if (command == fAddIsotopeCmd) {
         G4String symbol;
@@ -208,10 +209,10 @@ void MaterialMessenger::SetNewValue(G4UIcommand* command, G4String value) {
         G4double fraction = 0.;
         std::istringstream is(value);
         is >> symbol >> a >> fraction;
-        builder->AddIsotope(symbol, a, fraction);
+        ok = builder->AddIsotope(symbol, a, fraction);
 
     } else if (command == fBuildCmd) {
-        builder->Build();
+        ok = builder->Build();
 
     } else if (command == fCancelCmd) {
         builder->Cancel();
@@ -220,6 +221,12 @@ void MaterialMessenger::SetNewValue(G4UIcommand* command, G4String value) {
         builder->List();
 
     } else if (command == fPrintCmd) {
-        builder->Print(value);
+        ok = builder->Print(value);
+    }
+
+    if (!ok) {
+        G4ExceptionDescription ed;
+        ed << builder->LastError();
+        command->CommandFailed(ed);
     }
 }

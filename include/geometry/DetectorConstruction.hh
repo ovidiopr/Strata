@@ -44,7 +44,6 @@
 
 class G4LogicalVolume;
 class G4Material;
-class G4UniformMagField;
 class DetectorMessenger;
 class RBSDetector;
 class DamageCalculator;
@@ -80,12 +79,12 @@ public:
     // Materials carry their temperature, so this rebuilds the layers
     void SetTemperature(G4double aDouble);
     void SetSizeYZ(G4double);
-    void SetWorldMaterial(const G4String&);
+    G4bool SetWorldMaterial(const G4String&);       // false when there is no such material
     void SetMagField(G4double);
 
     void SetLayerNumber(G4int);
     void SetLayerThickness(G4int, G4double);
-    void SetLayerMaterial(G4int, G4String, G4double);
+    G4bool SetLayerMaterial(G4int, const G4String&, G4double);
 
     // Makes layer n a crystal (empty name: amorphous again); false if the crystal is unknown
     G4bool SetLayerCrystal(G4int n, const G4String& name, G4int u, G4int v, G4int w);
@@ -101,7 +100,9 @@ public:
     // 1 - exp(-survival * fluence * dpa) from the last run's NRT profile (h1[4])
     G4bool LayerDefectsFromDamage(G4int n, G4double fluence, G4double survival, G4String& aError);
 
-    void SetVoxelNumber(G4int);
+    /// False when out of range or, once the geometry is built, more than it has
+    G4bool SetVoxelNumber(G4int);
+    G4int GetVoxelsBuilt() const { return fVoxelsBuilt; }
     void SetVoxelSize(G4int, const G4ThreeVector&);
     void SetVoxelPosition(G4int, const G4ThreeVector&);
 
@@ -166,7 +167,7 @@ private:
 
     G4Material* fWorldMaterial{};
 
-    G4UniformMagField* fMagField;
+    G4double fMagFieldZ;            // /strata/geometry/setField
     G4LogicalVolume* fLWorld;
 
     G4int fLayerNumber{};
@@ -186,6 +187,7 @@ private:
     class G4Region* fCrystalRegion[nMaxLayer]{};
 
     G4int fVoxelNumber;
+    G4int fVoxelsBuilt = -1;       // none yet
     G4ThreeVector fVoxelSize[nMaxVoxel];
     G4double fVoxelMass[nMaxVoxel]{};
     G4ThreeVector fVoxelPosition[nMaxVoxel];

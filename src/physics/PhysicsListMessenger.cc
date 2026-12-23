@@ -73,7 +73,14 @@ PhysicsListMessenger::~PhysicsListMessenger() {
 //==============================================================================
 
 void PhysicsListMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
-    if (command == fListCmd) { fPhysicsList->AddPhysicsList(newValue); }
+    if (command == fListCmd) {
+        const G4String problem = fPhysicsList->TryAddPhysicsList(newValue);
+        if (!problem.empty()) {
+            G4ExceptionDescription ed;
+            ed << problem;
+            command->CommandFailed(ed);
+        }
+    }
     if (command == fRecoilCmd)
         G4ScreenedNuclearRecoil::SetRecoilThreshold(fRecoilCmd->GetNewDoubleValue(newValue));
 }
