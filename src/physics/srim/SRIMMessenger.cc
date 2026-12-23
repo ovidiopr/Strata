@@ -47,7 +47,7 @@ SRIMMessenger::SRIMMessenger()
     fLoadCmd->SetParameter(materialPrm);
 
     auto* filePrm = new G4UIparameter("file", 's', false);
-    filePrm->SetGuidance("path to the table");
+    filePrm->SetGuidance("path to the table; it may hold blanks");
     fLoadCmd->SetParameter(filePrm);
 
     fLoadCmd->AvailableForStates(G4State_PreInit, G4State_Idle);
@@ -77,8 +77,14 @@ SRIMMessenger::~SRIMMessenger() {
 void SRIMMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
     if (command == fLoadCmd) {
         std::istringstream is(newValue);
-        G4String particle, material, file;
-        is >> particle >> material >> file;
+        G4String particle, material;
+        is >> particle >> material;
+        // The file is the rest of the line, with or without quotes
+        std::string rest;
+        std::getline(is, rest);
+        G4String file = rest;
+        G4StrUtil::strip(file);
+        if (file.size() >= 2 && file.front() == '"' && file.back() == '"') file = file.substr(1, file.size() - 2);
 
         G4String error;
         if (!SRIMStoppingData::Instance().LoadFile(particle, material, file,

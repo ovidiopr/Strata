@@ -780,6 +780,24 @@ begin
     finally
       back.Free;
     end;
+    { File names with blanks: Geant4 takes the rest of the line }
+    macro.Clear;
+    macro.Add('/strata/files/setPrimariesName prim list.txt');
+    macro.Add('/strata/files/setCascadesName casc#2.txt   # a comment');
+    macro.Add('/run/initialize');
+    macro.Add('/analysis/setFileName ' + PathDelim + 'My Runs' + PathDelim + 'run 1');
+    macro.SaveToFile(macFile);
+    back := TStrataConfig.Create;
+    try
+      back.LoadFromMacro(macFile, unknown);
+      CheckStr('a track file name with a blank', 'prim list.txt', back.PrimariesName);
+      CheckStr('a # inside a name is not a comment', 'casc#2.txt', back.CascadesName);
+      CheckStr('an output folder with a blank', PathDelim + 'My Runs', back.OutputFolder);
+      CheckStr('and the file name', 'run 1', back.OutputBase);
+    finally
+      back.Free;
+    end;
+
     { A cut for one particle is kept when it is the only tracking option }
     back := TStrataConfig.Create;
     try

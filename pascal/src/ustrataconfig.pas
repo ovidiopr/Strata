@@ -2143,10 +2143,10 @@ begin
     begin
       line := Trim(lines[i]);
       if (line = '') or (line[1] = '#') then Continue;
+      // As in Geant4, a comment starts a word
       code := line;
-      p := Pos('#', code);
+      p := Pos(' #', StringReplace(code, #9, ' ', [rfReplaceAll]));
       if p > 0 then code := TrimRight(Copy(code, 1, p - 1));
-      if code = '' then Continue;
       SplitWords(code, w);
       cmd := WordAt(w, 0);
 
@@ -2278,12 +2278,12 @@ begin
 
       else if cmd = '/strata/files/setPrimariesName' then
       begin
-        if WordAt(w, 1) <> '' then PrimariesName := WordAt(w, 1);
+        if RestOfLine <> '' then PrimariesName := RestOfLine;
       end
 
       else if cmd = '/strata/files/setCascadesName' then
       begin
-        if WordAt(w, 1) <> '' then CascadesName := WordAt(w, 1);
+        if RestOfLine <> '' then CascadesName := RestOfLine;
       end
 
       else if cmd = '/strata/random/engine' then
@@ -2550,8 +2550,8 @@ begin
 
       else if cmd = '/analysis/setFileName' then
       begin
-        OutputFolder := ExtractFilePath(WordAt(w, 1));
-        OutputBase := ExtractFileName(WordAt(w, 1));
+        OutputFolder := ExtractFilePath(RestOfLine);
+        OutputBase := ExtractFileName(RestOfLine);
         if OutputFolder <> '' then
           OutputFolder := ExcludeTrailingPathDelimiter(OutputFolder);
       end

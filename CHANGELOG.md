@@ -47,6 +47,8 @@ Changes
   viewer ran without them.
 * **Cuts for one particle** were lost on saving when no other tracking option
   was on. Their boxes no longer depend on **Production cut**.
+* **Paths with blanks** work in `/strata/physics/srim/loadTable`, and
+  importing a macro keeps them in the names of the output and track files.
 
 ## 1.3.0 (2026-12-17)
 

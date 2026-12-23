@@ -90,18 +90,19 @@ To use SRIM's numbers instead:
 /run/initialize
 ```
 
-Tables must be loaded **before** `/run/initialize`. Name the projectile
-`proton`, `deuteron`, `triton`, `alpha` or `He3`, or give a heavier ion as
-element symbol and mass number (`B11`, `As75`), and give the Geant4 material
-name exactly as it appears in the material table. A layer of that material
-with its own density or temperature uses the table too, scaled by the density.
-After each run Strata lists the loaded tables and whether they were used. A
-table for a heavier ion serves every ion of that element in that material,
-recoils included, scaled by energy per nucleon; one isotope per element and
-material can be loaded. `/strata/physics/srim/list` reports what is loaded
-and, after a run, which particle/material pairs were actually served from a
-table and which quietly fell back to Geant4. Read it before trusting a
-comparison; a typo in a material name is otherwise invisible.
+Tables must be loaded **before** `/run/initialize`. The file is the rest of
+the line, so its path may hold blanks. Name the projectile `proton`,
+`deuteron`, `triton`, `alpha` or `He3`, or give a heavier ion as element
+symbol and mass number (`B11`, `As75`), and give the Geant4 material name
+exactly as it appears in the material table. A layer of that material with its
+own density or temperature uses the table too, scaled by the density. After
+each run Strata lists the loaded tables and whether they were used. A table
+for a heavier ion serves every ion of that element in that material, recoils
+included, scaled by energy per nucleon; one isotope per element and material
+can be loaded. `/strata/physics/srim/list` reports what is loaded and, after a
+run, which particle/material pairs were actually served from a table and which
+quietly fell back to Geant4. Read it before trusting a comparison; a typo in a
+material name is otherwise invisible.
 
 **Accepted formats.** Either the text output of SRIM's *Stopping and Range
 Tables* module, in any of the length-normalised units (eV/Å, keV/µm, MeV/mm,
