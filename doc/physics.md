@@ -106,7 +106,8 @@ goes back to the amorphous physics of the list in use.
 * **Transport.** The transverse motion is integrated in the field. The
   electronic stopping is half that of the random crystal and half scaled by
   the local electron density (Lindhard's equipartition [15]), with Bohr
-  straggling at the local density. Electrons deflect the ion by (m/2M)·ΔE/E per
+  straggling at the local density, drawn from a gamma distribution so that
+  the mean loss is kept over sub-steps of a nanometre. Electrons deflect the ion by (m/2M)·ΔE/E per
   direction; nuclei scatter it at the local nuclear density, small angles as
   a Gaussian and larger ones as single screened-Rutherford collisions [16].
 * **Backscattering.** Each element's yield in a channeled step is weighted by

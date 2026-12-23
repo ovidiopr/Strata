@@ -212,6 +212,11 @@ G4double ChannelingModel::ElectronicDEDX(G4double aEnergy, const G4ParticleDefin
     return table->dedx[i] + f*(table->dedx[i + 1] - table->dedx[i]);
 }
 
+G4double ChannelingModel::Straggled(G4double aMean, G4double aVariance) {
+    if (aMean <= 0. || aVariance <= 0.) return std::max(0., aMean);
+    return G4RandGamma::shoot(aMean*aMean/aVariance, aMean/aVariance);
+}
+
 G4double ChannelingModel::SegmentLength(const G4Track* aTrack) const {
     G4double length = kMaxSegment;
     auto* process = G4ProcessTable::GetProcessTable()->FindProcess("UserMaxStep", aTrack->GetDefinition());
@@ -311,10 +316,8 @@ void ChannelingModel::DoIt(const G4FastTrack& aFastTrack, G4FastStep& aFastStep)
         const G4double rhoE = ordered*axis.ElectronDensity(x, y) + displaced;
         const G4double local = kUniformStopping + (1. - kUniformStopping)*rhoE;
         const G4double sE = ElectronicDEDX(energy, particle, material)*local;
-        G4double loss = sE*ds;
         const G4double bohr = 4.*pi*z1*z1*elm_coupling*elm_coupling*electrons*rhoE*ds;
-        if (bohr > 0.) loss = std::max(0., loss + G4RandGauss::shoot(0., std::sqrt(bohr)));
-        loss = std::min(loss, energy);
+        const G4double loss = std::min(Straggled(sE*ds, bohr), energy);
 
         // Small-angle scattering: electrons (m/2M) dE/E per direction (Lindhard), nuclei below the hard angle
         G4double variance = 0.5*electron_mass_c2*sE*ds/(mass*std::max(energy, kStopEnergy));

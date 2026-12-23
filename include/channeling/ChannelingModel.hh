@@ -57,6 +57,12 @@ public:
     static std::shared_ptr<const CrystalAxis> Axis(const DetectorConstruction* aDetector, G4int aLayer,
                                                    G4int aZ1);
 
+    // Energy loss with straggling, of the mean and variance given.  Over a sub-step the
+    // spread is as large as the loss, so a Gaussian cut at zero would raise the mean.  A
+    // gamma distribution keeps both, is never negative, and adds up over sub-steps to the
+    // same distribution whatever their length
+    static G4double Straggled(G4double aMean, G4double aVariance);
+
     // Beyond this many Lindhard angles from the axis an ion is left to Geant4
     static constexpr G4double kPsiFactor = 5.;
     // Fraction of the electronic stopping that does not depend on where the ion is (Lindhard)

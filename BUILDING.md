@@ -45,7 +45,7 @@ cmake --build build --parallel
 
 This builds `Strata` (the batch program), `libstrata` (the library the
 window loads), `strata_engine` and the tools `strata_dedx`, `strata_crystal`,
-`strata_rbs_check` and `strata_dpa_check`. Options:
+`strata_rbs_check`, `strata_dpa_check` and `strata_channeling_check`. Options:
 
 | | |
 | --- | --- |
@@ -82,6 +82,7 @@ From the CMake build folder:
 ./strata_restart_check
 ./strata_rbs_check
 ./strata_dpa_check
+./strata_channeling_check
 ```
 
 From `pascal`, after `./build.sh tests`:

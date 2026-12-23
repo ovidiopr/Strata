@@ -122,7 +122,7 @@ See [BUILDING.md](../BUILDING.md). Besides the GUI and the engine, the build
 produces the checks:
 
 * C: `strata_smoke`, `strata_restart_check` (C interface and engine process),
-  `strata_dpa_check`, `strata_rbs_check`.
+  `strata_dpa_check`, `strata_rbs_check`, `strata_channeling_check`.
 * Pascal (`pascal/build.sh`): `StrataLfmCheck` (every `.lfm` against its
   unit, no display needed), `StrataConfigCheck`, `StrataMacroCheck`,
   `StrataCommandsCheck`, `StrataAppCheck`, `StrataIbandlCheck` (the IBANDL

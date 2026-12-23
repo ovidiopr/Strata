@@ -1,6 +1,15 @@
 Changes
 =======
 
+## Unreleased
+
+* **Channeling: the electronic energy loss was too high.** Straggling was
+  added to each sub-step as a Gaussian cut at zero, which raised the mean
+  loss: near 5 Lindhard angles off the axis, 2 MeV protons lost almost four
+  times the amorphous value in Si and 2 MeV He 1.5 times. The loss is now
+  drawn from a gamma distribution with the right mean and variance. Aligned
+  and near-axis RBS/C spectra change; `strata_channeling_check` tests it.
+
 ## 1.3.0 (2026-12-17)
 
 ### Histograms by particle

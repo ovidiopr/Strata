@@ -101,6 +101,11 @@ target_link_libraries(strata_rbs_check ${Geant4_LIBRARIES})
 add_executable(strata_dpa_check tools/strata_dpa_check.cc $<TARGET_OBJECTS:StrataCore>)
 target_link_libraries(strata_dpa_check ${Geant4_LIBRARIES})
 
+# strata_channeling_check: a crystal off its axis against the amorphous
+# target, with short runs.
+add_executable(strata_channeling_check tools/strata_channeling_check.cc $<TARGET_OBJECTS:StrataCore>)
+target_link_libraries(strata_channeling_check ${Geant4_LIBRARIES})
+
 # strata_crystal: the continuum model of a crystal axis, and its comparison
 # with a G4CHANNELING data file.
 add_executable(strata_crystal tools/strata_crystal.cc $<TARGET_OBJECTS:StrataCore>)
