@@ -803,11 +803,12 @@ begin
     gbDeexcitation.Caption := 'Atomic de-excitation (fixed once the tables are built)';
   chkCut.Enabled := not running;
   seCut.Enabled := chkCut.Checked and (not running);
+  // A particle can have a cut of its own without one for all of them.
   // Named one by one rather than through ParticleCutEdit
-  seCutGamma.Enabled := chkCut.Checked and (not running);
-  seCutElectron.Enabled := chkCut.Checked and (not running);
-  seCutPositron.Enabled := chkCut.Checked and (not running);
-  seCutProton.Enabled := chkCut.Checked and (not running);
+  seCutGamma.Enabled := not running;
+  seCutElectron.Enabled := not running;
+  seCutPositron.Enabled := not running;
+  seCutProton.Enabled := not running;
   chkStepMax.Enabled := ready and (not running);
   seStepMax.Enabled := chkStepMax.Checked and ready and (not running);
   cbKillSecondaries.Enabled := ready and (not running);

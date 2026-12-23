@@ -780,6 +780,19 @@ begin
     finally
       back.Free;
     end;
+    { A cut for one particle is kept when it is the only tracking option }
+    back := TStrataConfig.Create;
+    try
+      back.ParticleCut[1] := 5;
+      back.ParticleCutUnit[1] := 'nm';
+      back.SaveToXML(xmlFile);
+      back.LoadFromXML(xmlFile);
+      Check('the cut of one particle alone is saved',
+        (not back.CutOn) and (back.ParticleCutUnit[1] = 'nm') and (back.ParticleCut[1] = 5));
+    finally
+      back.Free;
+    end;
+
     { The de-excitation switches only act before the physics tables are built }
     back := TStrataConfig.Create;
     try

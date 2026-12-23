@@ -45,6 +45,8 @@ Changes
 * **PIXE and Auger electrons in exported macros.** Their switches came after
   `/run/initialize`, where they do nothing, so an exported macro and the
   viewer ran without them.
+* **Cuts for one particle** were lost on saving when no other tracking option
+  was on. Their boxes no longer depend on **Production cut**.
 
 ## 1.3.0 (2026-12-17)
 

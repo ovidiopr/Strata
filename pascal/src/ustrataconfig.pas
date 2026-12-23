@@ -1187,7 +1187,7 @@ begin
       Attr(node, 'ignoreCut', BoolWord(EmDeexIgnoreCut));
     end;
 
-    if CutOn or StepMaxOn or (KillSecondaries <> 0) then
+    if CutOn or HasParticleCut or StepMaxOn or (KillSecondaries <> 0) then
     begin
       node := Elem(root, 'tracking');
       if CutOn then
