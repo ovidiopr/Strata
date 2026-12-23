@@ -85,6 +85,7 @@
 #include "G4EmConfigurator.hh"
 #include "G4UnitsTable.hh"
 
+#include "G4EmParameters.hh"
 #include "G4ProcessManager.hh"
 
 #include "geometry/DetectorConstruction.hh"
@@ -101,6 +102,37 @@
 
 #include "G4PhysicalConstants.hh"
 #include "G4SystemOfUnits.hh"
+
+//==============================================================================
+
+namespace {
+
+/// The switches of atomic de-excitation.  Nearly every EM list turns
+/// fluorescence on, and clears what was asked for before it.  Here they are
+/// off until a command turns them on, so they are put back after each list.
+struct Deexcitation {
+    G4bool fluo = false, auger = false, pixe = false, ignoreCut = false;
+
+    static Deexcitation Now() {
+        const G4EmParameters* p = G4EmParameters::Instance();
+        Deexcitation d;
+        d.fluo = p->Fluo();
+        d.auger = p->Auger();
+        d.pixe = p->Pixe();
+        d.ignoreCut = p->DeexcitationIgnoreCut();
+        return d;
+    }
+
+    void Apply() const {
+        G4EmParameters* p = G4EmParameters::Instance();
+        p->SetAuger(auger);
+        p->SetPixe(pixe);
+        p->SetDeexcitationIgnoreCut(ignoreCut);
+        p->SetFluo(fluo);            // last: the other two turn it on
+    }
+};
+
+}  // namespace
 
 //==============================================================================
 
@@ -136,6 +168,8 @@ PhysicsList::PhysicsList() :
 
     // Decay physics and all particles
     fDecPhysicsList = new G4DecayPhysics(verboseLevel);
+
+    Deexcitation().Apply();          // all off, whatever the EM list prefers
 }
 
 //==============================================================================
@@ -540,8 +574,10 @@ void PhysicsList::AddPhysicsList(const G4String& name) {
 //==============================================================================
 
 G4String PhysicsList::TryAddPhysicsList(const G4String& name) {
+    const Deexcitation asked = Deexcitation::Now();
     fProblem.clear();
     AddPhysicsList(name);
+    asked.Apply();
     return fProblem;
 }
 

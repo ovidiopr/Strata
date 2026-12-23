@@ -8,6 +8,7 @@
   <voxels/>
   <tracks cascades="no" primaries="no" cascadesFile="cascades.txt" primariesFile="primaries.txt"/>
   <random seed1="0" seed2="0" engine="ranecu" seeding="perRun"/>
+  <deexcitation fluo="yes" pixe="no" auger="no" ignoreCut="no" augerCascade="no"/>
   <tracking cut="1" cutUnit="um" killSecondaries="0"/>
   <beam angle="0" energy="20" events="5000000" radius="0" particle="e-" energyUnit="keV">
     <ion a="28" z="14" charge="-1"/>

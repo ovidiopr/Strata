@@ -40,6 +40,9 @@ static void apply(StrataSession* s, const char* command) {
     }
 }
 
+/* One more command before the initialisation, or none */
+static const char* gExtra = NULL;
+
 /* Layers are "thickness unit material" */
 static StrataSession* Open(const char* size, int n, const char* const* thickness, const char* const* material) {
     char line[160];
@@ -61,6 +64,7 @@ static StrataSession* Open(const char* size, int n, const char* const* thickness
     }
     apply(s, "/strata/geometry/setWorldMat G4_AIR");
     apply(s, "/strata/physics/addPhysics standard_opt4");
+    if (gExtra != NULL) apply(s, gExtra);
     if (strata_initialize(s) != STRATA_OK) {
         printf("%s\n", strata_last_error(s));
         exit(1);
@@ -99,6 +103,7 @@ int main(void) {
     const char* const mixed[] = {"0.1 um", "0.9 um"};
     const char* const silicon[] = {"G4_Si", "G4_Si", "G4_Si", "G4_Si"};
     const char* const gold[] = {"G4_Au"};
+    const char* const copper[] = {"G4_Cu"};
     const char* const goldOnSilicon[] = {"G4_Au", "G4_Si"};
     const char* const setup[] = {
         "/analysis/h1/set 11 100 0 1 MeV", "/analysis/h1/set 15 100 0 1 um", "/analysis/h1/set 16 100 0 1 um",
@@ -169,6 +174,18 @@ int main(void) {
     check(near(b.meanDensity, mix, 1e-6), "its density", b.meanDensity, mix);
     check(b.mscHighland > a.mscHighland && b.mscHighland < g.mscHighland, "its Highland angle lies between",
           b.mscHighland, a.mscHighland);
+
+    /* Fluorescence only when it is asked for */
+    for (i = 0; i < 2; i++) {
+        gExtra = (i == 0) ? NULL : "/process/em/fluo true";
+        s = Open("1 mm", 1, one, copper);
+        apply(s, "/analysis/h1/set 61 100 0 20 keV");
+        Beam(s, "gamma", "20 keV", 20000);
+        all = Sum(s, 61);
+        if (i == 0) check(all == 0., "no fluorescence by default", all, 0.);
+        else check(near(all, 0.011, 0.3), "Cu lines per 20 keV photon with it", all, 0.011);
+        strata_destroy(s);
+    }
 
     printf("\n%d checks, %d failures\n", gChecks, gFailures);
     printf("%s\n", gFailures == 0 ? "PASSED" : "FAILED");

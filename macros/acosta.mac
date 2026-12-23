@@ -16,6 +16,8 @@
 /strata/geometry/layerMaterial 0 Silver
 #
 /strata/physics/addPhysics standard_opt4
+# the characteristic lines of Ag
+/process/em/fluo true
 #
 /run/initialize
 #

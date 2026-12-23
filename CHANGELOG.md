@@ -112,6 +112,12 @@ Changes
 * **`neutron_tracking`** (Geant4's cut on neutrons after 10 µs) was never added
   with `qgsp_bic`, `qgsp_bic_hp`, `hadron_therapy` or `hadron_therapy_hp`, and
   added first it kept `qgsp_bic` out. They work together now.
+* **Fluorescence is off by default**, as documented, and so is the rest of
+  the atomic de-excitation. Most physics lists turned fluorescence on, but
+  not `standard_opt0`, and the window turned it off, so a run could differ
+  from its exported macro. Macros that need it have to ask for it with
+  `/process/em/fluo true`, as `acosta.mac` does now. What is asked for before
+  `/strata/physics/addPhysics` is kept too.
 
 ## 1.3.0 (2026-12-17)
 

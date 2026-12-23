@@ -191,7 +191,7 @@ expected to differ most, and sputtering comparisons are out of scope.
 | Target structure | Amorphous, no channeling | Amorphous, no channeling: **the same** |
 | Electronic straggling | Chu/Yang parameterisation | Urban / universal fluctuation model |
 | Secondary electrons | Not transported | Transported, down to the production cut |
-| Photons, X-rays | Not modelled | Full EM cascade, fluorescence on by default |
+| Photons, X-rays | Not modelled | Full EM cascade, fluorescence if switched on |
 | Nuclear reactions | None | Available if a hadronic component is added |
 | Target geometry | Flat layers only | Flat layers, plus scoring voxels and fields |
 | Charge-state evolution | Effective-charge scaling | Brandt–Kitagawa, or your table |

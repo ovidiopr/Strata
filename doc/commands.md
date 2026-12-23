@@ -233,7 +233,8 @@ Production cuts and step limits:
 ```
 
 Atomic de-excitation (Auger electrons, fluorescence, PIXE) is off by
-default. It is switched on **before** `/run/initialize`:
+default, with every physics list. Auger electrons and PIXE bring fluorescence
+with them. It is switched on **before** `/run/initialize`:
 
 ```
 /process/em/fluo true
