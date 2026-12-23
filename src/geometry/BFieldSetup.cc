@@ -123,7 +123,7 @@ BFieldSetup::BFieldSetup(G4ThreeVector fieldVector,
 //==============================================================================
 
 BFieldSetup::BFieldSetup()
-        : fMagneticField(new G4UniformMagField(G4ThreeVector())),
+        : fMagneticField(nullptr),      // no field until one is set
           fUseFSALstepper(false),
           fStepperType(17),   // Use Dormand Prince (7) 4/5 as default stepper
           fMinStep(0.) {
@@ -149,7 +149,7 @@ void BFieldSetup::InitialiseAll() {
 
     G4cout << "                 4. Updating Field Manager." << G4endl;
     fFieldManager->SetChordFinder(fChordFinder);
-    fFieldManager->SetDetectorField(fMagneticField);
+    if (fMagneticField != nullptr) fFieldManager->SetDetectorField(fMagneticField);
 }
 
 //==============================================================================
@@ -164,6 +164,7 @@ BFieldSetup::~BFieldSetup() {
 //==============================================================================
 
 void BFieldSetup::CreateStepperAndChordFinder() {
+    const G4bool inUse = fChordFinder != nullptr && fFieldManager->GetChordFinder() == fChordFinder;
     delete fChordFinder;
     fChordFinder = nullptr;
 
@@ -178,8 +179,9 @@ void BFieldSetup::CreateStepperAndChordFinder() {
     fChordFinder = new G4ChordFinder(fMagneticField, fMinStep, fStepper);
 
     G4cout << "                 3. Updating Field Manager." << G4endl;
-    fFieldManager->SetChordFinder(fChordFinder);
-    fFieldManager->SetDetectorField(fMagneticField);
+    // Without a magnetic field the manager is left to the electric one
+    if (inUse || fMagneticField != nullptr) fFieldManager->SetChordFinder(fChordFinder);
+    if (fMagneticField != nullptr) fFieldManager->SetDetectorField(fMagneticField);
 }
 
 //==============================================================================
@@ -393,7 +395,9 @@ void BFieldSetup::CreateFSALStepperAndChordFinder() {
 void BFieldSetup::SetFieldValue(G4ThreeVector fieldVector) {
     // Set the value of the Global Field
 
-    if (fMagneticField) delete fMagneticField;
+    G4FieldManager* fieldMgr = GetGlobalFieldManager();
+    const G4bool inUse = fMagneticField != nullptr && fieldMgr->GetDetectorField() == fMagneticField;
+    delete fMagneticField;
 
 #ifdef G4VERBOSE
     G4cout << "Setting Field strength to "
@@ -411,12 +415,16 @@ void BFieldSetup::SetFieldValue(G4ThreeVector fieldVector) {
         fMagneticField = nullptr;
     }
 
-    // Set this as the field of the global Field Manager
-    GetGlobalFieldManager()->SetDetectorField(fMagneticField);
-
     // Now notify equation of new field
     fEquation->SetFieldObj(fMagneticField);
 
+    // Set this as the field of the global Field Manager, with its own chord finder
+    if (fMagneticField != nullptr) {
+        fieldMgr->SetChordFinder(fChordFinder);
+        fieldMgr->SetDetectorField(fMagneticField);
+    } else if (inUse) {
+        fieldMgr->SetDetectorField(nullptr);
+    }
 }
 
 //==============================================================================

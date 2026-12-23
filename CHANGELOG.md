@@ -9,6 +9,13 @@ Changes
   times the amorphous value in Si and 2 MeV He 1.5 times. The loss is now
   drawn from a gamma distribution with the right mean and variance. Aligned
   and near-axis RBS/C spectra change; `strata_channeling_check` tests it.
+* **No field until one is set.** Every run had an electric field of value
+  zero switched on, so Geant4 propagated all charged tracks through a field.
+  That took more steps and time, and changed the NIEL of the lists that use
+  Geant4's own nuclear stopping (1 MeV protons in 20 µm of SiO2: 29 % too
+  high with `standard_opt4`, 43 % with `standard_opt3`; `standardNR` was not
+  affected). `/strata/BField/setValue` also works without
+  `/strata/BField/update` now.
 
 ## 1.3.0 (2026-12-17)
 

@@ -71,10 +71,8 @@ EFieldSetup::EFieldSetup()
           fIntgrDriver(0),
           fStepperType(4),    // ClassicalRK4, the default stepper
           fFieldMessenger(nullptr) {
-    fEMfield = new G4UniformElectricField(
-            //G4ThreeVector(0.0, 100000.0*kilovolt/cm, 0.0));
-            //G4ThreeVector(10.0*kilovolt/cm, 0.0, 0.0));
-            G4ThreeVector(0.0, 0.0, 0.0));
+    // No field until one is set: Geant4 would propagate every charged track
+    // through a field of value zero, with other steps than without a field
     fEquation = new G4EqMagElectricField(fEMfield);
 
     fFieldManager = GetGlobalFieldManager();
@@ -137,6 +135,7 @@ void EFieldSetup::UpdateIntegrator() {
     G4cout << " EFieldSetup: The minimal step is equal to "
            << fMinStep/mm << " mm" << G4endl;
 
+    const G4bool inUse = fChordFinder != nullptr && fFieldManager->GetChordFinder() == fChordFinder;
     if (fChordFinder) {
         delete fChordFinder;
         fChordFinder = nullptr;
@@ -165,8 +164,9 @@ void EFieldSetup::UpdateIntegrator() {
         }
     }
 
-    fFieldManager->SetChordFinder(fChordFinder);
-    fFieldManager->SetDetectorField(fEMfield);
+    // Without an electric field the manager is left to the magnetic one
+    if (inUse || fEMfield != nullptr) fFieldManager->SetChordFinder(fChordFinder);
+    if (fEMfield != nullptr) fFieldManager->SetDetectorField(fEMfield);
 }
 
 //==============================================================================
@@ -250,21 +250,26 @@ void EFieldSetup::SetFieldZValue(G4double fieldValue) {
 //==============================================================================
 
 void EFieldSetup::SetFieldValue(G4ThreeVector fieldVector) {
-    if (fEMfield) delete fEMfield;
-
     // Set the value of the Global Field value to fieldVector
 
     // Find the Field Manager for the global field
     G4FieldManager* fieldMgr = GetGlobalFieldManager();
+    const G4bool inUse = fEMfield != nullptr && fieldMgr->GetDetectorField() == fEMfield;
+    delete fEMfield;
 
     if (fieldVector != G4ThreeVector(0., 0., 0.)) {
         fEMfield = new G4UniformElectricField(fieldVector);
     } else {
         // Don't propagate if the new field's value is Zero
-        fEMfield = 0;
+        fEMfield = nullptr;
     }
-    fieldMgr->SetDetectorField(fEMfield);
     fEquation->SetFieldObj(fEMfield);  // must now point to the new field
+    if (fEMfield != nullptr) {
+        fieldMgr->SetChordFinder(fChordFinder);
+        fieldMgr->SetDetectorField(fEMfield);
+    } else if (inUse) {
+        fieldMgr->SetDetectorField(nullptr);
+    }
 }
 
 //==============================================================================
