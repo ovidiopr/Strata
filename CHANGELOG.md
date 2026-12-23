@@ -25,6 +25,10 @@ Changes
   where it used to be put in layer 0.
 * **dpa in layers with their own density or temperature** was zero: the
   displacement constants were looked up under the name of the variant.
+* **SRIM tables for heavy ions** were ignored in the same layers, without a
+  word. They are used now, scaled by the density (light ions already did),
+  and each run ends with the list of the loaded tables and whether they
+  were used.
 
 ## 1.3.0 (2026-12-17)
 

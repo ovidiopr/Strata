@@ -6,6 +6,7 @@
 #include "physics/srim/SRIMStoppingData.hh"
 
 #include "external/c2_function.hh"
+#include "geometry/DetectorConstruction.hh"
 
 #include "G4AutoLock.hh"
 #include "G4Material.hh"
@@ -233,6 +234,7 @@ void SRIMStoppingData::Clear() {
     for (auto& entry : fTables) delete entry.second;
     fTables.clear();
     fIons.clear();
+    fServed.clear();
     fUsed.clear();
     fFellBack.clear();
 }
@@ -258,8 +260,11 @@ SRIMStoppingData::Find(const G4ParticleDefinition* particle,
                        const G4Material* material) const {
     if (particle == nullptr || material == nullptr) return nullptr;
 
-    auto it = fTables.find(MakeKey(particle->GetParticleName(),
-                                   material->GetName()));
+    const G4String& name = material->GetName();
+    auto it = fTables.find(MakeKey(particle->GetParticleName(), name));
+    if (it == fTables.end())
+        it = fTables.find(MakeKey(particle->GetParticleName(),
+                                  DetectorConstruction::BaseMaterialName(name)));
     return (it != fTables.end()) ? it->second : nullptr;
 }
 
@@ -268,14 +273,25 @@ SRIMStoppingData::Find(const G4ParticleDefinition* particle,
 const SRIMStoppingTable*
 SRIMStoppingData::FindIon(G4int Z, const G4String& materialName,
                           G4int& massNumber) const {
-    for (const auto& ion : fIons) {
-        if (ion.second.first != Z) continue;
-        const size_t sep = ion.first.find('|');
-        if (ion.first.substr(sep + 1) != materialName) continue;
-        massNumber = ion.second.second;
-        return fTables.at(ion.first);
+    for (const G4String& name : {materialName, DetectorConstruction::BaseMaterialName(materialName)}) {
+        for (const auto& ion : fIons) {
+            if (ion.second.first != Z) continue;
+            const size_t sep = ion.first.find('|');
+            if (ion.first.substr(sep + 1) != name) continue;
+            massNumber = ion.second.second;
+            return fTables.at(ion.first);
+        }
     }
     return nullptr;
+}
+
+//==============================================================================
+
+G4double SRIMStoppingData::DensityFactor(const SRIMStoppingTable& table,
+                                         const G4Material* material) {
+    if (table.GetMaterialName() == material->GetName()) return 1.;
+    const G4Material* of = G4Material::GetMaterial(table.GetMaterialName(), false);
+    return (of != nullptr) ? material->GetDensity()/of->GetDensity() : 1.;
 }
 
 //==============================================================================
@@ -283,18 +299,25 @@ SRIMStoppingData::FindIon(G4int Z, const G4String& materialName,
 void SRIMStoppingData::RecordIon(const G4ParticleDefinition* particle,
                                  const G4Material* material) const {
     G4int massNumber = 0;
-    const G4bool served = FindIon(particle->GetAtomicNumber(),
-                                  material->GetName(), massNumber) != nullptr;
-    Record(particle->GetParticleName() + " in " + material->GetName(), served);
+    Record(particle, material,
+           FindIon(particle->GetAtomicNumber(), material->GetName(), massNumber));
 }
 
 //==============================================================================
 
-void SRIMStoppingData::Record(const G4String& key, G4bool served) const {
+void SRIMStoppingData::Record(const G4ParticleDefinition* particle, const G4Material* material,
+                              const SRIMStoppingTable* table) const {
+    const G4String pair = (particle != nullptr && material != nullptr)
+        ? particle->GetParticleName() + " in " + material->GetName()
+        : G4String("(unknown)");
     G4AutoLock lock(&fMutex);
-    if (served) fUsed.insert(key); else fFellBack.insert(key);
+    if (table != nullptr) {
+        fServed.insert(table);
+        fUsed.insert(pair);
+    } else {
+        fFellBack.insert(pair);
+    }
 }
-
 
 //==============================================================================
 
@@ -303,16 +326,12 @@ G4bool SRIMStoppingData::GetElectronicDEDX(const G4ParticleDefinition* particle,
                                            G4double kinEnergy,
                                            G4double& dedx) const {
     const SRIMStoppingTable* table = Find(particle, material);
-    const G4String key = (particle != nullptr && material != nullptr)
-        ? particle->GetParticleName() + " in " + material->GetName()
-        : G4String("(unknown)");
-
     if (table == nullptr || !table->InRange(kinEnergy)) {
-        Record(key, false);
+        Record(particle, material, nullptr);
         return false;
     }
-    dedx = table->ElectronicDEDX(kinEnergy);
-    Record(key, true);
+    dedx = table->ElectronicDEDX(kinEnergy)*DensityFactor(*table, material);
+    Record(particle, material, table);
     return true;
 }
 
@@ -345,6 +364,20 @@ void SRIMStoppingData::Print() const {
         for (const auto& k : fFellBack) G4cout << "   " << k << G4endl;
     }
     G4cout << "==========================================\n" << G4endl;
+}
+
+//==============================================================================
+
+void SRIMStoppingData::PrintUse() const {
+    if (fTables.empty()) return;
+    G4AutoLock lock(&fMutex);
+    G4cout << "\n Stopping tables loaded:" << G4endl;
+    for (const auto& entry : fTables) {
+        G4String k = entry.first;
+        k.replace(k.find('|'), 1, " in ");
+        G4cout << "   " << k << ": "
+               << (fServed.count(entry.second) != 0 ? "used" : "NOT used so far") << G4endl;
+    }
 }
 
 //==============================================================================
@@ -515,10 +548,12 @@ G4bool SRIMStoppingData::LoadFile(const G4String& particleName,
         return false;
     }
     table->SetSource(fileName);
+    table->SetMaterialName(materialName);
 
     const G4String key = MakeKey(particleName, materialName);
     auto existing = fTables.find(key);
     if (existing != fTables.end()) {
+        fServed.erase(existing->second);
         delete existing->second;
         existing->second = table;
     } else {

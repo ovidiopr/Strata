@@ -50,6 +50,7 @@
 
 #include "geometry/DetectorConstruction.hh"
 #include "rbs/RBSDetector.hh"
+#include "physics/srim/SRIMStoppingData.hh"
 #include "source/PrimaryGeneratorAction.hh"
 #include "analysis/HistoManager.hh"
 #include "analysis/KeptHistograms.hh"
@@ -341,7 +342,10 @@ void RunAction::EndOfRunAction(const G4Run*) {
     }
 
     // Print Run summary and finish saving to file
-    if (isMaster) fRun->EndOfRun();
+    if (isMaster) {
+        fRun->EndOfRun();
+        SRIMStoppingData::Instance().PrintUse();
+    }
 
     // Save histograms
     G4AnalysisManager* analysisManager = G4AnalysisManager::Instance();

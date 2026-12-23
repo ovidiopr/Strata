@@ -48,7 +48,8 @@ G4bool SRIMIonDEDXTable::BuildPhysicsVector(G4int ionZ, const G4String& material
     if (table == nullptr || material == nullptr || massNumber <= 0) return false;
 
     // Energy per nucleon vs mass stopping power, 100 points per decade
-    const G4double density = material->GetDensity();
+    const G4double density = material->GetDensity()
+                             /SRIMStoppingData::DensityFactor(*table, material);
     const G4double lmin = G4Log(table->Emin());
     const G4double lmax = G4Log(table->Emax());
     const G4int n = std::max(2, G4int(std::ceil(100.*(lmax - lmin)/G4Log(10.))) + 1);

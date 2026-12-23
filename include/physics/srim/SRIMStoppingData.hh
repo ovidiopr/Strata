@@ -82,6 +82,9 @@ public:
     size_t Points() const { return fPoints; }
 
     void SetSource(const G4String& s) { fSource = s; }
+    /// The material the table was loaded for, at whose density it holds
+    void SetMaterialName(const G4String& s) { fMaterialName = s; }
+    const G4String& GetMaterialName() const { return fMaterialName; }
     const G4String& GetSource() const { return fSource; }
 
 private:
@@ -96,6 +99,7 @@ private:
     G4double fNuclearMin, fNuclearMax;
     size_t fPoints;
     G4String fSource;
+    G4String fMaterialName;
 };
 
 //==============================================================================
@@ -121,13 +125,20 @@ public:
                     G4String& error);
 
     /// Looks up a table.  Returns null when none was loaded for the pair.
+    /// A layer with its own density or temperature is a material of its own
+    /// for Geant4: it uses the table of the material it was made from, which
+    /// has to be scaled by DensityFactor().
     const SRIMStoppingTable* Find(const G4ParticleDefinition* particle,
                                   const G4Material* material) const;
 
     /// Table for ions of atomic number \a Z (>= 3) in \a materialName, or
     /// null; \a massNumber receives the mass number it was loaded for.
+    /// Density and temperature variants as in Find().
     const SRIMStoppingTable* FindIon(G4int Z, const G4String& materialName,
                                      G4int& massNumber) const;
+
+    /// Density of \a material over that of the material \a table was loaded for.
+    static G4double DensityFactor(const SRIMStoppingTable& table, const G4Material* material);
 
     /// Records an ion transported in \a material for the report.
     void RecordIon(const G4ParticleDefinition* particle,
@@ -148,6 +159,10 @@ public:
     /// back to Geant4.  Worth reading before trusting a comparison.
     void Print() const;
 
+    /// Which of the loaded tables have been used, and which have not.
+    /// Nothing when no table is loaded.
+    void PrintUse() const;
+
     /// Names of the loaded tables, "particle in material".
     std::vector<G4String> Keys() const;
 
@@ -159,11 +174,14 @@ private:
 
     static G4String MakeKey(const G4String& particle, const G4String& material);
 
-    void Record(const G4String& key, G4bool served) const;
+    /// \a table is the one that served the pair, null when Geant4 did.
+    void Record(const G4ParticleDefinition* particle, const G4Material* material,
+                const SRIMStoppingTable* table) const;
 
     std::map<G4String, SRIMStoppingTable*> fTables;
     std::map<G4String, std::pair<G4int, G4int>> fIons;  ///< key -> (Z, A)
     mutable G4Mutex fMutex = G4MUTEX_INITIALIZER;
+    mutable std::set<const SRIMStoppingTable*> fServed;   ///< tables that served any pair
     mutable std::set<G4String> fUsed;       ///< pairs served from a table
     mutable std::set<G4String> fFellBack;   ///< pairs served by Geant4
 };
