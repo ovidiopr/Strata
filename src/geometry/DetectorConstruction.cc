@@ -701,6 +701,18 @@ void DetectorConstruction::SetLayerThickness(G4int j, const G4double value) {
 
 //==============================================================================
 
+namespace {
+// What separates a material's name from the density or temperature of its variant
+const char* const kVariantMark = "_strata";
+}
+
+G4String DetectorConstruction::BaseMaterialName(const G4String& name) {
+    const std::size_t at = name.rfind(std::string(kVariantMark) + "_");
+    return (at == std::string::npos || at == 0) ? name : G4String(name.substr(0, at));
+}
+
+//==============================================================================
+
 // A material is immutable once Geant4 has it, so a layer wanted at a
 // density or a temperature other than the catalogue's is a new material
 // built on the catalogue one.  The variant is named for what makes it
@@ -718,7 +730,7 @@ G4Material* DetectorConstruction::ResolveMaterial(const G4String& name,
     if (!newDensity && !newTemperature) return base;
 
     std::ostringstream id;
-    id << name << "_strata";
+    id << name << kVariantMark;
     if (newDensity) id << '_' << density/(g/cm3) << "gcm3";
     if (newTemperature) id << '_' << fTemperature/kelvin << 'K';
 

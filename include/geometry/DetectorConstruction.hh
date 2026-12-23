@@ -127,6 +127,11 @@ public:
     // The name the layer was given, not that of a density or temperature variant
     const G4String& GetLayerMaterialName(G4int n) const { return fLayerMaterialName[n]; }
 
+    // The material a density or temperature variant was made from: "G4_Si" for
+    // "G4_Si_strata_600K", any other name as it is.  What the user gives by
+    // material name (stopping tables, displacement energies) holds for them all
+    static G4String BaseMaterialName(const G4String& name);
+
     /// The backscattering detector, which is one object for the whole
     /// application: it carries the /strata/rbs/ settings, and the worker
     /// threads only read them

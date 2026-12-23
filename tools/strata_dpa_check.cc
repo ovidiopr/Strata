@@ -8,6 +8,7 @@
 // \brief Checks the displacement counting against the paper it comes from.
 
 #include "analysis/DamageCalculator.hh"
+#include "geometry/DetectorConstruction.hh"
 
 #include "G4SystemOfUnits.hh"
 
@@ -90,6 +91,14 @@ int main() {
     }
     Check(rising, "arc-dpa never falls as the damage energy rises");
     Check(bounded, "and never counts more displacements than NRT");
+
+    // The constants of a material hold for a layer of it with its own density or temperature
+    Check(DetectorConstruction::BaseMaterialName("G4_Fe_strata_600K") == "G4_Fe"
+              && DetectorConstruction::BaseMaterialName("G4_Fe_strata_7.6gcm3_600K") == "G4_Fe",
+          "a density or temperature variant leads back to its material");
+    Check(DetectorConstruction::BaseMaterialName("G4_Fe") == "G4_Fe"
+              && DetectorConstruction::BaseMaterialName("_strata_mix") == "_strata_mix",
+          "and any other name stays as it is");
 
     std::printf("\n%d checks, %d failures\n", gChecks, gFailures);
     std::printf("%s\n", gFailures == 0 ? "PASSED" : "FAILED");

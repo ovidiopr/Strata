@@ -23,6 +23,8 @@ Changes
   with its material and next to no dose. They go in their own layer now, and
   a voxel that is not inside any single layer is reported and not built,
   where it used to be put in layer 0.
+* **dpa in layers with their own density or temperature** was zero: the
+  displacement constants were looked up under the name of the variant.
 
 ## 1.3.0 (2026-12-17)
 

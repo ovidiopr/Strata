@@ -391,7 +391,8 @@ average the curve over depth rather than integrating it.
 Ed, b and c are built in for G4_Fe, G4_Cu, G4_Ni, G4_Pd, G4_Pt and G4_W
 (Table 1 of Nordlund et al., *Nature Communications* **9** (2018) 1084). Any
 other material needs `setEd`, and `setArc` for the correction; without
-`setArc`, h1[5] equals h1[4].
+`setArc`, h1[5] equals h1[4]. A layer with its own density or temperature uses
+the constants of its material.
 
 NRT on a Lindhard partition is what SRIM calls Kinchin-Pease mode.
 

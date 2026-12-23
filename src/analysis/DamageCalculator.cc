@@ -107,7 +107,10 @@ G4bool DamageCalculator::BuiltInFor(const G4String& material, DamageConstants& o
 
 G4bool DamageCalculator::ConstantsFor(const G4String& material,
                                       DamageConstants& out) const {
+    // A layer with its own density or temperature uses the constants of its material
     auto it = fConstants.find(material);
+    if (it == fConstants.end())
+        it = fConstants.find(DetectorConstruction::BaseMaterialName(material));
     if (it == fConstants.end() || it->second.ed <= 0.) return false;
     out = it->second;
     return true;
