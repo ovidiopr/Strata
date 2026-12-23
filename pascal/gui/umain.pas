@@ -418,6 +418,14 @@ begin
     MessageDlg('Strata', E.Message, mtWarning, [mbOK], 0);
     Exit;
   end;
+  // Nor in a file that cannot be read or written
+  if (E is EStreamError) or (E is EInOutError) then
+  begin
+    LogLocal('*** ' + E.Message);
+    Status('The file could not be read or written');
+    MessageDlg('Strata', E.Message, mtWarning, [mbOK], 0);
+    Exit;
+  end;
 
   report := TStringList.Create;
   try

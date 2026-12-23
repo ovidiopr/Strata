@@ -8,6 +8,13 @@ layer that does not exist) is refused with the reason, and the macro stops
 there. `Strata name.mac` runs the file in the current directory; if there is
 none, the one in its `macros` folder or among the installed examples.
 
+`Strata --help` lists the options. The exit status is 0 when every macro ran
+to its end, 1 when one was not found or stopped at a command (the ones after
+it are not run), and 2 when the arguments are wrong.
+
+Write numbers with a decimal point. Geant4 reads `2,5 MeV` as 2 MeV without a
+message.
+
 ---
 
 ## Geometry

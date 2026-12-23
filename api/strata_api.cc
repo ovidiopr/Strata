@@ -16,6 +16,7 @@
 #include "run/RandomSetup.hh"
 #include "run/StrataResults.hh"
 #include "run/RunAction.hh"
+#include "run/UnitTypos.hh"
 #include "analysis/DamageCalculator.hh"
 #include "rbs/RBSDetector.hh"
 
@@ -323,6 +324,8 @@ void EngineMain(StrataSession* s, int nThreads) {
             s->nThreads = 0;
         }
 
+        UnitTypos::Install();
+
         s->detector = new DetectorConstruction();
         s->runManager->SetUserInitialization(s->detector);
         s->runManager->SetUserInitialization(new PhysicsList());
@@ -366,6 +369,21 @@ void EngineMain(StrataSession* s, int nThreads) {
     if (ui != nullptr) ui->SetCoutDestination(nullptr);
 }
 
+// What a Geant4 return code means.  The tens count the parameter
+std::string RefusalText(G4int rc) {
+    const G4int kind = rc/100*100, index = rc%100;
+    const std::string code = " (Geant4 code " + std::to_string(rc) + ")";
+    const std::string which = (index < 99) ? "parameter " + std::to_string(index + 1) : std::string("a parameter");
+    switch (kind) {
+        case fCommandNotFound:         return "there is no such command" + code;
+        case fIllegalApplicationState: return "not available at this point of the session" + code;
+        case fParameterOutOfRange:     return which + " is out of range" + code;
+        case fParameterUnreadable:     return which + " is missing or cannot be read" + code;
+        case fParameterOutOfCandidates: return which + " is not one of the accepted values" + code;
+        default:                       return "refused" + code;
+    }
+}
+
 // Applies a UI command on the engine thread and translates the Geant4 return code
 int ApplyOnEngine(StrataSession* s, const std::string& command) {
     G4UImanager* ui = G4UImanager::GetUIpointer();
@@ -378,7 +396,7 @@ int ApplyOnEngine(StrataSession* s, const std::string& command) {
     if (!s->Guarded([&] { rc = ui->ApplyCommand(command); })) return STRATA_ERR_INTERNAL;
     if (rc == fCommandSucceeded) return STRATA_OK;
 
-    std::string text = "command rejected by Geant4 (code " + std::to_string(rc) + "): " + command;
+    std::string text = command + ": " + RefusalText(rc);
     // Below 100 the command itself refused, and says why
     if (rc > 0 && rc < fCommandNotFound) {
         const G4UIcommand* cmd = ui->GetTree()->FindPath(command.substr(0, command.find(' ')).c_str());

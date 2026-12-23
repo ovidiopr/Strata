@@ -86,6 +86,8 @@ Strata (Geant4 UI, macros)                StrataGUI (Lazarus)
 * `ChannelingModel`: fast-simulation model of light ions near the axis of a
   crystal layer (`/strata/geometry/crystal`).
 * `SRIMStoppingData` and `SRIMIonisationModel`: stopping tables for `srim`.
+* `UnitTypos`: makes a mistyped unit refuse its command; Geant4 would end the
+  program.
 * Each `*Messenger` holds the UI commands of its class.
 
 ## Front end (pascal/)

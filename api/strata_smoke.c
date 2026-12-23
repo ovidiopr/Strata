@@ -87,6 +87,9 @@ int main(int argc, char** argv) {
             "/strata/damage/setArc NoSuchMaterial -0.5 0.3",
             "/strata/material/addElement Si 1",
             "/strata/material/build",
+            "/strata/damage/setEd G4_Si 40 eVV",
+            "/run/setCut 1 umm",
+            "/strata/rbs/angle 170 degg",
             "/strata/material/print NoSuchMaterial"};
         for (size_t i = 0; i < sizeof(wrong)/sizeof(wrong[0]); ++i)
             check(strata_apply(s, wrong[i]) == STRATA_ERR_COMMAND, wrong[i]);

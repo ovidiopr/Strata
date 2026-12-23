@@ -101,6 +101,14 @@ Changes
 * **Long runs.** The error of the number of steps was wrong above 46340 steps
   per event, and the counts of steps and secondaries could overflow. The share
   of a voxel is 0, not NaN, when nothing is deposited.
+* **A mistyped unit does not end the program.** Commands with a default
+  unit, such as `/gun/energy 2 MeVV`, stopped Geant4 with a fatal error, and
+  the engine of the window with it. They are refused like any other mistake.
+* **Refused commands say why**, not only with a Geant4 code, and neither they
+  nor a file that cannot be read or written open the window's crash dialog.
+* **Command line.** `Strata --help` works. `Strata` ends with status 1 when a
+  macro is missing or stops at a command, and does not go on to the next one;
+  it always ended with 0. Unknown options and a wrong `-n` are reported.
 
 ## 1.3.0 (2026-12-17)
 

@@ -36,6 +36,7 @@
 #include "run/SteppingAction.hh"
 #include "run/StackingAction.hh"
 #include "run/SteppingVerbose.hh"
+#include "run/UnitTypos.hh"
 
 //==============================================================================
 
@@ -55,6 +56,8 @@ void ActionInitialization::BuildForMaster() const {
 //==============================================================================
 
 void ActionInitialization::Build() const {
+    UnitTypos::Install();          // runs in each worker, before the commands of the master
+
     auto* primary = new PrimaryGeneratorAction(fDetector);
     SetUserAction(primary);
 

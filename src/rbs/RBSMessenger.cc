@@ -262,7 +262,7 @@ void RBSMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         G4String error;
         if (!fRBS->LoadCrossSection(file, target, error)) {
             G4ExceptionDescription ed;
-            ed << "could not use the cross-section table " << file << ": " << error;
+            ed << error;
             command->CommandFailed(ed);
         } else {
             fRBS->ListCrossSections();

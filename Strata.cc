@@ -30,6 +30,8 @@
 //==============================================================================
 //==============================================================================
 
+#include <cstdlib>
+#include <iostream>
 #include <vector>
 #include <string>
 #include <filesystem>
@@ -62,6 +64,7 @@
 #include "run/ActionInitialization.hh"
 #include "run/Run.hh"
 #include "run/SteppingVerbose.hh"
+#include "run/UnitTypos.hh"
 
 #include "G4UIExecutive.hh"
 #include "G4VisExecutive.hh"
@@ -115,7 +118,7 @@ int main(int argc, char** argv) {
     std::vector<G4String> args;
     args.assign(argv, argv + argc);
 
-    std::string help_msg("Usage: " + args[0] + " [-h] [-g]" +
+    std::string help_msg("Usage: " + args[0] + " [-h|--help] [-g]" +
 #ifdef G4MULTITHREADED
                          " [-n Threads]" +
 #endif
@@ -129,7 +132,14 @@ int main(int argc, char** argv) {
 #ifdef G4MULTITHREADED
                          "            -n --> Define number of threads.\n" +
 #endif
-                         "                   All other arguments are interpreted as macro files.\n");
+                         "                   All other arguments are interpreted as macro files.\n"
+                         "The exit status is 0 when every macro ran to its end, 1 when one was not\n"
+                         "found or stopped at a command, and 2 when the arguments are wrong.\n");
+
+    const auto wrongUse = [&help_msg](const std::string& what) {
+        std::cerr << "Strata: " << what << "\n\n" << help_msg << std::endl;
+        return 2;
+    };
 
     // Now remove first element (exe name)
     args.erase (args.begin());
@@ -137,40 +147,48 @@ int main(int argc, char** argv) {
     G4int mode = readMacros;
     for (const auto& arg : args) {
         // Detecting new read mode (if it is a valid -key)
-        if (arg == "-h") {
+        if (mode == readMacros && (arg == "-h" || arg == "--help")) {
             std::cout << help_msg << std::endl;
             return 0;
         }
 
-        if (arg == "-g") {
+        if (mode == readMacros && arg == "-g") {
             graphicalMode = true;
             mode = readMacros;
             continue;
         }
 
-        if (arg == "-v") {
+        if (mode == readMacros && arg == "-v") {
             batchVis = true;
             mode = readMacros;
             continue;
         }
 
 #ifdef G4MULTITHREADED
-        if (arg == "-n") {
+        if (mode == readMacros && arg == "-n") {
             mode = readThreads;
             continue;
         }
 
         if (mode == readThreads) {
-            numThreads = std::stoi(arg);
+            // At most four digits, so nothing overflows
+            if (arg.empty() || arg.size() > 4 || arg.find_first_not_of("0123456789") != std::string::npos
+                || std::atoi(arg.c_str()) == 0)
+                return wrongUse("-n needs a number of threads, not '" + arg + "'");
+            numThreads = std::atoi(arg.c_str());
             mode = readMacros;
             continue;
         }
 #endif
 
+        if (!arg.empty() && arg[0] == '-') return wrongUse("unknown option " + arg);
+
         // If nothing else, then the argument is the name of a macro file
         macroFiles.push_back(arg);
         std::cout << arg << "\n";
     }
+
+    if (mode == readThreads) return wrongUse("-n needs a number of threads");
 
     // If no macro name was provided, set an interactive session
     if (macroFiles.empty())
@@ -201,6 +219,8 @@ int main(int argc, char** argv) {
     auto* runManager = new G4RunManager;
 #endif
 
+    UnitTypos::Install();
+
     // Set mandatory initialization classes
     auto* detector = new DetectorConstruction();
     auto* physics = new PhysicsList();
@@ -210,6 +230,8 @@ int main(int argc, char** argv) {
 
     // Set user action classes
     runManager->SetUserInitialization(new ActionInitialization(detector));
+
+    int status = 0;
 
     // Initialize visualization
     G4VisManager* visManager = nullptr;
@@ -251,16 +273,21 @@ int main(int argc, char** argv) {
         ui->SessionStart();
         delete ui;
     } else {
-        // Batch mode
+        // Batch mode.  A macro may prepare what the next one needs, so the first
+        // that fails is the last
         G4String command = "/control/execute ";
         for (const auto& fileName : macroFiles) {
-            UImanager->ApplyCommand(command + fileName);
+            if (UImanager->ApplyCommand(command + fileName) == fCommandSucceeded) continue;
+            G4cerr << "Strata: " << fileName << " did not run to its end" << G4endl;
+            status = 1;
+            break;
         }
     }
 
     // Job termination
     delete visManager;
     delete runManager;
+    return status;
 }
 
 //==============================================================================
