@@ -221,6 +221,17 @@ begin
     end
     else
       WriteLn('(no backend given, its checks skipped)');
+    Check(TStrataApp.InProgramFolder(root + 'prog', root + 'prog')
+          and TStrataApp.InProgramFolder(root + 'prog' + PathDelim + 'configs', root + 'prog' + PathDelim),
+          'the program folder and what is in it are told');
+    Check((not TStrataApp.InProgramFolder(root + 'program', root + 'prog'))
+          and (not TStrataApp.InProgramFolder(root, root + 'prog'))
+          and (not TStrataApp.InProgramFolder('', root + 'prog')), 'from any other');
+
+    dir := IncludeTrailingPathDelimiter(GetTempDir) + 'strata-viewer-20010101-000000';
+    ForceDirectories(dir + PathDelim + 'macros');
+    TStrataApp.SweepViewerDirectories;
+    Check(not DirectoryExists(dir), 'an old folder of the viewer is deleted');
   finally
     app.Free;
     sink.Free;

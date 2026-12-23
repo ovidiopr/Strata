@@ -145,6 +145,12 @@ Changes
 * The temporary folders of the Geant4 viewer (`strata-viewer-...`) are deleted
   after a week; they were never deleted.
 * The Debian package installs GTK 2, which the window needs.
+* **Windows installer.** It replaces nothing while Strata is running: it says
+  which file is in use and waits for Strata to be closed. Before, it skipped
+  the files in use without a word and left the new version mixed with the old
+  one. The uninstaller asks too.
+* **Output folder on Windows.** Strata started from its links wrote to its own
+  program folder, where a user cannot write. It is now the documents folder.
 
 ## 1.3.0 (2026-12-17)
 

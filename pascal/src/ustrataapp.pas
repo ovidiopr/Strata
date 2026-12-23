@@ -61,6 +61,8 @@ type
 
     // A scratch directory for the viewer, with the macros folder it reads
     function NewViewerDirectory(out ADir, AError: String): Boolean;
+    // Whether results written in ADir would go among the program's own files
+    class function InProgramFolder(const ADir, AProgramDir: String): Boolean;
     // Deletes the ones of more than ADays days ago, and says how many
     class function SweepViewerDirectories(ADays: Integer = 7): Integer;
     // Runs ASetupMac in the viewer, then shoots AEvents
@@ -640,6 +642,15 @@ begin
     child.Free;
   end;
   Result := True;
+end;
+
+class function TStrataApp.InProgramFolder(const ADir, AProgramDir: String): Boolean;
+var
+  dir, prog: String;
+begin
+  dir := LowerCase(IncludeTrailingPathDelimiter(ExpandFileName(ADir)));
+  prog := LowerCase(IncludeTrailingPathDelimiter(ExpandFileName(AProgramDir)));
+  Result := (ADir <> '') and (AProgramDir <> '') and (Copy(dir, 1, Length(prog)) = prog);
 end;
 
 class function TStrataApp.SweepViewerDirectories(ADays: Integer): Integer;

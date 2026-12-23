@@ -244,7 +244,7 @@ implementation
 {$R *.lfm}
 
 uses
-  uAbout, uStrataIbandl;
+  {$IFDEF WINDOWS}WinDirs, {$ENDIF}uAbout, uStrataIbandl;
 
 { TMainForm }
 
@@ -356,6 +356,12 @@ begin
 
   // Before LoadBackend, not after
   FApp.RestorePreferences;
+  {$IFDEF WINDOWS}
+  // The links of the installer start Strata in its own folder, where a user
+  // cannot write
+  if TStrataApp.InProgramFolder(FApp.Options.OutputDir, ExtractFilePath(Application.ExeName)) then
+    FApp.Options.OutputDir := ExcludeTrailingPathDelimiter(GetWindowsSpecialDir(CSIDL_PERSONAL));
+  {$ENDIF}
   TStrataApp.SweepViewerDirectories;
   LoadBackend;
   FApp.ConfigureGeant4;

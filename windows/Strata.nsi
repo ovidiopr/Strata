@@ -92,9 +92,46 @@ InstallDirRegKey HKLM "${PRODUCT_DIR_REGKEY}" ""
 ShowInstDetails show
 ShowUnInstDetails show
 
+; Windows does not let a program that is running be replaced.  Left to itself
+; the installer would mix the new files with the old ones
+!macro WAIT_UNTIL_CLOSED UN
+Function ${UN}WaitUntilClosed
+  Pop $1
+  again:
+  IfFileExists "$INSTDIR\$1" 0 free
+  ClearErrors
+  FileOpen $0 "$INSTDIR\$1" a
+  IfErrors busy
+  FileClose $0
+  Goto free
+  busy:
+  MessageBox MB_ICONEXCLAMATION|MB_RETRYCANCEL "$1 cannot be replaced: Strata is running, or another program is using the file.$\r$\n$\r$\nClose Strata and press Retry." /SD IDCANCEL IDRETRY again
+  Abort "$1 is in use. Nothing was changed."
+  free:
+FunctionEnd
+!macroend
+!insertmacro WAIT_UNTIL_CLOSED ""
+!insertmacro WAIT_UNTIL_CLOSED "un."
+
+!macro CHECK_FILES UN
+  Push "${EXE_NAME}"
+  Call ${UN}WaitUntilClosed
+  Push "${CLI_NAME}"
+  Call ${UN}WaitUntilClosed
+  Push "${DLL_NAME}"
+  Call ${UN}WaitUntilClosed
+  Push "${ENGINE_NAME}"
+  Call ${UN}WaitUntilClosed
+  Push "${DEDX_NAME}"
+  Call ${UN}WaitUntilClosed
+  Push "${CRYSTAL_NAME}"
+  Call ${UN}WaitUntilClosed
+!macroend
+
 Section "!${PRODUCT_NAME}" SEC01
+  !insertmacro CHECK_FILES ""
   SetOutPath "$INSTDIR"
-  SetOverwrite try
+  SetOverwrite on
   File "${BUILD_DIR}\${EXE_NAME}"
   File "${BUILD_DIR}\${CLI_NAME}"
   File "${BUILD_DIR}\${DLL_NAME}"
@@ -116,15 +153,15 @@ SectionEnd
 
 Section "Example macros" SEC02
   SetOutPath "$INSTDIR\macros"
-  SetOverwrite try
+  SetOverwrite on
   File "..\macros\*.mac"
   SetOutPath "$INSTDIR\configs"
   File "..\configs\*.scf"
 SectionEnd
 
 Section "Desktop link" SEC03
+  SetOutPath "$INSTDIR"            ; where the link starts the program
   CreateShortCut "$DESKTOP\${PRODUCT_NAME}.lnk" "$INSTDIR\${EXE_NAME}"
-  SetOverwrite try
 SectionEnd
 
 Section -AdditionalIcons
@@ -187,6 +224,7 @@ Function un.onInit
 FunctionEnd
 
 Section Uninstall
+  !insertmacro CHECK_FILES "un."
   Delete "$INSTDIR\uninst.exe"
   Delete "$INSTDIR\${EXE_NAME}"
   Delete "$INSTDIR\${CLI_NAME}"
