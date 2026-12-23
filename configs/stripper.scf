@@ -8,7 +8,7 @@
   <voxels/>
   <tracks cascades="yes" primaries="yes" cascadesFile="efield_casc.txt" primariesFile="efield_prim.txt"/>
   <random seed1="0" seed2="0" engine="ranecu" seeding="perRun"/>
-  <efield ex="5" ey="0" ez="0" unit="megavolt/m" minStep="1" stepper="4" minStepUnit="mm"/>
+  <efield ex="5" ey="0" ez="0" unit="MV/m" minStep="1" stepper="4" minStepUnit="mm"/>
   <tracking cut="1" cutUnit="um" killSecondaries="0"/>
   <beam angle="0" energy="100" events="1000" radius="0" particle="ion" energyUnit="MeV">
     <ion a="79" z="35" charge="-1"/>

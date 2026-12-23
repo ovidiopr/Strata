@@ -261,6 +261,8 @@ type
     function HasParticleCut: Boolean;
     function ToText: String;
     procedure LoadFromXML(const AFileName: String);
+    // Turns the units only Geant4 knows (megavolt/m, gauss) into the window's
+    procedure NormaliseUnits;
 
     procedure SaveToMacro(const AFileName: String; AWithBeamOn: Boolean = True);
     // Returns the number of command lines that were recognised
@@ -379,6 +381,70 @@ begin
     if (kStrataUnits[i].Quantity = AQuantity)
        and (kStrataUnits[i].Symbol = want) then
       Exit(kStrataUnits[i].Factor);
+end;
+
+type
+  TStrataUnitAlias = record
+    Quantity: TStrataQuantity;
+    Name: String;        // as Geant4 also takes it
+    Symbol: String;      // in kStrataUnits
+    Factor: Double;      // of the symbol
+  end;
+
+const
+  // Geant4's long names, and its symbols that the window does not offer
+  kStrataAliases: array[0..32] of TStrataUnitAlias = (
+    (Quantity: sqLength;  Name: 'nanometer';         Symbol: 'nm';    Factor: 1),
+    (Quantity: sqLength;  Name: 'micrometer';        Symbol: 'um';    Factor: 1),
+    (Quantity: sqLength;  Name: 'millimeter';        Symbol: 'mm';    Factor: 1),
+    (Quantity: sqLength;  Name: 'centimeter';        Symbol: 'cm';    Factor: 1),
+    (Quantity: sqLength;  Name: 'meter';             Symbol: 'm';     Factor: 1),
+    (Quantity: sqLength;  Name: 'kilometer';         Symbol: 'km';    Factor: 1),
+    (Quantity: sqLength;  Name: 'angstrom';          Symbol: 'nm';    Factor: 0.1),
+    (Quantity: sqLength;  Name: 'Ang';               Symbol: 'nm';    Factor: 0.1),
+    (Quantity: sqLength;  Name: 'fermi';             Symbol: 'nm';    Factor: 1e-6),
+    (Quantity: sqLength;  Name: 'fm';                Symbol: 'nm';    Factor: 1e-6),
+    (Quantity: sqEnergy;  Name: 'electronvolt';      Symbol: 'eV';    Factor: 1),
+    (Quantity: sqEnergy;  Name: 'kiloelectronvolt';  Symbol: 'keV';   Factor: 1),
+    (Quantity: sqEnergy;  Name: 'megaelectronvolt';  Symbol: 'MeV';   Factor: 1),
+    (Quantity: sqEnergy;  Name: 'gigaelectronvolt';  Symbol: 'GeV';   Factor: 1),
+    (Quantity: sqEnergy;  Name: 'teraelectronvolt';  Symbol: 'GeV';   Factor: 1e3),
+    (Quantity: sqEnergy;  Name: 'TeV';               Symbol: 'GeV';   Factor: 1e3),
+    (Quantity: sqDensity; Name: 'mg/cm3';            Symbol: 'g/cm3'; Factor: 1e-3),
+    (Quantity: sqDensity; Name: 'kg/m3';             Symbol: 'g/cm3'; Factor: 1e-3),
+    (Quantity: sqField;   Name: 'tesla';             Symbol: 'T';     Factor: 1),
+    (Quantity: sqField;   Name: 'kilogauss';         Symbol: 'T';     Factor: 0.1),
+    (Quantity: sqField;   Name: 'kG';                Symbol: 'T';     Factor: 0.1),
+    (Quantity: sqField;   Name: 'gauss';             Symbol: 'T';     Factor: 1e-4),
+    (Quantity: sqField;   Name: 'G';                 Symbol: 'T';     Factor: 1e-4),
+    (Quantity: sqEField;  Name: 'volt/m';            Symbol: 'V/m';   Factor: 1),
+    (Quantity: sqEField;  Name: 'kilovolt/m';        Symbol: 'kV/m';  Factor: 1),
+    (Quantity: sqEField;  Name: 'megavolt/m';        Symbol: 'MV/m';  Factor: 1),
+    (Quantity: sqAngle;   Name: 'degree';            Symbol: 'deg';   Factor: 1),
+    (Quantity: sqAngle;   Name: 'rad';               Symbol: 'deg';   Factor: 180/Pi),
+    (Quantity: sqAngle;   Name: 'radian';            Symbol: 'deg';   Factor: 180/Pi),
+    (Quantity: sqAngle;   Name: 'mrad';              Symbol: 'deg';   Factor: 0.18/Pi),
+    (Quantity: sqAngle;   Name: 'milliradian';       Symbol: 'deg';   Factor: 0.18/Pi),
+    (Quantity: sqSolidAngle; Name: 'steradian';      Symbol: 'sr';    Factor: 1),
+    (Quantity: sqSolidAngle; Name: 'millisteradian'; Symbol: 'msr';   Factor: 1));
+
+// The unit of a macro command as the configuration keeps it, and what its
+// numbers are multiplied by.  ADefault is the one Geant4 takes when the
+// command gives none; a unit neither table knows stays as it is written
+function StrataMacroUnit(AQuantity: TStrataQuantity; const AUnit, ADefault: String; out AFactor: Double): String;
+var
+  i: Integer;
+begin
+  AFactor := 1;
+  Result := StrataG4UnitSpelling(AUnit);
+  if Result = '' then Result := ADefault;
+  if StrataUnitFactor(AQuantity, Result) > 0 then Exit;
+  for i := Low(kStrataAliases) to High(kStrataAliases) do
+    if (kStrataAliases[i].Quantity = AQuantity) and (kStrataAliases[i].Name = Result) then
+    begin
+      AFactor := kStrataAliases[i].Factor;
+      Exit(kStrataAliases[i].Symbol);
+    end;
 end;
 
 function StrataEdUnit(const AUnit: String): String;
@@ -505,10 +571,11 @@ end;
 
 // An angle as /strata commands write it, in degrees
 function AngleInDegrees(AValue: Double; const AUnit: String): Double;
+var
+  f: Double;
 begin
-  if AUnit = 'rad' then Result := AValue*180/Pi
-  else if AUnit = 'mrad' then Result := AValue*0.18/Pi
-  else Result := AValue;
+  StrataMacroUnit(sqAngle, AUnit, 'deg', f);
+  Result := AValue*f;
 end;
 
 function StrataTextToNum(const AText: String; ADefault: Double): Double;
@@ -1637,9 +1704,63 @@ begin
       OutputFolder := Get(TDOMElement(node), 'folder', '');
       OutputBase := Get(TDOMElement(node), 'fileName', 'strata');
     end;
+    NormaliseUnits;
   finally
     doc.Free;
   end;
+end;
+
+procedure TStrataConfig.NormaliseUnits;
+var
+  i: Integer;
+
+  function Scale(AQuantity: TStrataQuantity; var AUnit: String): Double;
+  begin
+    Result := 1;
+    if AUnit <> '' then AUnit := StrataMacroUnit(AQuantity, AUnit, '', Result);
+  end;
+
+  procedure Fix(AQuantity: TStrataQuantity; var AValue: Double; var AUnit: String);
+  begin
+    AValue := AValue*Scale(AQuantity, AUnit);
+  end;
+
+  procedure FixThree(AQuantity: TStrataQuantity; var AX, AY, AZ: Double; var AUnit: String);
+  var
+    f: Double;
+  begin
+    f := Scale(AQuantity, AUnit);
+    AX := AX*f;
+    AY := AY*f;
+    AZ := AZ*f;
+  end;
+
+begin
+  Fix(sqLength, SizeYZ, SizeUnit);
+  for i := 0 to High(Layers) do
+  begin
+    Fix(sqLength, Layers[i].Thickness, Layers[i].Units);
+    Fix(sqDensity, Layers[i].Density, Layers[i].DensityUnit);
+  end;
+  for i := 0 to High(Voxels) do
+  begin
+    FixThree(sqLength, Voxels[i].SizeX, Voxels[i].SizeY, Voxels[i].SizeZ, Voxels[i].SizeUnit);
+    FixThree(sqLength, Voxels[i].PosX, Voxels[i].PosY, Voxels[i].PosZ, Voxels[i].PosUnit);
+  end;
+  for i := 0 to High(Materials) do
+    Fix(sqDensity, Materials[i].Density, Materials[i].DensityUnit);
+  FixThree(sqField, FieldBx, FieldBy, FieldBz, FieldUnit);
+  Fix(sqLength, FieldMinStep, FieldMinStepUnit);
+  FixThree(sqEField, EFieldEx, EFieldEy, EFieldEz, EFieldUnit);
+  Fix(sqLength, EFieldMinStep, EFieldMinStepUnit);
+  Fix(sqLength, Cut, CutUnit);
+  for i := 0 to High(ParticleCut) do
+    Fix(sqLength, ParticleCut[i], ParticleCutUnit[i]);
+  Fix(sqLength, StepMax, StepMaxUnit);
+  Fix(sqSolidAngle, RBSSolidAngle, RBSSolidAngleUnit);
+  Fix(sqEnergy, RBSResolution, RBSResolutionUnit);
+  Fix(sqLength, RBSDeadThickness, RBSDeadThicknessUnit);
+  Fix(sqEnergy, Energy, EnergyUnit);
 end;
 
 {------------------------------------------------------------------------------
@@ -1978,10 +2099,29 @@ function TStrataConfig.LoadFromMacro(const AFileName: String; AUnknown: TStrings
 var
   lines, w: TStringList;
   i, idx, p, physicsSeen, matIdx, partIdx, k: Integer;
-  factor, f: Double;
-  line, code, cmd: String;
+  f: Double;
+  line, code, cmd, u: String;
   openMaterial, setupSeen: Boolean;
   stage, lineStage: TStrataStage;
+
+  // The value of word AIndex, and its unit from word AUnitIndex
+  function Quantity(AIndex, AUnitIndex: Integer; AQuantity: TStrataQuantity;
+    const ADefaultUnit: String; ADefault: Double; out AUnit: String): Double;
+  var
+    scale: Double;
+  begin
+    AUnit := StrataMacroUnit(AQuantity, WordAt(w, AUnitIndex), ADefaultUnit, scale);
+    Result := StrataTextToNum(WordAt(w, AIndex), ADefault)*scale;
+  end;
+
+  // Everything after the command, which is how Geant4 reads a last text argument
+  function RestOfLine: String;
+  begin
+    Result := Trim(Copy(code, Length(cmd) + 1, MaxInt));
+    if (Length(Result) >= 2) and (Result[1] = '"') and (Result[Length(Result)] = '"') then
+      Result := Copy(Result, 2, Length(Result) - 2);
+  end;
+
 begin
   Result := 0;
   physicsSeen := 0;
@@ -2022,8 +2162,7 @@ begin
 
       else if cmd = '/strata/geometry/setSizeYZ' then
       begin
-        SizeYZ := StrataTextToNum(WordAt(w, 1), SizeYZ);
-        if WordAt(w, 2) <> '' then SizeUnit := WordAt(w, 2);
+        SizeYZ := Quantity(1, 2, sqLength, 'mm', SizeYZ, SizeUnit);
       end
 
       else if cmd = '/strata/geometry/setTemperature' then
@@ -2041,8 +2180,7 @@ begin
         if (idx >= 0) then
         begin
           if idx > High(Layers) then SetLayerCount(idx + 1);
-          Layers[idx].Thickness := StrataTextToNum(WordAt(w, 2), 0);
-          if WordAt(w, 3) <> '' then Layers[idx].Units := WordAt(w, 3);
+          Layers[idx].Thickness := Quantity(2, 3, sqLength, 'mm', 0, Layers[idx].Units);
         end;
       end
 
@@ -2079,9 +2217,8 @@ begin
           if idx > High(Layers) then SetLayerCount(idx + 1);
           k := Length(Layers[idx].Defects);
           SetLength(Layers[idx].Defects, k + 1);
-          if WordAt(w, 4) <> '' then f := StrataUnitFactor(sqLength, WordAt(w, 4)) else f := 0;
-          if f <= 0 then f := StrataUnitFactor(sqLength, 'nm');
-          Layers[idx].Defects[k].Depth := StrataTextToNum(WordAt(w, 2), 0)*f/StrataUnitFactor(sqLength, 'nm');
+          Layers[idx].Defects[k].Depth := Quantity(2, 4, sqLength, 'nm', 0, u)
+                                          *StrataUnitFactor(sqLength, u)/StrataUnitFactor(sqLength, 'nm');
           Layers[idx].Defects[k].Fraction := StrataTextToNum(WordAt(w, 3), 0);
         end;
       end
@@ -2101,9 +2238,7 @@ begin
           Layers[idx].Material := WordAt(w, 2);
           // The density and its unit are optional, and a density of zero
           // means the material's own
-          Layers[idx].Density := StrataTextToNum(WordAt(w, 3), 0);
-          if WordAt(w, 4) <> '' then
-            Layers[idx].DensityUnit := WordAt(w, 4);
+          Layers[idx].Density := Quantity(3, 4, sqDensity, 'g/cm3', 0, Layers[idx].DensityUnit);
         end;
       end
 
@@ -2121,17 +2256,15 @@ begin
           while idx > High(Voxels) do AddVoxel;
           if cmd = '/strata/geometry/voxelDefinition' then
           begin
-            Voxels[idx].SizeX := StrataTextToNum(WordAt(w, 2), 0);
-            Voxels[idx].SizeY := StrataTextToNum(WordAt(w, 3), 0);
-            Voxels[idx].SizeZ := StrataTextToNum(WordAt(w, 4), 0);
-            if WordAt(w, 5) <> '' then Voxels[idx].SizeUnit := WordAt(w, 5);
+            Voxels[idx].SizeX := Quantity(2, 5, sqLength, 'mm', 0, Voxels[idx].SizeUnit);
+            Voxels[idx].SizeY := Quantity(3, 5, sqLength, 'mm', 0, Voxels[idx].SizeUnit);
+            Voxels[idx].SizeZ := Quantity(4, 5, sqLength, 'mm', 0, Voxels[idx].SizeUnit);
           end
           else
           begin
-            Voxels[idx].PosX := StrataTextToNum(WordAt(w, 2), 0);
-            Voxels[idx].PosY := StrataTextToNum(WordAt(w, 3), 0);
-            Voxels[idx].PosZ := StrataTextToNum(WordAt(w, 4), 0);
-            if WordAt(w, 5) <> '' then Voxels[idx].PosUnit := WordAt(w, 5);
+            Voxels[idx].PosX := Quantity(2, 5, sqLength, 'mm', 0, Voxels[idx].PosUnit);
+            Voxels[idx].PosY := Quantity(3, 5, sqLength, 'mm', 0, Voxels[idx].PosUnit);
+            Voxels[idx].PosZ := Quantity(4, 5, sqLength, 'mm', 0, Voxels[idx].PosUnit);
           end;
         end;
       end
@@ -2170,16 +2303,14 @@ begin
       else if cmd = '/strata/BField/setValue' then
       begin
         FieldOn := True;
-        FieldBx := StrataTextToNum(WordAt(w, 1), FieldBx);
-        FieldBy := StrataTextToNum(WordAt(w, 2), FieldBy);
-        FieldBz := StrataTextToNum(WordAt(w, 3), FieldBz);
-        if WordAt(w, 4) <> '' then FieldUnit := WordAt(w, 4);
+        FieldBx := Quantity(1, 4, sqField, 'T', FieldBx, FieldUnit);
+        FieldBy := Quantity(2, 4, sqField, 'T', FieldBy, FieldUnit);
+        FieldBz := Quantity(3, 4, sqField, 'T', FieldBz, FieldUnit);
       end
 
       else if cmd = '/strata/BField/setMinStep' then
       begin
-        FieldMinStep := StrataTextToNum(WordAt(w, 1), FieldMinStep);
-        if WordAt(w, 2) <> '' then FieldMinStepUnit := WordAt(w, 2);
+        FieldMinStep := Quantity(1, 2, sqLength, 'mm', FieldMinStep, FieldMinStepUnit);
       end
 
       else if cmd = '/strata/BField/setStepperType' then
@@ -2193,16 +2324,14 @@ begin
       else if cmd = '/strata/EField/setValue' then
       begin
         EFieldOn := True;
-        EFieldEx := StrataTextToNum(WordAt(w, 1), EFieldEx);
-        EFieldEy := StrataTextToNum(WordAt(w, 2), EFieldEy);
-        EFieldEz := StrataTextToNum(WordAt(w, 3), EFieldEz);
-        if WordAt(w, 4) <> '' then EFieldUnit := WordAt(w, 4);
+        EFieldEx := Quantity(1, 4, sqEField, 'V/m', EFieldEx, EFieldUnit);
+        EFieldEy := Quantity(2, 4, sqEField, 'V/m', EFieldEy, EFieldUnit);
+        EFieldEz := Quantity(3, 4, sqEField, 'V/m', EFieldEz, EFieldUnit);
       end
 
       else if cmd = '/strata/EField/setMinStep' then
       begin
-        EFieldMinStep := StrataTextToNum(WordAt(w, 1), EFieldMinStep);
-        if WordAt(w, 2) <> '' then EFieldMinStepUnit := WordAt(w, 2);
+        EFieldMinStep := Quantity(1, 2, sqLength, 'mm', EFieldMinStep, EFieldMinStepUnit);
       end
 
       else if cmd = '/strata/EField/setStepperType' then
@@ -2229,8 +2358,7 @@ begin
       else if cmd = '/run/setCut' then
       begin
         CutOn := True;
-        Cut := StrataTextToNum(WordAt(w, 1), Cut);
-        if WordAt(w, 2) <> '' then CutUnit := WordAt(w, 2);
+        Cut := Quantity(1, 2, sqLength, 'mm', Cut, CutUnit);
       end
 
       else if cmd = '/run/setCutForAGivenParticle' then
@@ -2238,17 +2366,14 @@ begin
         p := IndexOfCutParticle(WordAt(w, 1));
         if p >= 0 then
         begin
-          ParticleCut[p] := StrataTextToNum(WordAt(w, 2), 0);
-          if WordAt(w, 3) <> '' then ParticleCutUnit[p] := WordAt(w, 3)
-          else ParticleCutUnit[p] := 'mm';
+          ParticleCut[p] := Quantity(2, 3, sqLength, 'mm', 0, ParticleCutUnit[p]);
         end;
       end
 
       else if cmd = '/strata/stepMax' then
       begin
         StepMaxOn := True;
-        StepMax := StrataTextToNum(WordAt(w, 1), StepMax);
-        if WordAt(w, 2) <> '' then StepMaxUnit := WordAt(w, 2);
+        StepMax := Quantity(1, 2, sqLength, 'mm', StepMax, StepMaxUnit);
       end
 
       else if cmd = '/strata/stack/killSecondaries' then
@@ -2260,23 +2385,21 @@ begin
         RBSOn := (WordAt(w, 1) = '') or SameText(WordAt(w, 1), 'true') or (WordAt(w, 1) = '1')
 
       else if cmd = '/strata/rbs/angle' then
-        RBSAngle := StrataTextToNum(WordAt(w, 1), RBSAngle)
+        RBSAngle := AngleInDegrees(StrataTextToNum(WordAt(w, 1), RBSAngle), WordAt(w, 2))
 
       else if cmd = '/strata/rbs/solidAngle' then
       begin
-        RBSSolidAngle := StrataTextToNum(WordAt(w, 1), RBSSolidAngle);
-        if WordAt(w, 2) <> '' then RBSSolidAngleUnit := WordAt(w, 2);
+        RBSSolidAngle := Quantity(1, 2, sqSolidAngle, 'msr', RBSSolidAngle, RBSSolidAngleUnit);
       end
 
       else if cmd = '/strata/rbs/resolution' then
       begin
-        RBSResolution := StrataTextToNum(WordAt(w, 1), RBSResolution);
-        if WordAt(w, 2) <> '' then RBSResolutionUnit := WordAt(w, 2);
+        RBSResolution := Quantity(1, 2, sqEnergy, 'keV', RBSResolution, RBSResolutionUnit);
       end
 
       else if cmd = '/strata/rbs/tilt' then
       begin
-        RBSTilt := StrataTextToNum(WordAt(w, 1), RBSTilt);
+        RBSTilt := AngleInDegrees(StrataTextToNum(WordAt(w, 1), RBSTilt), WordAt(w, 2));
         RBSTiltFollowsBeam := False;
       end
 
@@ -2303,8 +2426,7 @@ begin
       else if cmd = '/strata/rbs/deadLayer' then
       begin
         RBSDeadMaterial := WordAt(w, 1);
-        RBSDeadThickness := StrataTextToNum(WordAt(w, 2), 0);
-        if WordAt(w, 3) <> '' then RBSDeadThicknessUnit := WordAt(w, 3) else RBSDeadThicknessUnit := 'nm';
+        RBSDeadThickness := Quantity(2, 3, sqLength, 'nm', 0, RBSDeadThicknessUnit);
         if RBSDeadThickness <= 0 then RBSDeadMaterial := '';
       end
 
@@ -2325,11 +2447,9 @@ begin
       else if (cmd = '/strata/damage/setEd') and (WordAt(w, 1) <> '') then
       begin
         idx := DamageFor(WordAt(w, 1));
-        factor := 1;
-        if WordAt(w, 3) <> '' then
-          factor := StrataUnitFactor(sqEnergy, WordAt(w, 3))/StrataUnitFactor(sqEnergy, 'eV');
-        Damage[idx].Ed := StrataTextToNum(WordAt(w, 2), 0)*factor;
-        Damage[idx].EdUnit := StrataEdUnit(WordAt(w, 3));
+        f := Quantity(2, 3, sqEnergy, 'eV', 0, u);
+        Damage[idx].Ed := f*StrataUnitFactor(sqEnergy, u)/StrataUnitFactor(sqEnergy, 'eV');
+        Damage[idx].EdUnit := StrataEdUnit(u);
       end
 
       else if (cmd = '/strata/damage/setArc') and (WordAt(w, 1) <> '') then
@@ -2345,9 +2465,7 @@ begin
         matIdx := AddMaterial;
         openMaterial := True;
         Materials[matIdx].Name := WordAt(w, 1);
-        Materials[matIdx].Density := StrataTextToNum(WordAt(w, 2), 1);
-        if WordAt(w, 3) <> '' then
-          Materials[matIdx].DensityUnit := WordAt(w, 3);
+        Materials[matIdx].Density := Quantity(2, 3, sqDensity, 'g/cm3', 1, Materials[matIdx].DensityUnit);
       end
 
       else if (cmd = '/strata/material/addIsotope') and (WordAt(w, 1) <> '') then
@@ -2416,15 +2534,18 @@ begin
 
       else if cmd = '/gun/energy' then
       begin
-        Energy := StrataTextToNum(WordAt(w, 1), Energy);
-        if WordAt(w, 2) <> '' then EnergyUnit := WordAt(w, 2);
+        Energy := Quantity(1, 2, sqEnergy, 'GeV', Energy, EnergyUnit);
       end
 
       else if cmd = '/strata/gun/rndBeam' then
-        BeamRadius := StrataTextToNum(WordAt(w, 1), BeamRadius)
+      begin
+        // The configuration keeps it in the reference unit
+        f := Quantity(1, 2, sqLength, 'mm', 0, u);
+        BeamRadius := f*StrataUnitFactor(sqLength, u);
+      end
 
       else if cmd = '/strata/gun/angle' then
-        BeamAngle := StrataTextToNum(WordAt(w, 1), BeamAngle)
+        BeamAngle := AngleInDegrees(StrataTextToNum(WordAt(w, 1), BeamAngle), WordAt(w, 2))
 
       else if cmd = '/analysis/setFileName' then
       begin

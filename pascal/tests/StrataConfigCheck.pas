@@ -780,6 +780,53 @@ begin
     finally
       back.Free;
     end;
+    { Units: the ones the configuration does not keep are converted, and one
+      left out is the one Geant4 takes }
+    macro.Clear;
+    macro.Add('/strata/geometry/setSizeYZ 2 centimeter');
+    macro.Add('/strata/geometry/layerThickness 0 50 angstrom');
+    macro.Add('/strata/geometry/layerMaterial 0 G4_Si 2329 kg/m3');
+    macro.Add('/run/setCut 0.5');
+    macro.Add('/run/initialize');
+    macro.Add('/strata/gun/rndBeam 3 nm');
+    macro.Add('/strata/gun/angle 0.5 rad');
+    macro.Add('/gun/energy 0.002');
+    macro.Add('/strata/rbs/angle 2.9 rad');
+    macro.Add('/strata/rbs/tilt 100 mrad');
+    macro.Add('/strata/BField/setValue 0 0 5000 gauss');
+    macro.Add('/strata/EField/setValue 5 0 0 megavolt/m');
+    macro.SaveToFile(macFile);
+    back := TStrataConfig.Create;
+    try
+      back.LoadFromMacro(macFile, unknown);
+      CheckNum('beam size in nm', 3e-6, back.BeamRadius);
+      CheckNum('beam angle in rad', 90/Pi, back.BeamAngle);
+      CheckNum('detector angle in rad', 522/Pi, back.RBSAngle);
+      CheckNum('sample tilt in mrad', 18/Pi, back.RBSTilt);
+      CheckNum('thickness in angstrom', 5, back.Layers[0].Thickness);
+      CheckStr('and its unit', 'nm', back.Layers[0].Units);
+      CheckNum('density in kg/m3', 2.329, back.Layers[0].Density);
+      CheckStr('a long unit name', 'cm', back.SizeUnit);
+      CheckStr('a cut without a unit is in mm', 'mm', back.CutUnit);
+      CheckStr('an energy without a unit is in GeV', 'GeV', back.EnergyUnit);
+      CheckNum('magnetic field in gauss', 0.5, back.FieldBz);
+      CheckNum('electric field in megavolt/m', 5, back.EFieldEx);
+      CheckStr('and its unit as the window has it', 'MV/m', back.EFieldUnit);
+
+      { The same for a configuration file written before }
+      back.EFieldEx := 5;
+      back.EFieldUnit := 'megavolt/m';
+      back.FieldOn := False;
+      back.Energy := 2;
+      back.EnergyUnit := 'TeV';
+      back.SaveToXML(xmlFile);
+      back.LoadFromXML(xmlFile);
+      CheckStr('a field unit in a configuration file', 'MV/m', back.EFieldUnit);
+      CheckNum('keeps the field', 5, back.EFieldEx);
+      CheckNum('and TeV become GeV', 2000, back.Energy);
+    finally
+      back.Free;
+    end;
     { A disabled table is still a table: it survives without the flag }
     ref.DamageOn := False;
     ref.SaveToXML(xmlFile);

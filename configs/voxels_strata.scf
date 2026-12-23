@@ -15,7 +15,7 @@
   <tracks cascades="no" primaries="no" cascadesFile="cascades.txt" primariesFile="primaries.txt"/>
   <random seed1="0" seed2="0" engine="ranecu" seeding="perRun"/>
   <tracking stepMax="10" stepMaxUnit="nm" killSecondaries="0"/>
-  <beam angle="0" energy="10" events="10000" radius="3" particle="proton" energyUnit="MeV">
+  <beam angle="0" energy="10" events="10000" radius="3E-6" particle="proton" energyUnit="MeV">
     <ion a="28" z="14" charge="-1"/>
   </beam>
   <physics list="local"/>

@@ -36,6 +36,12 @@ Changes
   RBS tab. `/strata/rbs/followBeam` does it in a macro, and
   `/strata/gun/setDefault` also resets the angle the detector uses.
   Configurations saved with a tilt of zero follow the beam now.
+* **Units in macros and configurations.** Importing a macro read the beam
+  size, the beam angle and the RBS angles without their units, so 3 nm became
+  3 mm, and a unit left out was not always the one Geant4 takes. Units the
+  window does not offer are converted: `megavolt/m` was shown as kV/m, a field
+  a thousand times too weak. The beam size in 15 example configurations is
+  nanometres now, as in their macros.
 
 ## 1.3.0 (2026-12-17)
 
