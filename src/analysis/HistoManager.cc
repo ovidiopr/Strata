@@ -85,8 +85,8 @@ const char* const kTitle[] =
          "Energy of photon secondaries at creation",                        //12
          "Energy of charged secondaries at creation: log10(Ekin)",          //13
          "Energy of photon secondaries at creation: log10(Ekin)",           //14
-         "X vertex of charged secondaries (all)",                           //15
-         "X vertex of charged secondaries (not absorbed)",                  //16
+         "Depth of origin of charged secondaries (all)",                           //15
+         "Depth of origin of charged secondaries (not absorbed)",                  //16
          "Energy of neutron secondaries at creation",                       //17
          "Energy of neutrons at creation: log10(Ekin)",                     //18
          "dummy",                                                           //19
@@ -183,10 +183,10 @@ const char* const kTitle[] =
          "Energy of e-/e+ secondaries at creation: log10(Ekin)",            //121
          "Energy of ion secondaries at creation",                           //122
          "Energy of ion secondaries at creation: log10(Ekin)",              //123
-         "X vertex of e-/e+ secondaries (all)",                             //124
-         "X vertex of e-/e+ secondaries (not absorbed)",                    //125
-         "X vertex of ion secondaries (all)",                               //126
-         "X vertex of ion secondaries (not absorbed)"                       //127
+         "Depth of origin of e-/e+ secondaries (all)",                             //124
+         "Depth of origin of e-/e+ secondaries (not absorbed)",                    //125
+         "Depth of origin of ion secondaries (all)",                               //126
+         "Depth of origin of ion secondaries (not absorbed)"                       //127
         };
 
 const StrataH1Axis kAxis[] = {

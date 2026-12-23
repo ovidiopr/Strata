@@ -89,12 +89,13 @@ public:
         }
     };
 
-    void CountStepsCharg(G4int nSteps) {
+    // As G4double: the square of a G4int overflows above 46340 steps
+    void CountStepsCharg(G4double nSteps) {
         fNbStepsCharged += nSteps;
         fNbStepsCharged2 += nSteps*nSteps;
     };
 
-    void CountStepsNeutr(G4int nSteps) {
+    void CountStepsNeutr(G4double nSteps) {
         fNbStepsNeutral += nSteps;
         fNbStepsNeutral2 += nSteps*nSteps;
     };
@@ -130,8 +131,8 @@ public:
         fVoxelEdep[n] += e;
     }
 
-    void AddPrimaryStep() {
-        ++fNbPrimarySteps;
+    void CountPrimarySteps(G4double nSteps) {
+        fNbPrimarySteps += nSteps;
     }
 
     G4double ComputeMscHighland();
@@ -155,8 +156,10 @@ private:
     G4double fMscProjecTheta, fMscProjecTheta2;
     G4double fMscThetaCentral;
 
-    G4int fNbGamma, fNbElect, fNbPosit;
-    G4int fNbPrimarySteps, fRange;
+    // Sums over all events, which can pass the two thousand million of a G4int
+    G4double fNbGamma, fNbElect, fNbPosit;
+    G4double fNbPrimarySteps;
+    G4int fRange;
     G4int fTransmit[2], fReflect[2];
     G4int fMscEntryCentral;
 

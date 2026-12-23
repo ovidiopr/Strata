@@ -205,17 +205,14 @@ void TrackingAction::PostUserTrackingAction(const G4Track* aTrack) {
         }
     }
 
-    // X-vertex of charged secondaries, and of the e-/e+ and ions among them
-    if ((aTrack->GetParentID() == 1) && charged && energy > 0.0) {
-        const G4double xVertex = (aTrack->GetVertexPosition()).x();
-        analysisManager->FillH1(15, xVertex);
-        if (notabsor) analysisManager->FillH1(16, xVertex);
-        G4int id = electron ? kStrataH1ElectronVertex
-                            : (ion ? kStrataH1IonVertex : 0);
-        if (id > 0) {
-            analysisManager->FillH1(id, xVertex);
-            if (notabsor) analysisManager->FillH1(id + 1, xVertex);
-        }
+    // Depth where the charged secondaries of the primary that leave the target
+    // were created, and the e-/e+ and ions among them.  StackingAction fills
+    // the same for all of them
+    if (aTrack->GetParentID() == 1 && charged && notabsor) {
+        const G4double depth = aTrack->GetVertexPosition().x() + 0.5*fDetector->GetMultiLayerSizeX();
+        analysisManager->FillH1(16, depth);
+        const G4int id = electron ? kStrataH1ElectronVertex : (ion ? kStrataH1IonVertex : 0);
+        if (id > 0) analysisManager->FillH1(id + 1, depth);
     }
 }
 

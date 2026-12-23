@@ -80,6 +80,7 @@ From the CMake build folder:
 ```sh
 ./strata_smoke 300 2
 ./strata_restart_check
+./strata_scoring_check
 ./strata_rbs_check
 ./strata_dpa_check
 ./strata_channeling_check

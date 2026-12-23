@@ -40,7 +40,7 @@ struct StrataRunStats {
     double beamEnergy;             ///< kinetic energy of the primary
     double targetThickness;        ///< total thickness of the multilayer
     int    layers;                 ///< number of layers
-    double meanDensity;            ///< sum of the layer densities
+    double meanDensity;            ///< over the thickness of the target
 
     double edep, edepRms;          ///< energy deposited per event
     double niel, nielRms;          ///< non-ionizing energy deposited per event
@@ -63,7 +63,7 @@ struct StrataRunStats {
     double leakSecondary, leakSecondaryRms;
 
     double meanDEdx;               ///< from the simulation
-    double stoppingPower;          ///< meanDEdx scaled by the mean density
+    double stoppingPower;          ///< meanDEdx over the mean density
     double dedxRestricted;         ///< from the G4EmCalculator tables
     double dedxFull;
     double stopPowerRestricted;

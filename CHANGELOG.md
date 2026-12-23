@@ -84,6 +84,23 @@ Changes
   the geometry is. They were not there and had a dose of NaN.
 * **Your own macro comes first.** `Strata name.mac` ran the installed example
   of that name even with a `name.mac` in the current directory.
+* **Track lengths and steps** in the summary count every step in the target.
+  Steps that deposit no energy were left out, so photons and neutrons showed
+  a small fraction of their path (0.4 mm for 1 MeV photons in 1 cm of water),
+  and steps in the gas around the target were counted.
+* **Depth of origin of the secondaries.** Histograms 15 and 124 and 126
+  ("all") count every charged secondary of the projectile; those that stopped
+  were missing, so they equalled 16, 125 and 127. All six measure depth from
+  the entrance face, like 1 and 2, and not from the centre of the target. They
+  also work with `/strata/stack/killSecondaries`.
+* **Summary of a multilayer.** The dE/dx, stopping power and density from
+  the tables are averaged over the thickness; they were added layer by layer
+  (1 µm of Si written as four layers gave four times its dE/dx). The Highland
+  angle adds the radiation lengths of all layers instead of using the first
+  one's.
+* **Long runs.** The error of the number of steps was wrong above 46340 steps
+  per event, and the counts of steps and secondaries could overflow. The share
+  of a voxel is 0, not NaN, when nothing is deposited.
 
 ## 1.3.0 (2026-12-17)
 

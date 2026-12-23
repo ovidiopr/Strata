@@ -177,7 +177,7 @@ void Run::EndOfRun() {
     else rmsEniel = 0.;
 
     // Compute projected range and straggling
-    G4double nstep = G4double(fNbPrimarySteps)/G4double(TotNbofEvents);
+    G4double nstep = fNbPrimarySteps/TotNbofEvents;
 
     if (fRange > 0) {
         fProjRange /= fRange;
@@ -211,9 +211,9 @@ void Run::EndOfRun() {
     if (rmsStNe > 0.) rmsStNe = std::sqrt(rmsStNe/TotNbofEvents);
     else rmsStNe = 0.;
 
-    G4double Gamma = (G4double) fNbGamma/TotNbofEvents;
-    G4double Elect = (G4double) fNbElect/TotNbofEvents;
-    G4double Posit = (G4double) fNbPosit/TotNbofEvents;
+    G4double Gamma = fNbGamma/TotNbofEvents;
+    G4double Elect = fNbElect/TotNbofEvents;
+    G4double Posit = fNbPosit/TotNbofEvents;
 
     G4double transmit[2];
     transmit[0] = 100.*fTransmit[0]/TotNbofEvents;
@@ -265,14 +265,16 @@ void Run::EndOfRun() {
            << G4BestUnit(length, "Length") << " of "
            << fDetector->GetLayerNumber() << " layer(s) : " << G4endl;
 
+    // Means over the thickness of the target, at the energy of the beam
     for (G4int i = 0; i < fDetector->GetLayerNumber(); i++) {
+        const G4double share = fDetector->GetLayerThickness(i)/length;
         material = fDetector->GetLayerMaterial(i);
         density = material->GetDensity();
-        mean_density += density;
+        mean_density += share*density;
 
         if (fParticle->GetPDGCharge() != 0.) {
-            dEdxTable += emCalculator.GetDEDX(fEkin, fParticle, material);
-            dEdxFull += emCalculator.ComputeTotalDEDX(fEkin, fParticle, material);
+            dEdxTable += share*emCalculator.GetDEDX(fEkin, fParticle, material);
+            dEdxFull += share*emCalculator.ComputeTotalDEDX(fEkin, fParticle, material);
         }
 
         G4cout << "---> Layer " << i + 1 << " is "
@@ -286,7 +288,7 @@ void Run::EndOfRun() {
 
     // Stopping Power from simulation
     meandEdx = fEnergyDeposit/length;
-    stopPower = meandEdx*fDetector->GetLayerNumber()/mean_density;
+    stopPower = meandEdx/mean_density;
 
     G4cout.precision(4);
 
@@ -374,7 +376,7 @@ void Run::EndOfRun() {
         G4cout << "\n----------------------------------------------------------------------\n";
         G4cout << " Cumulated Doses : \tEdep      \tEdep/Ebeam \tDose" << G4endl;
         for (G4int j = 0; j < voxelNumber; j++) {
-            G4double Edep = fVoxelEdep[j], ratio = 100*Edep/fEnergyDeposit/TotNbofEvents;
+            G4double Edep = fVoxelEdep[j], ratio = (fEnergyDeposit > 0.) ? 100*Edep/fEnergyDeposit/TotNbofEvents : 0.;
             G4double voxelMass = fDetector->GetVoxelMass(j);
             G4double Dose = (voxelMass > 0.) ? Edep/voxelMass : 0.;
 
@@ -463,8 +465,10 @@ G4double Run::ComputeMscHighland() {
     //projected angular distribution.
     //Eur. Phys. Jour. C15 (2000) page 166, formule 23.9
 
-    G4double t = (fDetector->GetMultiLayerSizeX())
-                 /(fDetector->GetLayerMaterial(0)->GetRadlen());
+    // The thickness in radiation lengths, summed over the layers
+    G4double t = 0.;
+    for (G4int i = 0; i < fDetector->GetLayerNumber(); ++i)
+        t += fDetector->GetLayerThickness(i)/fDetector->GetLayerMaterial(i)->GetRadlen();
     if (t < DBL_MIN) return 0.;
 
     G4double T = fEkin;

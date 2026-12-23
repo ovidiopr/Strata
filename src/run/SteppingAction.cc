@@ -115,6 +115,23 @@ void SteppingAction::UserSteppingAction(const G4Step* aStep) {
     // projectile through matter it can backscatter from
     fDetector->GetRBS()->AccumulateStep(aStep);
 
+    G4StepPoint* prePoint = aStep->GetPreStepPoint();
+    G4StepPoint* postPoint = aStep->GetPostStepPoint();
+    const G4bool charged = aStep->GetTrack()->GetDefinition()->GetPDGCharge() != 0.;
+
+    // Every step in the target counts, whether it deposits energy or not.  The
+    // world is the only volume without a mother
+    if (prePoint->GetPhysicalVolume()->GetMotherLogical() != nullptr) {
+        if (charged) {
+            fEventAction->AddTrakLenCharg(aStep->GetStepLength());
+            fEventAction->CountStepsCharg();
+        } else {
+            fEventAction->AddTrakLenNeutr(aStep->GetStepLength());
+            fEventAction->CountStepsNeutr();
+        }
+        if (aStep->GetTrack()->GetTrackID() == 1) fEventAction->CountPrimaryStep();
+    }
+
     G4double Edep = aStep->GetTotalEnergyDeposit();
     if (Edep <= 0.) return;
 
@@ -126,24 +143,8 @@ void SteppingAction::UserSteppingAction(const G4Step* aStep) {
     fEventAction->AddEnergy(Edep);
     fEventAction->AddNIELEnergy(Eniel);
 
-    G4double charge = aStep->GetTrack()->GetDefinition()->GetPDGCharge();
-    if (charge != 0.) {
-        fEventAction->AddTrakLenCharg(aStep->GetStepLength());
-        fEventAction->CountStepsCharg();
-    } else {
-        fEventAction->AddTrakLenNeutr(aStep->GetStepLength());
-        fEventAction->CountStepsNeutr();
-    }
-
-    G4StepPoint* prePoint = aStep->GetPreStepPoint();
-    G4StepPoint* postPoint = aStep->GetPostStepPoint();
-
     G4int copyNb = prePoint->GetTouchableHandle()->GetCopyNumber();
     if (copyNb > 0) { run->FillVoxelEdep(copyNb - 1, Edep); }
-
-    if (aStep->GetTrack()->GetTrackID() == 1) {
-        run->AddPrimaryStep();
-    }
 
     //Bragg curve (separated in ionizing and non-ionizing fractions)
     G4double xmax = fDetector->GetMultiLayerSizeX();
@@ -152,7 +153,7 @@ void SteppingAction::UserSteppingAction(const G4Step* aStep) {
     G4double x2 = postPoint->GetPosition().x() + xmax*0.5;
     if (x1 >= 0.0 && x2 <= xmax) {
         G4double x = x1 + G4UniformRand()*(x2 - x1);
-        if (aStep->GetTrack()->GetDefinition()->GetPDGCharge() == 0.) x = x2;
+        if (!charged) x = x2;
         G4AnalysisManager* analysisManager = G4AnalysisManager::Instance();
         // The ionizing fraction of the energy deposited
         analysisManager->FillH1(1, x, Edep - Eniel);

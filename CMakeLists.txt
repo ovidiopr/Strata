@@ -175,6 +175,13 @@ if (STRATA_BUILD_SHARED)
     # there.
     add_executable(strata_restart_check api/strata_restart_check.c)
     target_link_libraries(strata_restart_check libstrata)
+
+    # The numbers of the run summary against what they have to be
+    add_executable(strata_scoring_check api/strata_scoring_check.c)
+    target_link_libraries(strata_scoring_check libstrata)
+    if(NOT WIN32)
+        target_link_libraries(strata_scoring_check m)
+    endif()
 endif ()
 
 #----------------------------------------------------------------------------

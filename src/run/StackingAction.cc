@@ -95,6 +95,14 @@ StackingAction::ClassifyNewTrack(const G4Track* aTrack) {
             analysisManager->FillH1(id, energy);
             analysisManager->FillH1(id + 1, energy);
         }
+        // Depth where the primary's own secondaries are created
+        if (aTrack->GetParentID() == 1 && detector != nullptr) {
+            const G4double depth = aTrack->GetPosition().x() + 0.5*detector->GetMultiLayerSizeX();
+            analysisManager->FillH1(15, depth);
+            const G4int vertex = StrataIsElectron(aTrack->GetDefinition()) ? kStrataH1ElectronVertex
+                               : (StrataIsIon(aTrack->GetDefinition()) ? kStrataH1IonVertex : 0);
+            if (vertex > 0) analysisManager->FillH1(vertex, depth);
+        }
         if (procID >= 51 && procID <= 65) {
             analysisManager->FillH1(68, energy);
             analysisManager->FillH1(70, energy);

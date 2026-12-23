@@ -84,7 +84,7 @@ typedef struct {
     double beamEnergy;
     double targetThickness;
     int    layers;
-    double meanDensity;          // g/cm3
+    double meanDensity;          // g/cm3, over the thickness
 
     double edep, edepRms;
     double niel, nielRms;

@@ -308,8 +308,8 @@ a range:
 | 10 | Energy deposited in the target |
 | 11, 13 | Energy of charged secondaries at creation (linear, log10) |
 | 12, 14 | Energy of photon secondaries at creation (linear, log10) |
-| 15 | x vertex of charged secondaries (all) |
-| 16 | x vertex of charged secondaries (not absorbed) |
+| 15 | Depth where the charged secondaries of the projectile are created (all) |
+| 16 | The same for those that leave the target (not absorbed) |
 | 17, 18 | Energy of neutron secondaries at creation (linear, log10) |
 | 20 to 25 | Charged particles transmitted: energy, dE/dOmega, dN/dOmega, projected angle, projected position, radius |
 | 30 to 33 | Photons transmitted: energy, dE/dOmega, dN/dOmega, projected angle |
@@ -329,8 +329,8 @@ a range:
 | 116 to 119 | Ions reflected: energy, dE/dOmega, dN/dOmega, projected angle |
 | 120, 121 | Energy of e-/e+ secondaries at creation (linear, log10) |
 | 122, 123 | Energy of ion secondaries at creation (linear, log10) |
-| 124, 125 | x vertex of e-/e+ secondaries (all, not absorbed) |
-| 126, 127 | x vertex of ion secondaries (all, not absorbed) |
+| 124, 125 | Depth of origin of the e-/e+ among them (all, not absorbed) |
+| 126, 127 | Depth of origin of the ions among them (all, not absorbed) |
 
 A particle is counted in every group it belongs to: an electron leaving
 the target is in "charged" (20 to 25) and in "e-/e+" (100 to 105), a photon
@@ -338,6 +338,11 @@ in "neutral" (90 to 93) and in "photon" (30 to 33). Charged particles that
 are neither, such as muons and pions, appear only in "charged". Before
 1.3.0, 30 to 33 and 50 to 53 counted every neutral particle except
 neutrons, and 24 and 25 counted every transmitted particle.
+
+15, 16 and 124 to 127 measure depth from the entrance face, as 1 and 2 do,
+and leave out what the secondaries create in turn. Up to 1.3.0 they measured
+from the centre of the target, and "all" left out the secondaries that
+stopped.
 
 dN/dOmega and dE/dOmega are per steradian, whatever the unit of the angle
 axis.

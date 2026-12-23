@@ -46,7 +46,7 @@ EventAction::EventAction()
           fEnergyDeposit(0.), fNIELEnergy(0.),
           fProjRange(0.),
           fTrakLenCharged(0.), fTrakLenNeutral(0.),
-          fNbStepsCharged(0), fNbStepsNeutral(0),
+          fNbStepsCharged(0), fNbStepsNeutral(0), fNbPrimarySteps(0),
           fTransmitFlag(0), fReflectFlag(0) {}
 
 //==============================================================================
@@ -60,7 +60,7 @@ void EventAction::BeginOfEventAction(const G4Event*) {
     fEnergyDeposit = 0.; fNIELEnergy = 0.;
     fProjRange = 0.;
     fTrakLenCharged = fTrakLenNeutral = 0.;
-    fNbStepsCharged = fNbStepsNeutral = 0;
+    fNbStepsCharged = fNbStepsNeutral = fNbPrimarySteps = 0;
     fTransmitFlag = fReflectFlag = 0;
 }
 
@@ -78,6 +78,7 @@ void EventAction::EndOfEventAction(const G4Event*) {
 
     run->CountStepsCharg(fNbStepsCharged);
     run->CountStepsNeutr(fNbStepsNeutral);
+    run->CountPrimarySteps(fNbPrimarySteps);
 
     run->CountTransmit(fTransmitFlag);
     run->CountReflect(fReflectFlag);

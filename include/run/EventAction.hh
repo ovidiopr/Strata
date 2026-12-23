@@ -54,6 +54,7 @@ public:
     void AddTrakLenNeutr(G4double length) { fTrakLenNeutral += length; };
     void CountStepsCharg() { fNbStepsCharged++; };
     void CountStepsNeutr() { fNbStepsNeutral++; };
+    void CountPrimaryStep() { fNbPrimarySteps++; }
     void SetTransmitFlag(G4int flag) { if (flag > fTransmitFlag) fTransmitFlag = flag; };
     void SetReflectFlag(G4int flag) { if (flag > fReflectFlag) fReflectFlag = flag; };
 
@@ -61,7 +62,7 @@ private:
     G4double fEnergyDeposit, fNIELEnergy;
     G4double fProjRange;
     G4double fTrakLenCharged, fTrakLenNeutral;
-    G4int fNbStepsCharged, fNbStepsNeutral;
+    G4int fNbStepsCharged, fNbStepsNeutral, fNbPrimarySteps;
     G4int fTransmitFlag, fReflectFlag;
 };
 
