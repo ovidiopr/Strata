@@ -42,6 +42,9 @@ Changes
   window does not offer are converted: `megavolt/m` was shown as kV/m, a field
   a thousand times too weak. The beam size in 15 example configurations is
   nanometres now, as in their macros.
+* **PIXE and Auger electrons in exported macros.** Their switches came after
+  `/run/initialize`, where they do nothing, so an exported macro and the
+  viewer ran without them.
 
 ## 1.3.0 (2026-12-17)
 

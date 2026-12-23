@@ -780,6 +780,20 @@ begin
     finally
       back.Free;
     end;
+    { The de-excitation switches only act before the physics tables are built }
+    back := TStrataConfig.Create;
+    try
+      back.EmPixe := True;
+      back.EmFluo := True;
+      back.SaveToMacro(macFile);
+      macro.LoadFromFile(macFile);
+      Check('PIXE is switched on before /run/initialize',
+        (macro.IndexOf('/process/em/pixe true') > 0)
+        and (macro.IndexOf('/process/em/pixe true') < macro.IndexOf('/run/initialize')));
+    finally
+      back.Free;
+    end;
+
     { Units: the ones the configuration does not keep are converted, and one
       left out is the one Geant4 takes }
     macro.Clear;

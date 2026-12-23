@@ -1921,6 +1921,18 @@ begin
       lines.Add('/strata/physics/addPhysics ' + OptionalPhysics[i]);
     lines.Add('');
 
+    // The physics tables are built by /run/initialize, and these are not read after it
+    if EmFluo or EmAuger or EmAugerCascade or EmPixe or EmDeexIgnoreCut then
+    begin
+      lines.Add('# --- atomic de-excitation ---');
+      if EmFluo then lines.Add('/process/em/fluo true');
+      if EmAuger then lines.Add('/process/em/auger true');
+      if EmAugerCascade then lines.Add('/process/em/augerCascade true');
+      if EmPixe then lines.Add('/process/em/pixe true');
+      if EmDeexIgnoreCut then lines.Add('/process/em/deexcitationIgnoreCut true');
+      lines.Add('');
+    end;
+
     StageCommands(lines, stPreInit);
 
     lines.Add('/run/initialize');
@@ -1953,17 +1965,6 @@ begin
                        [StrataNumToText(EFieldEx), StrataNumToText(EFieldEy),
                        StrataNumToText(EFieldEz), StrataG4UnitSpelling(EFieldUnit)]));
       lines.Add('/strata/EField/update');
-      lines.Add('');
-    end;
-
-    if EmFluo or EmAuger or EmAugerCascade or EmPixe or EmDeexIgnoreCut then
-    begin
-      lines.Add('# --- atomic de-excitation ---');
-      if EmFluo then lines.Add('/process/em/fluo true');
-      if EmAuger then lines.Add('/process/em/auger true');
-      if EmAugerCascade then lines.Add('/process/em/augerCascade true');
-      if EmPixe then lines.Add('/process/em/pixe true');
-      if EmDeexIgnoreCut then lines.Add('/process/em/deexcitationIgnoreCut true');
       lines.Add('');
     end;
 
