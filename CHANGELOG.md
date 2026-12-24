@@ -187,6 +187,51 @@ Changes
   12.4 keV, a limit of Geant4 now described in `doc/physics.md`.
 * The documentation says that two crystal layers in contact are not in
   register, and which physics lists have nuclear stopping.
+* **Energy loss and range of heavy ions, with every list.** Several errors of
+  Geant4 11.4 for ions from Li on are corrected in Strata now. **Runs with
+  ions other than p, d, t and alpha below about 2 MeV/nucleon (with
+  `standardWVI` and `standardATIMA`, at any energy) should be repeated.** For
+  He3 only the second point below matters. `doc/physics.md` says what each list
+  uses now, and `strata_ions_check` compares them all. What was wrong:
+  * `standard_opt3`, `standard_opt4`, `standardSS`, `livermore`, `penelope`,
+    `lowenergy` and the hadronic lists: losses 100 to 1000 times too high in
+    materials that share an element with another one Strata defines, such as
+    Si, SiO2, Cu or Au.
+  * `standardNR`, `srim` without a table and `local`, also for He3: losses
+    several times too high in targets with an element that has no ICRU 73 table
+    (F, Na, Mg, Cl, Cr, Mn, Co and others; so also steel), because the helium
+    data were taken for the proton's. These elements are interpolated between
+    their neighbours now.
+  * The same three lists: too little loss in thin layers. 1.2 MeV C left
+    30 keV in 50 nm of Si, not 51; `local` was worse. For ions from K on, the
+    loss was that of iron, scaled, and not from the ion's own table: 25 MeV Br
+    lost 15 % too much in SiO2.
+  * `standardWVI` and `standardATIMA`: ranges ten times too short, or ions
+    that lost all their energy at once.
+  * `standard_opt0`, `standardGS`, `standard5D` and `standardATIMA`: the energy
+    of the delta electrons was taken from the ion and lost (17 % for 12 MeV C
+    with the default cut).
+  * `standard_opt0`, `standard_opt4` and others: after a change of cut or
+    material in the same session, the next run multiplied the loss by the
+    square of the ion's charge, and the ions stopped at the surface.
+  * All but `standardNR` and `srim`: ranges too short, up to half, because the
+    last micrometre was made in one step.
+  * The lines *From formulas* of the run summary, RBS and channeling took wrong
+    stopping powers for ions above 2 MeV/nucleon.
+* **`ionGasModels` does what it says.** It ran as `standard_opt0`, except that
+  alphas lost four times too little. Ions from Li on keep the charge state of
+  the beam; helium is as in the other lists.
+* **`/strata/stack/killSecondaries 1`** added the energy of the secondaries to
+  the total only. The depth profiles, the voxels and the NIEL have it too.
+* **Energy spectra with a logarithmic axis** (dN/dE) were divided by the width
+  of the bins in decades, not in energy. Their label is right now.
+* **Range in crystal layers.** The projected range counted every stop of the
+  channeling model as the end of the ion: 3.7 µm for 2 MeV alphas in aligned
+  Si, not 8.7, and percentages over 100.
+* **Macros called from a macro.** When `/run/initialize` was in a macro called
+  with `/control/execute`, the window went on as if the engine was not ready.
+* **Importing a macro** joins lines that end in `\` or `_`, and of an electric
+  and a magnetic field keeps the last one, as the engine does.
 
 ## 1.3.0 (2026-12-17)
 

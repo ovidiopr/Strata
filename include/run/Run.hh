@@ -53,7 +53,7 @@ public:
 
 public:
 
-    void SetPrimary(G4ParticleDefinition* particle, G4double energy);
+    void SetPrimary(G4ParticleDefinition* particle, G4double energy, G4double charge);
 
     void AddEnergy(G4double edep) {
         fEnergyDeposit += edep;
@@ -148,6 +148,7 @@ private:
     DetectorConstruction* fDetector;
     G4ParticleDefinition* fParticle;
     G4double fEkin;
+    G4double fCharge = 0.;    // state of the beam, in units of e
 
     G4double fEnergyDeposit, fEnergyDeposit2;
     G4double fNIELEnergy, fNIELEnergy2;

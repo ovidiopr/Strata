@@ -57,7 +57,7 @@
 #include "G4hPairProduction.hh"
 
 #include "G4ionIonisation.hh"
-#include "G4IonParametrisedLossModel.hh"
+#include "physics/IonEnergyLoss.hh"
 #include "G4NuclearStopping.hh"
 
 #include "G4EmParameters.hh"
@@ -166,8 +166,7 @@ void PhysListEmStandard::ConstructProcess() {
 
             ph->RegisterProcess(new G4hMultipleScattering(), particle);
             auto* ionIoni = new G4ionIonisation();
-            ionIoni->SetEmModel(new G4IonParametrisedLossModel());
-            ionIoni->SetStepFunction(0.1, 1*um);
+            ionIoni->SetEmModel(new StrataIonParametrisedLossModel());
             ph->RegisterProcess(ionIoni, particle);
             ph->RegisterProcess(new G4NuclearStopping(), particle);
 

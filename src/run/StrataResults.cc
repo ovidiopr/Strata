@@ -82,7 +82,7 @@ int StrataResultStore::ReadH1(int id, double* centres, double* heights,
 
     int nbins = 0;
     long events = 0;
-    double width = 0;
+    const std::vector<double>* widths = nullptr;
     int norm = 0;
     for (const StrataLiveH1& one : found->second) {
         if (one.heights.empty()) continue;
@@ -97,7 +97,7 @@ int StrataResultStore::ReadH1(int id, double* centres, double* heights,
                 if (errors != nullptr) errors[i] = 0.0;
             }
             nbins = n;
-            width = one.width;
+            widths = &one.widths;
             norm = one.norm;
         }
         for (int i = 0; i < std::min(n, nbins); ++i) {
@@ -116,14 +116,11 @@ int StrataResultStore::ReadH1(int id, double* centres, double* heights,
 
     // The division end of run does, over the events that are actually in the
     // sum above
-    double scale = 1.0;
-    if (events > 0) {
-        if (norm == kH1PerEvent) scale = 1.0/static_cast<double>(events);
-        else if (norm == kH1PerEventPerWidth && width > 0)
-            scale = 1.0/(static_cast<double>(events)*width);
-    }
-    if (scale != 1.0)
+    if (events > 0 && norm != kH1Raw)
         for (int i = 0; i < nbins; ++i) {
+            double scale = 1.0/static_cast<double>(events);
+            if (norm == kH1PerEventPerWidth && i < static_cast<int>(widths->size()) && (*widths)[i] > 0)
+                scale /= (*widths)[i];
             heights[i] *= scale;
             if (errors != nullptr) errors[i] *= scale;
         }

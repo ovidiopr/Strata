@@ -137,7 +137,7 @@ void PhysListEmStandardSRIM::ConstructProcess() {
             ph->RegisterProcess(StrataIonMsc::Make(particle, fScatteringLimit), particle);
 
             // Loaded ion tables first, ICRU73 otherwise; step from the ion's own range
-            G4ionIonisation* ionIoni = new StrataIonIonisation(0.1, 1*um);
+            G4ionIonisation* ionIoni = new StrataIonIonisation(0.1, 10*nm);
             ionIoni->SetEmModel(new SRIMIonParametrisedLossModel());
             ph->RegisterProcess(ionIoni, particle);
 
@@ -149,7 +149,9 @@ void PhysListEmStandardSRIM::ConstructProcess() {
 
             // Two models, low energy first
             G4ionIonisation* ionIoni = new G4ionIonisation();
-            ionIoni->SetEmModel(new SRIMBraggIonModel());
+            // Geant4's helium model is for alphas only
+            if (particleName == "alpha") ionIoni->SetEmModel(new SRIMBraggIonModel());
+            else ionIoni->SetEmModel(new SRIMBraggModel());
             ionIoni->SetEmModel(new SRIMBetheBlochModel());
             ph->RegisterProcess(ionIoni, particle);
 

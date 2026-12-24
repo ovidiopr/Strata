@@ -405,6 +405,64 @@ G4bool StrataH1IsLogX(G4int id) {
     return am->GetH1XAxisTitle(id).find("log10(") != std::string::npos;
 }
 
+namespace {
+
+// The function of the axis goes in front of its unit: " log10( [keV])"
+G4double FromAxis(const G4String& axisTitle, G4double t) {
+    if (axisTitle.find("log10(") != std::string::npos) return std::pow(10., t);
+    if (axisTitle.find("log(") != std::string::npos) return std::exp(t);
+    if (axisTitle.find("exp(") != std::string::npos) return (t > 0.) ? std::log(t) : 0.;
+    return t;
+}
+
+G4double ToAxis(const G4String& axisTitle, G4double x) {
+    if (axisTitle.find("log10(") != std::string::npos) return std::log10(x);
+    if (axisTitle.find("log(") != std::string::npos) return std::log(x);
+    if (axisTitle.find("exp(") != std::string::npos) return std::exp(x);
+    return x;
+}
+
+}  // namespace
+
+std::vector<G4double> StrataH1Widths(G4int id) {
+    auto* am = G4AnalysisManager::Instance();
+    auto* h = am->GetH1(id, false);
+    if (h == nullptr) return {};
+    const G4String title = am->GetH1XAxisTitle(id);
+    std::vector<G4double> widths(h->axis().bins());
+    for (std::size_t i = 0; i < widths.size(); ++i)
+        widths[i] = FromAxis(title, h->axis().bin_upper_edge(static_cast<G4int>(i)))
+                  - FromAxis(title, h->axis().bin_lower_edge(static_cast<G4int>(i)));
+    return widths;
+}
+
+G4double StrataH1WidthAt(G4int id, G4double x) {
+    auto* am = G4AnalysisManager::Instance();
+    const G4double unit = am->GetH1Unit(id);
+    auto* h = am->GetH1(id, false);
+    if (h == nullptr) return am->GetH1Width(id)*unit;
+    const G4String title = am->GetH1XAxisTitle(id);
+    const auto& axis = h->axis();
+    if (axis.is_fixed_binning() && ToAxis(title, 2.) == 2.) return am->GetH1Width(id)*unit;
+    // Outside the axis the nearest bin
+    const G4int bin = std::min(std::max(axis.coord_to_index(ToAxis(title, x/unit)), 0),
+                               static_cast<G4int>(axis.bins()) - 1);
+    return (FromAxis(title, axis.bin_upper_edge(bin)) - FromAxis(title, axis.bin_lower_edge(bin)))*unit;
+}
+
+void StrataH1DivideByWidth(G4int id) {
+    auto* h = G4AnalysisManager::Instance()->GetH1(id, false);
+    if (h == nullptr) return;
+    const std::vector<G4double> widths = StrataH1Widths(id);
+    for (std::size_t i = 0; i < widths.size(); ++i) {
+        if (widths[i] <= 0.) continue;
+        const std::size_t k = i + 1;     // the first is the underflow
+        const G4double f = 1./widths[i];
+        h->set_bin_content(static_cast<unsigned int>(k), h->bins_entries()[k], f*h->bins_sum_w()[k],
+                           f*f*h->bins_sum_w2()[k], f*h->bins_sum_xw()[k][0], f*h->bins_sum_x2w()[k][0]);
+    }
+}
+
 G4String StrataH1YLabel(G4int id) {
     G4String label = StrataH1YLabelOf(id);
     const std::size_t at = label.find("%s");
@@ -504,7 +562,8 @@ void StrataPublishLiveH1(G4bool aForce) {
             tCopy.errors[i] = h->bin_error(static_cast<G4int>(i));
         }
         tCopy.entries = static_cast<double>(h->all_entries());
-        tCopy.width = analysisManager->GetH1Width(id);
+        tCopy.widths.clear();
+        if (StrataH1NormOf(id) == kH1PerEventPerWidth) tCopy.widths = StrataH1Widths(id);
         tCopy.events = tEvents;
         tCopy.norm = static_cast<int>(StrataH1NormOf(id));
         StrataResultStore::Instance().PublishH1(tSlot, id, tCopy);

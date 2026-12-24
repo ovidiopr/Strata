@@ -35,8 +35,11 @@
 
 #include "G4UserStackingAction.hh"
 #include "globals.hh"
+#include "external/G4LindhardPartition.hh"
 
+class DetectorConstruction;
 class EventAction;
+class Run;
 class StackingMessenger;
 
 //==============================================================================
@@ -50,7 +53,10 @@ public:
     virtual G4ClassificationOfNewTrack ClassifyNewTrack(const G4Track*);
 
 private:
+    void RecordHere(const G4Track* aTrack, Run* aRun, const DetectorConstruction* aDetector);
+
     EventAction* fEventAction;
+    G4LindhardRobinsonPartition fPartition;
 
     // 0 means keep every secondary.  It has to start at a defined value:
     // ClassifyNewTrack reads it for every secondary of every event, and

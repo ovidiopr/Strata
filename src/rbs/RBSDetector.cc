@@ -16,9 +16,9 @@
 #include "rbs/RBSMessenger.hh"
 #include "run/StrataPaths.hh"
 #include "run/StrataResults.hh"
+#include "physics/IonEnergyLoss.hh"
 
 #include "G4AnalysisManager.hh"
-#include "G4EmCalculator.hh"
 #include "G4Element.hh"
 #include "G4Isotope.hh"
 #include "G4Material.hh"
@@ -167,12 +167,6 @@ struct StoppingTable {
     std::vector<G4double> dedx;
 };
 G4ThreadLocal std::vector<StoppingTable>* tTables = nullptr;
-G4ThreadLocal G4EmCalculator* tCalc = nullptr;
-
-G4EmCalculator& Calculator() {
-    if (tCalc == nullptr) tCalc = new G4EmCalculator();
-    return *tCalc;
-}
 
 /// Drops this thread's tables, as physics or materials may have changed
 void ClearStoppingTables() {
@@ -190,7 +184,7 @@ const StoppingTable& Table(const G4ParticleDefinition* aProjectile, const G4Mate
     t.dedx.resize(n);
     for (G4int i = 0; i < n; ++i) {
         const G4double e = kTableEmin*std::pow(10., G4double(i)/kTablePerDecade);
-        t.dedx[i] = Calculator().ComputeTotalDEDX(e, aProjectile, aMaterial);
+        t.dedx[i] = StrataTotalDEDX(e, aProjectile, aMaterial);
     }
     tTables->push_back(std::move(t));
     return tTables->back();
@@ -200,7 +194,7 @@ const StoppingTable& Table(const G4ParticleDefinition* aProjectile, const G4Mate
 G4double TotalDEDX(G4double aEnergy, const G4ParticleDefinition* aProjectile,
                    const G4Material* aMaterial) {
     if (aEnergy < kTableEmin || aEnergy >= kTableEmax)
-        return Calculator().ComputeTotalDEDX(aEnergy, aProjectile, aMaterial);
+        return StrataTotalDEDX(aEnergy, aProjectile, aMaterial);
     const StoppingTable& t = Table(aProjectile, aMaterial);
     const G4double u = kTablePerDecade*std::log10(aEnergy/kTableEmin);
     const std::size_t i = std::min(std::size_t(u), t.dedx.size() - 2);
@@ -403,7 +397,6 @@ void RBSDetector::PublishPartials(G4int aSlot, long aEvents) const {
     StrataLiveH1 copy;
     copy.centres.resize(bins);
     for (std::size_t i = 0; i < bins; ++i) copy.centres[i] = h->axis().bin_center(G4int(i));
-    copy.width = am->GetH1Width(kStrataH1RBS);
     copy.events = aEvents;
     copy.norm = static_cast<int>(StrataH1NormOf(kStrataH1RBS));
 

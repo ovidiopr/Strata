@@ -50,7 +50,7 @@ binary-collision picture of TRIM, inside Geant4. Points to keep in mind:
 | `standardWVI`, `standardGS` | Default with WentzelVI or Goudsmit–Saunderson for e± | Electron transport studies |
 | `livermore`, `penelope`, `lowenergy` | Low-energy photon and electron models with atomic shell structure | X-rays, fluorescence, PIXE, photon attenuation |
 | `dna`, `dna_opt2`, `dna_opt4`, `dna_opt6` | Geant4-DNA track structure [10] | Nanometre-scale tracks in liquid water (G4_WATER) only |
-| `ionGasModels` | Adds effective-charge models for ions in gases | Ions in gas targets |
+| `ionGasModels` | `standard_opt0`, but ions from Li on keep the charge state given to `/gun/ion` | Ions crossing a thin gas |
 
 None of these includes the screened nuclear recoil process, so the damage
 histograms stay empty. `standard_opt0`, `standard_opt1`, `standard_opt2`,
@@ -60,9 +60,39 @@ ion along the step, without recoils.
 
 **Slow heavy ions.** With those last four, an ion that stops within one step
 can deposit more energy than it has, because the electronic and the nuclear
-losses of the step are taken separately: 10 keV F in water deposits 12.4 keV. The energy balance of the run summary shows it.
+losses of the step are taken separately: 10 keV F in water deposits 10.4 keV. The energy balance of the run summary shows it.
 A step limit well under the range avoids it (`/strata/stepMax`; 5 nm in that
 case, for a range of 20 nm), and so does `standardNR`.
+
+## Energy loss of heavy ions
+
+From lithium on, the electronic energy loss below about 2 MeV/nucleon is that
+of:
+
+* **tables** (ICRU 73 [4], as distributed with Geant4) in `standardNR`,
+  `srim` without a table of its own, `local`, `standard_opt3`,
+  `standard_opt4`, `standardSS`, `livermore`, `penelope`, `lowenergy` and the
+  lists built on `standard_opt4`. The tables go from Li to Hg; ions beyond Hg
+  follow the square of their mean charge. Compounds without a table are added
+  by Bragg's rule. Elements without one (F, Na, Mg, Cl, K, Ca, Sc, V, Cr, Mn,
+  Co, Y, Nb, Ru, Rh, Pd, I, Cs, Ba, La, Re, Ir, Hg, Bi and others) are
+  interpolated between their neighbours, stopping power per electron against
+  atomic number. Tried on the elements that do have a table, this is off by
+  5 % on average at 1 MeV/nucleon and 10 % at 0.025 MeV/nucleon, and by up to
+  40 % (gold: 80 %) in the worst case at low energy.
+* **the proton's stopping power** times the square of the effective charge in
+  `standard_opt0` to `standard_opt2`, `standardGS`, `standard5D` and
+  `standardATIMA`. It is within
+  10 % of the tables for C and 25 to 45 % above them for 25 MeV Br.
+* **ATIMA** [7] in `standardWVI`.
+
+For slow ions heavier than Ne prefer a list with the tables.
+
+Geant4 11.4 has several errors here that Strata corrects in all its lists; see
+`IonEnergyLoss` in [developers.md](developers.md). Results of the same list in
+another Geant4 application can therefore differ. The step of the ions is
+limited to 10 % of their range down to 10 nm, where Geant4 stops at 1 µm;
+`/process/eLoss/StepFunctionIons` after the list changes it.
 
 ## Hadronic physics
 

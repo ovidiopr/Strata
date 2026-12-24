@@ -76,9 +76,9 @@ Three differences remain, all of them in the numerics rather than the physics:
 
 ### 2.2 Electronic stopping: where you have to act
 
-Geant4's low-energy ion stopping comes from `G4BraggModel`,
-`G4BraggIonModel` and `G4IonParametrisedLossModel`, built on ICRU49, ICRU73
-and ASTAR with a Brandt–Kitagawa effective charge. That is the same lineage as
+Low-energy ion stopping comes from Geant4's `G4BraggModel`,
+`G4BraggIonModel` (alphas) and `G4IonParametrisedLossModel`, built on ICRU49,
+ICRU73 and ASTAR with a Brandt–Kitagawa effective charge. That is the same lineage as
 ZBL (Ziegler contributed to those compilations) but it is not the same fit.
 
 To use SRIM's numbers instead:

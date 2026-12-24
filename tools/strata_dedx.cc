@@ -33,6 +33,7 @@
 #include "ToolArguments.hh"
 
 #include "geometry/DetectorConstruction.hh"
+#include "physics/IonEnergyLoss.hh"
 #include "physics/PhysicsList.hh"
 #include "physics/srim/SRIMStoppingData.hh"
 
@@ -206,7 +207,7 @@ int main(int argc, char** argv) {
         OUT("# dedx_unit keV/um\n");
         OUT("# %-14s %-16s %-16s\n", "energy", "electronic", "nuclear");
         for (const G4double e : energies) {
-            const G4double se = calc.ComputeElectronicDEDX(e, particle, material);
+            const G4double se = StrataElectronicDEDX(e, particle, material);
             const G4double sn = calc.ComputeNuclearDEDX(e, particle, material);
             OUT("  %-14.6g %-16.8g %-16.8g\n",
                 e/keV, se/(keV/um), sn/(keV/um));
@@ -239,7 +240,7 @@ int main(int argc, char** argv) {
     for (const G4double e : energies) {
         if (!table->InRange(e)) continue;      // clamped region is not a test
         const G4double fromTable = table->ElectronicDEDX(e);
-        const G4double fromG4 = calc.ComputeElectronicDEDX(e, particle, material);
+        const G4double fromG4 = StrataElectronicDEDX(e, particle, material);
         if (fromTable <= 0.) continue;
         const G4double rel = std::fabs(fromG4 - fromTable)/fromTable;
         if (rel > worst) { worst = rel; worstAt = e; }

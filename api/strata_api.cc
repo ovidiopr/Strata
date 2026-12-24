@@ -34,6 +34,7 @@
 #include "G4Material.hh"
 #include "G4Element.hh"
 #include "G4Version.hh"
+#include "G4StateManager.hh"
 #include "G4SystemOfUnits.hh"
 #include "analysis/HistoManager.hh"
 #include "analysis/KeptHistograms.hh"
@@ -396,6 +397,10 @@ int ApplyOnEngine(StrataSession* s, const std::string& command) {
     // Caught here, so that whoever waits for the command hears of it
     G4int rc = fCommandSucceeded;
     if (!s->Guarded([&] { rc = ui->ApplyCommand(command); })) return STRATA_ERR_INTERNAL;
+    // A macro can initialise too
+    int idle = STRATA_STATE_IDLE;
+    if (G4StateManager::GetStateManager()->GetCurrentState() == G4State_Idle)
+        s->state.compare_exchange_strong(idle, STRATA_STATE_INITIALISED);
     if (rc == fCommandSucceeded) return STRATA_OK;
 
     std::string text = command + ": " + RefusalText(rc);

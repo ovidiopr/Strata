@@ -69,7 +69,7 @@ TrackingAction::~TrackingAction() = default;
 
 void TrackingAction::PreUserTrackingAction(const G4Track* aTrack) {
     // Some initialisations
-    if (aTrack->GetTrackID() == 1) {
+    if (aTrack->GetTrackID() == 1 && aTrack->GetCurrentStepNumber() == 0) {
         fXstartAbs = -fDetector->GetMultiLayerSizeX()/2.;
         fXendAbs = fDetector->GetMultiLayerSizeX()/2.;
         fPrimaryCharge = aTrack->GetDefinition()->GetPDGCharge();
@@ -85,6 +85,10 @@ void TrackingAction::PreUserTrackingAction(const G4Track* aTrack) {
 //==============================================================================
 
 void TrackingAction::PostUserTrackingAction(const G4Track* aTrack) {
+    // Set aside, not finished: channeling does so at every step in a crystal
+    const G4TrackStatus status = aTrack->GetTrackStatus();
+    if (status == fSuspend || status == fSuspendAndWait) return;
+
     G4AnalysisManager* analysisManager = G4AnalysisManager::Instance();
 
     Run* run = static_cast<Run*>(
@@ -176,14 +180,14 @@ void TrackingAction::PostUserTrackingAction(const G4Track* aTrack) {
     const G4double theta = std::acos(direction.x());
     for (G4int b = 0; b < nBlocks; ++b) {
         if (theta <= 0.0) break;
-        // Space angle at exit, dN/dOmega: the width in radians is width*unit, per steradian in any unit
+        // Space angle at exit, dN/dOmega: the width is in radians, so per steradian in any unit
         G4int id = blocks[b] + 2;
-        G4double dteta = analysisManager->GetH1Width(id)*analysisManager->GetH1Unit(id);
+        G4double dteta = StrataH1WidthAt(id, theta);
         analysisManager->FillH1(id, theta, 1./(twopi*std::sin(theta)*dteta));
 
         // Energy fluence at exit : dE(MeV)/dOmega
         id = blocks[b] + 1;
-        dteta = analysisManager->GetH1Width(id)*analysisManager->GetH1Unit(id);
+        dteta = StrataH1WidthAt(id, theta);
         G4double weight = 1./(twopi*std::sin(theta)*dteta);
         weight *= (energy/MeV);
         analysisManager->FillH1(id, theta, weight);

@@ -44,6 +44,8 @@
 #include "G4Neutron.hh"
 #include "G4EmSecondaryParticleType.hh"
 
+#include <algorithm>
+
 //==============================================================================
 
 StackingAction::StackingAction(EventAction* EA)
@@ -55,6 +57,39 @@ StackingAction::StackingAction(EventAction* EA)
 
 StackingAction::~StackingAction() {
     delete fStackMessenger;
+}
+
+//==============================================================================
+
+// All the energy of the secondary stays where it is born
+void StackingAction::RecordHere(const G4Track* aTrack, Run* aRun, const DetectorConstruction* aDetector) {
+    const G4ThreeVector& where = aTrack->GetPosition();
+    const G4double depth = where.x() + 0.5*aDetector->GetMultiLayerSizeX();
+    G4Material* material = aDetector->GetDamage()->MaterialAtDepth(depth);
+    if (material == nullptr) return;
+
+    const G4ParticleDefinition* particle = aTrack->GetDefinition();
+    const G4double energy = aTrack->GetKineticEnergy();
+    G4double niel = 0.;
+    if (StrataIsIon(particle))
+        niel = energy*fPartition.PartitionNIEL(std::max(1, particle->GetAtomicNumber()),
+                                               std::max(1, particle->GetAtomicMass()), material, energy);
+
+    fEventAction->AddEnergy(energy);
+    fEventAction->AddNIELEnergy(niel);
+    G4AnalysisManager* analysisManager = G4AnalysisManager::Instance();
+    analysisManager->FillH1(1, depth, energy - niel);
+    analysisManager->FillH1(2, depth, niel);
+
+    for (G4int j = 0; j < aDetector->GetVoxelNumber(); ++j) {
+        if (aDetector->GetLogicalVoxel(j) == nullptr) continue;
+        if (where.x() >= aDetector->GetVoxelXmin(j) && where.x() <= aDetector->GetVoxelXmax(j)
+            && where.y() >= aDetector->GetVoxelYmin(j) && where.y() <= aDetector->GetVoxelYmax(j)
+            && where.z() >= aDetector->GetVoxelZmin(j) && where.z() <= aDetector->GetVoxelZmax(j)) {
+            aRun->FillVoxelEdep(j, energy);
+            break;
+        }
+    }
 }
 
 //==============================================================================
@@ -139,9 +174,7 @@ StackingAction::ClassifyNewTrack(const G4Track* aTrack) {
     //stack or delete secondaries
     G4ClassificationOfNewTrack status = fUrgent;
     if (0 < fKillSecondary) {
-        if (fKillSecondary == 1) {
-            fEventAction->AddEnergy(energy);
-        }
+        if (fKillSecondary == 1 && detector != nullptr) RecordHere(aTrack, run, detector);
         status = fKill;
     }
 

@@ -55,7 +55,6 @@
 #include "G4eCoulombScatteringModel.hh"
 #include "G4WentzelVIModel.hh"
 #include "G4UrbanMscModel.hh"
-#include "G4BraggIonModel.hh"
 
 #include "G4MuPairProductionModel.hh"
 
@@ -72,7 +71,7 @@
 
 #include "G4hIonisation.hh"
 #include "G4ionIonisation.hh"
-#include "G4AtimaEnergyLossModel.hh"
+#include "physics/IonEnergyLoss.hh"
 #include "G4AtimaFluctuations.hh"
 // Geant4 11 migration: G4eplusTo2GammaOKVIModel was superseded by
 // G4eplusTo2or3GammaModel, which treats 2-gamma and 3-gamma annihilation
@@ -271,8 +270,8 @@ void PhysListEm19DStandard::ConstructProcess() {
         } else if (particleName == "GenericIon") {
 
             auto* ionIoni = new G4ionIonisation();
-            ionIoni->SetEmModel(new G4BraggIonModel(), 0);
-            ionIoni->SetEmModel(new G4AtimaEnergyLossModel(), 1);
+            ionIoni->SetEmModel(new StrataBraggModel(), 0);
+            ionIoni->SetEmModel(new StrataAtimaEnergyLossModel(), 1);
             ionIoni->SetFluctModel(new G4AtimaFluctuations());
 
             ph->RegisterProcess(hmsc, particle);

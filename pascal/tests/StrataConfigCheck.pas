@@ -663,6 +663,46 @@ begin
       back.Free;
     end;
 
+    { --- a command can go on in the next line --- }
+    macro.Clear;
+    macro.Add('/strata/geometry/layerNumber \');
+    macro.Add('  2   # two of them');
+    macro.Add('/strata/geometry/layerThickness _');
+    macro.Add('1 \   # the second');
+    macro.Add('300 nm');
+    macro.SaveToFile(macFile);
+    back := TStrataConfig.Create;
+    try
+      back.LoadFromMacro(macFile, nil);
+      Check('a continued command is read whole', Length(back.Layers) = 2);
+      if Length(back.Layers) = 2 then
+        CheckNum('and one over three lines', 300, back.Layers[1].Thickness);
+    finally
+      back.Free;
+    end;
+
+    { --- the engine has one field, the last one given --- }
+    macro.Clear;
+    macro.Add('/strata/BField/setValue 0 0 1 tesla');
+    macro.Add('/strata/EField/setValue 5 0 0 megavolt/m');
+    macro.SaveToFile(macFile);
+    back := TStrataConfig.Create;
+    try
+      back.LoadFromMacro(macFile, nil);
+      Check('an electric field after a magnetic one replaces it', back.EFieldOn and not back.FieldOn);
+      macro.Add('/strata/BField/setValue 0 0 0 tesla');
+      macro.Add('/strata/BField/update');
+      macro.SaveToFile(macFile);
+      back.LoadFromMacro(macFile, nil);
+      Check('no magnetic field leaves the electric one', back.EFieldOn and not back.FieldOn);
+      macro.Add('/strata/BField/setValue 0 0 2 tesla');
+      macro.SaveToFile(macFile);
+      back.LoadFromMacro(macFile, nil);
+      Check('a magnetic one after it replaces it', back.FieldOn and not back.EFieldOn);
+    finally
+      back.Free;
+    end;
+
     { --- a macro without a list runs with the engine's own --- }
     macro.Clear;
     macro.Add('/run/initialize');

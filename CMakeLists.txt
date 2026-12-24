@@ -182,8 +182,12 @@ if (STRATA_BUILD_SHARED)
     # The numbers of the run summary against what they have to be
     add_executable(strata_scoring_check api/strata_scoring_check.c)
     target_link_libraries(strata_scoring_check libstrata)
+    # The energy loss of heavy ions, the same with every physics list
+    add_executable(strata_ions_check api/strata_ions_check.c)
+    target_link_libraries(strata_ions_check libstrata)
     if(NOT WIN32)
         target_link_libraries(strata_scoring_check m)
+        target_link_libraries(strata_ions_check m)
     endif()
 endif ()
 

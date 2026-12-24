@@ -64,8 +64,6 @@ public:
 
 private:
 
-    void AddIonGasModels();
-
     G4bool fRadDecIsRegistered;
     G4bool fIBCIsRegistered;
     G4bool fExPhyIsRegistered;

@@ -167,7 +167,7 @@ void RunAction::BeginOfRunAction(const G4Run* aRun) {
         G4ParticleDefinition* particle
                 = fPrimary->GetParticleGun()->GetParticleDefinition();
         G4double energy = fPrimary->GetParticleGun()->GetParticleEnergy();
-        fRun->SetPrimary(particle, energy);
+        fRun->SetPrimary(particle, energy, fPrimary->GetParticleGun()->GetParticleCharge()/eplus);
     }
 
     // Histograms.  The master keeps the merged contents of the previous run

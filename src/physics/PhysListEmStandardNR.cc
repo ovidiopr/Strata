@@ -68,7 +68,7 @@
 
 #include "G4hIonisation.hh"
 #include "G4ionIonisation.hh"
-#include "G4IonParametrisedLossModel.hh"
+#include "physics/IonEnergyLoss.hh"
 
 #include "external/G4ScreenedNuclearRecoil.hh"
 #include "physics/StrataIonMsc.hh"
@@ -196,7 +196,7 @@ void PhysListEmStandardNR::ConstructProcess()
             ph->RegisterProcess(StrataIonMsc::Make(particle, energyLimit), particle);
 
             G4ionIonisation* ionIoni = new G4ionIonisation();
-            ionIoni->SetEmModel(new G4IonParametrisedLossModel());
+            ionIoni->SetEmModel(new StrataIonParametrisedLossModel());
             ph->RegisterProcess(ionIoni, particle);
 
             ph->RegisterProcess(nucr, particle);

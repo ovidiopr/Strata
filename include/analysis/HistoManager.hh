@@ -143,6 +143,12 @@ G4String StrataH1YLabel(G4int id);
 /// for.  Only meaningful once the histogram exists.
 G4bool StrataH1IsLogX(G4int id);
 
+/// Width of every bin, in the unit of the x axis, also with a logarithmic one
+std::vector<G4double> StrataH1Widths(G4int id);
+/// Width of the bin that holds x, both in Geant4's internal units
+G4double StrataH1WidthAt(G4int id, G4double x);
+void StrataH1DivideByWidth(G4int id);
+
 /// What Geant4 calls the x unit of one histogram, e.g. "um".  Empty for a
 /// dimensionless axis; a histogram booked without a unit reads as Geant4's
 /// internal one, "mm" or "MeV".

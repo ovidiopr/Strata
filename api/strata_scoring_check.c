@@ -108,7 +108,7 @@ int main(void) {
     const char* const setup[] = {
         "/analysis/h1/set 11 100 0 1 MeV", "/analysis/h1/set 15 100 0 1 um", "/analysis/h1/set 16 100 0 1 um",
         "/analysis/h1/set 124 100 0 1 um", "/analysis/h1/set 125 100 0 1 um"};
-    const char* const thick[] = {"70 nm", "500 nm", "1300 nm", "2000 nm"};
+    const char* thick[] = {"70 nm", "500 nm", "1300 nm", "2000 nm"};
     char line[160];
     const char* data = getenv("STRATA_DATA");
     StrataSession* s;
@@ -201,6 +201,55 @@ int main(void) {
         all = Sum(s, 61);
         if (i == 0) check(all == 0., "no fluorescence by default", all, 0.);
         else check(near(all, 0.011, 0.3), "Cu lines per 20 keV photon with it", all, 0.011);
+        strata_destroy(s);
+    }
+
+    /* Secondaries that stay where they are born are in the profile too */
+    s = Open("1 mm", 1, one, silicon);
+    apply(s, "/analysis/h1/set 1 100 0 1 um");
+    apply(s, "/analysis/h1/set 2 100 0 1 um");
+    apply(s, "/strata/stack/killSecondaries 1");
+    b = Beam(s, "proton", "2 MeV", 1000);
+    all = (Sum(s, 1) + Sum(s, 2))/100.;
+    check(near(all, b.edep, 2e-3), "energy in the depth profile with recorded secondaries (MeV)", all, b.edep);
+    strata_destroy(s);
+
+    /* The area of a spectrum per energy does not depend on its axis */
+    for (i = 0; i < 2; i++) {
+        double x[100], y[100], sum = 0.;
+        int k, n;
+        s = Open("1 mm", 1, one, silicon);
+        apply(s, i == 0 ? "/analysis/h1/set 10 100 0.1 100 keV" : "/analysis/h1/set 10 100 0.1 100 keV log10");
+        b = Beam(s, "proton", "2 MeV", 1000);
+        n = strata_get_h1_data(s, 10, x, y, NULL, 100);
+        for (k = 0; k < n; k++)
+            sum += y[k]*(i == 0 ? 0.999 : pow(10., x[k] + 0.015) - pow(10., x[k] - 0.015));
+        check(near(sum, 1., 1e-3), i == 0 ? "area of dN/dE, linear axis" : "area of dN/dE, logarithmic axis", sum, 1.);
+        strata_destroy(s);
+    }
+
+    /* The channeling model hands the ion back many times: its range counts once */
+    gExtra = "/strata/geometry/crystal 0 Si 1 0 0";
+    thick[0] = "10 um";
+    s = Open("1 mm", 1, thick, silicon);
+    gExtra = NULL;
+    apply(s, "/strata/geometry/crystalOrientation 0 7 11 deg");
+    b = Beam(s, "alpha", "2 MeV", 100);
+    check(near(b.projRange, 7.6e-3, 0.15), "range of 2 MeV alphas in a tilted crystal of Si (mm)", b.projRange, 7.6e-3);
+    strata_destroy(s);
+
+    /* A macro called by another one can initialise the engine */
+    s = strata_create(2);
+    if (s != NULL) {
+        FILE* f = fopen("strata_nested_check.mac", "w");
+        if (f != NULL) {
+            fprintf(f, "/run/initialize\n");
+            fclose(f);
+        }
+        strata_execute_macro(s, "strata_nested_check.mac");
+        remove("strata_nested_check.mac");
+        check(strata_state(s) == STRATA_STATE_INITIALISED, "ready after a macro with /run/initialize",
+              strata_state(s), STRATA_STATE_INITIALISED);
         strata_destroy(s);
     }
 

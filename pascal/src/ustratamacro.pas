@@ -32,6 +32,9 @@ type
 
 function StrataParseMacro(ALines: TStrings): TStrataMacroCommands;
 
+// Joins every line ending in '\' or '_' with the next one
+procedure StrataJoinContinued(ALines: TStrings);
+
 implementation
 
 // Cuts the command at the first word that starts with '#', outside quotes
@@ -83,6 +86,27 @@ begin
     end;
   finally
     words.Free;
+  end;
+end;
+
+procedure StrataJoinContinued(ALines: TStrings);
+var
+  i: Integer;
+  line: String;
+begin
+  for i := ALines.Count - 1 downto 0 do
+  begin
+    line := Trim(ALines[i]);
+    if (line = '') or (line[1] = '#') then Continue;
+    line := StripComment(line);
+    if (line = '') or (not (line[Length(line)] in ['\', '_'])) then Continue;
+    line := TrimRight(Copy(line, 1, Length(line) - 1));
+    if i < ALines.Count - 1 then
+    begin
+      line := TrimRight(line + ' ' + StripComment(Trim(ALines[i + 1])));
+      ALines.Delete(i + 1);
+    end;
+    ALines[i] := line;
   end;
 end;
 

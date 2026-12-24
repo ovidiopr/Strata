@@ -33,13 +33,13 @@
 #ifndef SRIMIonisationModel_h
 #define SRIMIonisationModel_h 1
 
+#include "physics/IonEnergyLoss.hh"
 #include "physics/srim/SRIMIonDEDXTable.hh"
 #include "physics/srim/SRIMStoppingData.hh"
 
 #include "G4BetheBlochModel.hh"
 #include "G4BraggIonModel.hh"
 #include "G4BraggModel.hh"
-#include "G4IonParametrisedLossModel.hh"
 #include "G4Material.hh"
 #include "G4ParticleDefinition.hh"
 
@@ -81,11 +81,11 @@ public:
 };
 
 //==============================================================================
-/// G4IonParametrisedLossModel with the loaded ion tables in front of ICRU73.
+/// StrataIonParametrisedLossModel with the loaded ion tables in front of ICRU73.
 //==============================================================================
-class SRIMIonParametrisedLossModel : public G4IonParametrisedLossModel {
+class SRIMIonParametrisedLossModel : public StrataIonParametrisedLossModel {
 public:
-    using G4IonParametrisedLossModel::G4IonParametrisedLossModel;
+    using StrataIonParametrisedLossModel::StrataIonParametrisedLossModel;
 
     void Initialise(const G4ParticleDefinition* particle,
                     const G4DataVector& cuts) override;
@@ -98,13 +98,7 @@ public:
                               G4double& eloss) override;
 
 private:
-    G4double StepLoss(const G4Material* material,
-                      const G4ParticleDefinition* particle,
-                      G4double kinEnergy, G4double cutEnergy,
-                      G4double length);
-
     G4bool fTableAdded = false;
-    G4bool fLastServed = false;
     const G4ParticleDefinition* fLastParticle = nullptr;
     const G4Material* fLastMaterial = nullptr;
 };

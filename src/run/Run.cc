@@ -35,11 +35,11 @@
 #include "source/PrimaryGeneratorAction.hh"
 #include "analysis/HistoManager.hh"
 #include "run/StrataResults.hh"
+#include "physics/IonEnergyLoss.hh"
 
 #include <cstring>
 #include <vector>
 
-#include "G4EmCalculator.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4UnitsTable.hh"
 
@@ -86,8 +86,9 @@ Run::~Run() {
 
 //==============================================================================
 
-void Run::SetPrimary(G4ParticleDefinition* particle, G4double energy) {
+void Run::SetPrimary(G4ParticleDefinition* particle, G4double energy, G4double charge) {
     fParticle = particle;
+    fCharge = charge;
     fEkin = energy;
 
     // Compute theta0
@@ -102,6 +103,7 @@ void Run::Merge(const G4Run* run) {
     // Pass information about primary particle
     fParticle = localRun->fParticle;
     fEkin = localRun->fEkin;
+    fCharge = localRun->fCharge;
 
     fMscThetaCentral = localRun->fMscThetaCentral;
 
@@ -249,7 +251,6 @@ void Run::EndOfRun() {
     G4double length = fDetector->GetMultiLayerSizeX();
     G4double density, mean_density = 0.;
     G4String partName = fParticle->GetParticleName();
-    G4EmCalculator emCalculator;
     G4double dEdxTable = 0., dEdxFull = 0.;
     G4double stopTable, stopFull;
     G4double meandEdx, stopPower;
@@ -271,8 +272,8 @@ void Run::EndOfRun() {
         mean_density += share*density;
 
         if (fParticle->GetPDGCharge() != 0.) {
-            dEdxTable += share*emCalculator.GetDEDX(fEkin, fParticle, material);
-            dEdxFull += share*emCalculator.ComputeTotalDEDX(fEkin, fParticle, material);
+            dEdxTable += share*StrataRestrictedDEDX(fEkin, fParticle, material, fCharge);
+            dEdxFull += share*StrataTotalDEDX(fEkin, fParticle, material, fCharge);
         }
 
         G4cout << "---> Layer " << i + 1 << " is "
@@ -404,17 +405,9 @@ void Run::EndOfRun() {
     G4AnalysisManager* analysisManager = G4AnalysisManager::Instance();
 
     for (G4int ih = 0; ih < kStrataH1Count; ih++) {
-        switch (StrataH1NormOf(ih)) {
-            case kH1PerEvent:
-                analysisManager->ScaleH1(ih, 1./TotNbofEvents);
-                break;
-            case kH1PerEventPerWidth:
-                analysisManager->ScaleH1(
-                    ih, 1./(TotNbofEvents*analysisManager->GetH1Width(ih)));
-                break;
-            case kH1Raw:
-                break;
-        }
+        if (StrataH1NormOf(ih) == kH1Raw) continue;
+        analysisManager->ScaleH1(ih, 1./TotNbofEvents);
+        if (StrataH1NormOf(ih) == kH1PerEventPerWidth) StrataH1DivideByWidth(ih);
     }
 
     // Publish the same numbers in machine-readable form, so that a GUI can read them back

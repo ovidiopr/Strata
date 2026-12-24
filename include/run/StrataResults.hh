@@ -27,7 +27,7 @@
 struct StrataLiveH1 {
     std::vector<double> centres, heights, errors;
     double entries = 0;
-    double width = 0;      // bin width, for a dN/dx normalisation
+    std::vector<double> widths;    // of each bin, for a dN/dx normalisation
     long   events = 0;     // events this thread has finished
     int    norm = 0;       // a StrataH1Norm
 };

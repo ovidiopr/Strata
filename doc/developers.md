@@ -86,6 +86,24 @@ Strata (Geant4 UI, macros)                StrataGUI (Lazarus)
 * `ChannelingModel`: fast-simulation model of light ions near the axis of a
   crystal layer (`/strata/geometry/crystal`).
 * `SRIMStoppingData` and `SRIMIonisationModel`: stopping tables for `srim`.
+* `IonEnergyLoss`: energy loss of ions from Li on, corrected for these errors
+  of Geant4 11.4.3. `StrataCorrectIonModels` puts the models into Geant4's own
+  lists; check each point again with a new Geant4.
+  * `G4IonICRU73Data` multiplies a table by the density once per material that
+    has the element (losses up to 1000 times too high).
+  * `G4BraggIonModel`, the fallback of `G4IonParametrisedLossModel`, takes the
+    helium tables for the proton's.
+  * `G4IonParametrisedLossModel` scales the iron table for the ions from K on
+    that have their own, and takes the loss of a step from two range tables
+    that are not the inverse of each other.
+  * `G4AtimaEnergyLossModel` gives MeV/cm where MeV/mm is expected, and
+    ignores the production cut.
+  * `G4BraggModel` leaves out delta electrons below 0.25 keV times the mass
+    number of the ion, but takes their energy.
+  * The models keep the charge of the last ion, and tables built again for a
+    second run are multiplied by its square.
+  * `G4EmCalculator` mixes the energy of the ion and of the proton of the same
+    velocity above 2 MeV/nucleon: use `StrataElectronicDEDX`.
 * `UnitTypos`: makes a mistyped unit refuse its command; Geant4 would end the
   program.
 * Each `*Messenger` holds the UI commands of its class.
@@ -129,6 +147,7 @@ produces the checks:
 
 * C: `strata_smoke`, `strata_restart_check` (C interface and engine process),
   `strata_scoring_check` (run summary and depth of origin of the secondaries),
+  `strata_ions_check` (energy loss and range of heavy ions with every list),
   `strata_dpa_check`, `strata_rbs_check`, `strata_channeling_check`.
 * Pascal (`pascal/build.sh`): `StrataLfmCheck` (every `.lfm` against its
   unit, no display needed), `StrataConfigCheck`, `StrataMacroCheck`,

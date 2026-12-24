@@ -53,6 +53,9 @@ integrate them:
 /strata/BField/setMinStep 0.01 mm
 ```
 
+There is one field at a time: of an electric and a magnetic one, the last one
+given is used.
+
 ### Crystal layers
 
 A layer can be a single crystal. Light ions (p, d, t, 3He, alpha) that move
@@ -226,6 +229,9 @@ The lists and components ending in `_hp` or `_hpt` need the G4NDL data file
 (1.1 GB, not preselected by the Geant4 installers). Without it the command
 is refused.
 
+With **ionGasModels**, ions from Li on keep the charge state given to
+`/gun/ion`; the other lists take the effective charge.
+
 Production cuts and step limits:
 
 ```
@@ -234,6 +240,9 @@ Production cuts and step limits:
 /strata/stepMax 10 nm                 # 0 nm removes the limit
 /strata/stack/killSecondaries 1       # 0 track, 1 kill and record, 2 kill
 ```
+
+With 1, the energy of each secondary is scored where it is born: in the total,
+the depth profiles and the voxels.
 
 Atomic de-excitation (Auger electrons, fluorescence, PIXE) is off by
 default, with every physics list. Auger electrons and PIXE bring fluorescence

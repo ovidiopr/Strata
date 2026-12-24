@@ -92,13 +92,7 @@
 #include "G4FastSimulationPhysics.hh"
 #include "G4RunManager.hh"
 #include "physics/StepMax.hh"
-
-#include "G4IonFluctuations.hh"
-#include "G4IonParametrisedLossModel.hh"
-#include "G4UniversalFluctuation.hh"
-
-#include "G4BraggIonGasModel.hh"
-#include "G4BetheBlochIonGasModel.hh"
+#include "physics/IonEnergyLoss.hh"
 
 #include "G4PhysicalConstants.hh"
 #include "G4SystemOfUnits.hh"
@@ -131,6 +125,11 @@ struct Deexcitation {
         p->SetFluo(fluo);            // last: the other two turn it on
     }
 };
+
+// Geant4 makes the last micrometre of an ion in one step
+void StopIonsGently() {
+    G4EmParameters::Instance()->SetStepFunctionIons(0.1, 10.*nm);
+}
 
 }  // namespace
 
@@ -170,6 +169,7 @@ PhysicsList::PhysicsList() :
     fDecPhysicsList = new G4DecayPhysics(verboseLevel);
 
     Deexcitation().Apply();          // all off, whatever the EM list prefers
+    StopIonsGently();
 }
 
 //==============================================================================
@@ -196,6 +196,8 @@ void PhysicsList::ConstructProcess() {
 
     // Electromagnetic physics list
     fEmPhysicsList->ConstructProcess();
+    if (fEmName == "ionGasModels") StrataUseIonGasModels();
+    else StrataCorrectIonModels();
 
     // The dna models fill the vacancies of oxygen whenever there is something
     // to do it, on or off, and without its data stop the run
@@ -329,7 +331,6 @@ void PhysicsList::AddPhysicsList(const G4String& name) {
 
         AddPhysicsList("standard_opt0");
         fEmName = name;
-        AddIonGasModels();
 
     } else if (name == "standardWVI") {
 
@@ -586,6 +587,7 @@ G4String PhysicsList::TryAddPhysicsList(const G4String& name) {
     // and the dna lists have some of their own
     fEmPhysicsList->ConstructParticle();
     asked.Apply();
+    StopIonsGently();
     return fProblem;
 }
 
@@ -608,26 +610,3 @@ void PhysicsList::AddStepMax() {
 }
 
 //==============================================================================
-
-void PhysicsList::AddIonGasModels() {
-    G4EmConfigurator* em_config = G4LossTableManager::Instance()->EmConfigurator();
-    auto particleIterator = GetParticleIterator();
-    particleIterator->reset();
-    while ((*particleIterator)()) {
-        G4ParticleDefinition* particle = particleIterator->value();
-        G4String partname = particle->GetParticleName();
-        if (partname == "alpha" || partname == "He3" || partname == "GenericIon") {
-            auto* mod1 = new G4BraggIonGasModel();
-            auto* mod2 = new G4BetheBlochIonGasModel();
-            G4double eth = 2.*MeV*particle->GetPDGMass()/proton_mass_c2;
-            em_config->SetExtraEmModel(partname, "ionIoni", mod1, "", 0.0, eth,
-                                       new G4IonFluctuations());
-            em_config->SetExtraEmModel(partname, "ionIoni", mod2, "", eth, 100*TeV,
-                                       new G4UniversalFluctuation());
-
-        }
-    }
-}
-
-//==============================================================================
-

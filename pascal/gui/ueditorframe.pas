@@ -12,7 +12,7 @@ unit uEditorFrame;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls,
+  Classes, SysUtils, StrUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls,
   ComCtrls, ActnList, StdActns, Buttons, ImgList, SynEdit, TAGraph, TASeries,
   uStrataApi, uStrataEngine, uStrataApp, uStrataMacro, SynEditMiscClasses,
   SynEditTypes, SynEditKeyCmds, SynCompletion, LCLType, uStrataCommands,
@@ -117,6 +117,7 @@ type
     FCheckingDisk: Boolean;          // the reload question is showing
     FPending: TStrataMacroCommand;   // the command the engine is busy with
     FPendingActive: Boolean;         // FPending is still running
+    FWasIdle: Boolean;               // no geometry yet when the command was sent
     procedure DoStatus(const AText: String);
     procedure DoLog(const AText: String);
     procedure DoDocumentChanged;
@@ -805,6 +806,7 @@ end;
 function TEditorFrame.StartCommand(const ACommand: TStrataMacroCommand): Boolean;
 begin
   Result := False;
+  FWasIdle := FEngine.State = STRATA_STATE_IDLE;
   try
     if ACommand.Kind = mkInitialize then
       FEngine.StartInitialize
@@ -829,7 +831,16 @@ begin
     StopAt(ACommand, FEngine.LastError);
     Exit;
   end;
-  if (ACommand.Kind = mkInitialize) and Assigned(FOnKernelBuilt) then FOnKernelBuilt(Self);
+  // A macro called from this one can initialise and run as well
+  if ((ACommand.Kind = mkInitialize) or (FWasIdle and (FEngine.State = STRATA_STATE_INITIALISED)))
+     and Assigned(FOnKernelBuilt) then FOnKernelBuilt(Self);
+  if AnsiIndexStr(Copy(ACommand.Command, 1, Pos(' ', ACommand.Command + ' ') - 1),
+       ['/control/execute', '/control/loop', '/control/foreach', '/control/doif']) >= 0 then
+  begin
+    RefreshHistogramList;
+    ShowHistogram;
+    fraEdResults.ShowResults(FEngine);
+  end;
   Result := True;
 end;
 

@@ -22,7 +22,7 @@ unit uStrataConfig;
 interface
 
 uses
-  Classes, SysUtils, Math, DOM, XMLRead, XMLWrite;
+  Classes, SysUtils, Math, DOM, XMLRead, XMLWrite, uStrataMacro;
 
 const
   StrataConfigVersion = '1';
@@ -2151,6 +2151,7 @@ begin
   w := TStringList.Create;
   try
     lines.LoadFromFile(AFileName);
+    StrataJoinContinued(lines);
     Clear;
     SetLength(Layers, 0);
     // What the engine runs with until a macro names a list
@@ -2320,10 +2321,12 @@ begin
 
       else if cmd = '/strata/BField/setValue' then
       begin
-        FieldOn := True;
         FieldBx := Quantity(1, 4, sqField, 'T', FieldBx, FieldUnit);
         FieldBy := Quantity(2, 4, sqField, 'T', FieldBy, FieldUnit);
         FieldBz := Quantity(3, 4, sqField, 'T', FieldBz, FieldUnit);
+        // The engine has one field, the last one given
+        FieldOn := (FieldBx <> 0) or (FieldBy <> 0) or (FieldBz <> 0);
+        if FieldOn then EFieldOn := False;
       end
 
       else if cmd = '/strata/BField/setMinStep' then
@@ -2336,15 +2339,16 @@ begin
 
       // The field is already described by the three commands above, so the
       // update that applies them carries nothing to read
-      else if cmd = '/strata/BField/update' then
-        FieldOn := True
+      else if (cmd = '/strata/BField/update') or (cmd = '/strata/EField/update') then
+        // recognised, nothing to store
 
       else if cmd = '/strata/EField/setValue' then
       begin
-        EFieldOn := True;
         EFieldEx := Quantity(1, 4, sqEField, 'V/m', EFieldEx, EFieldUnit);
         EFieldEy := Quantity(2, 4, sqEField, 'V/m', EFieldEy, EFieldUnit);
         EFieldEz := Quantity(3, 4, sqEField, 'V/m', EFieldEz, EFieldUnit);
+        EFieldOn := (EFieldEx <> 0) or (EFieldEy <> 0) or (EFieldEz <> 0);
+        if EFieldOn then FieldOn := False;
       end
 
       else if cmd = '/strata/EField/setMinStep' then
@@ -2354,9 +2358,6 @@ begin
 
       else if cmd = '/strata/EField/setStepperType' then
         EFieldStepper := StrToIntDef(WordAt(w, 1), EFieldStepper)
-
-      else if cmd = '/strata/EField/update' then
-        EFieldOn := True
 
       else if cmd = '/process/em/fluo' then
         EmFluo := TrueWord(WordAt(w, 1))

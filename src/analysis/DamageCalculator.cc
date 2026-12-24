@@ -203,16 +203,12 @@ void DamageCalculator::Count(G4int aZ, G4double aA, const G4ThreeVector& aWhere,
     if (aEnergy >= c.ed) analysisManager->FillH1(kStrataH1Pka, aEnergy);
 
     // Per unit fluence, so the bin has to become a number of atoms per unit
-    // area: the width is reported in the unit of the axis, and the unit is
-    // how large that is internally
-    const G4double width = analysisManager->GetH1Width(kStrataH1DpaNrt)
-                           *analysisManager->GetH1Unit(kStrataH1DpaNrt);
-    if (width <= 0.) return;
-    const G4double perArea = material->GetTotNbOfAtomsPerVolume()*width;
+    // area
+    const G4double perArea = material->GetTotNbOfAtomsPerVolume()*cm2;
     if (perArea <= 0.) return;
 
     analysisManager->FillH1(kStrataH1DpaNrt, depth,
-                            NrtDisplacements(tdam, c.ed)/perArea/cm2);
+                            NrtDisplacements(tdam, c.ed)/perArea/StrataH1WidthAt(kStrataH1DpaNrt, depth));
     analysisManager->FillH1(kStrataH1DpaArc, depth,
-                            ArcDisplacements(tdam, c)/perArea/cm2);
+                            ArcDisplacements(tdam, c)/perArea/StrataH1WidthAt(kStrataH1DpaArc, depth));
 }

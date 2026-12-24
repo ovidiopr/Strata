@@ -17,9 +17,9 @@
 #include "channeling/CrystalStructure.hh"
 #include "geometry/DetectorConstruction.hh"
 #include "physics/StepMax.hh"
+#include "physics/IonEnergyLoss.hh"
 
 #include "G4AutoLock.hh"
-#include "G4EmCalculator.hh"
 #include "G4Event.hh"
 #include "G4EventManager.hh"
 #include "G4FastStep.hh"
@@ -196,8 +196,6 @@ G4double ChannelingModel::DistanceToFaces(const G4ThreeVector& aPosition, const 
 
 G4double ChannelingModel::ElectronicDEDX(G4double aEnergy, const G4ParticleDefinition* aParticle,
                                          const G4Material* aMaterial) {
-    static G4ThreadLocal G4EmCalculator* calculator = nullptr;
-    if (calculator == nullptr) calculator = new G4EmCalculator();
     Table* table = nullptr;
     for (Table& t : fTables)
         if (t.particle == aParticle && t.material == aMaterial) { table = &t; break; }
@@ -206,8 +204,8 @@ G4double ChannelingModel::ElectronicDEDX(G4double aEnergy, const G4ParticleDefin
         const G4int n = G4int(std::lround(kTablePerDecade*std::log10(kTableEmax/kTableEmin))) + 1;
         t.dedx.resize(n);
         for (G4int i = 0; i < n; ++i)
-            t.dedx[i] = calculator->ComputeElectronicDEDX(kTableEmin*std::pow(10., G4double(i)/kTablePerDecade),
-                                                          aParticle, aMaterial);
+            t.dedx[i] = StrataElectronicDEDX(kTableEmin*std::pow(10., G4double(i)/kTablePerDecade),
+                                             aParticle, aMaterial);
         fTables.push_back(std::move(t));
         table = &fTables.back();
     }

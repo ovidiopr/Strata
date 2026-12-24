@@ -63,6 +63,9 @@ public:
     // The same, with the athermal recombination of Nordlund et al.
     static G4double ArcDisplacements(G4double aTdam, const DamageConstants& aC);
 
+    // Zero outside the target
+    G4Material* MaterialAtDepth(G4double aDepth) const;
+
 private:
     DetectorConstruction* fDetector;
     DamageMessenger* fMessenger;
@@ -70,8 +73,6 @@ private:
 
     G4bool fEnabled;
     std::map<G4String, DamageConstants> fConstants;
-
-    G4Material* MaterialAtDepth(G4double aDepth) const;
 
     // One knock-on atom, tracked or not
     void Count(G4int aZ, G4double aA, const G4ThreeVector& aWhere, G4double aEnergy);
