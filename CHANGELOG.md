@@ -171,6 +171,22 @@ Changes
   command that takes a unit.
 * `Strata -n` is kept when the macro sets another number of threads, as the
   exported ones do.
+* **Depth profile of energy.** h1[1] and h1[2] lost the steps that touch a
+  face of the target when rounding put their end just outside it, which
+  depends on the thickness: 2 MeV He through 2 µm of Si was short of 5.7 %
+  with `standard_opt0`, and through 5 µm of nothing. The run summary was
+  right. They hold all the energy deposited in the target now, and only that:
+  a step in a gas around it is no longer counted.
+* **`Strata -g` stays open** when `/run/initialize` finds a layer that is not
+  defined: it says which one, and the target can be completed.
+* RBS without h1[80] says that the spectrum is not defined, instead of
+  `Could not write <name>_rbs.txt`.
+* `strata_crystal` and `strata_dedx` refuse arguments that are not what they
+  expect. They stopped with an exception, gave `nan`, or used the defaults.
+* `tion.mac` has a step limit of 5 nm. With 0.1 µm the 10 keV ions deposited
+  12.4 keV, a limit of Geant4 now described in `doc/physics.md`.
+* The documentation says that two crystal layers in contact are not in
+  register, and which physics lists have nuclear stopping.
 
 ## 1.3.0 (2026-12-17)
 

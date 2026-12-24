@@ -11,6 +11,8 @@
 ///   strata_crystal <crystal> <u> <v> <w> [Z1] [energy MeV] [temperature K]
 ///                  [--map file.csv] [--g4 file.dat]
 
+#include "ToolArguments.hh"
+
 #include "channeling/CrystalAxis.hh"
 #include "channeling/CrystalStructure.hh"
 
@@ -54,6 +56,14 @@ G4double Quantile(std::vector<G4double> aValues, G4double aQ) {
     return aValues[std::size_t(aQ*(aValues.size() - 1))];
 }
 
+int Usage() {
+    std::printf("usage: strata_crystal <crystal> <u> <v> <w> [Z1] [energy MeV] [temperature K] "
+                "[--map file.csv] [--g4 file.dat]\ncrystals:");
+    for (const G4String& n : CrystalStructure::BuiltinNames()) std::printf(" %s", n.c_str());
+    std::printf("\n");
+    return 2;
+}
+
 } // namespace
 
 //==============================================================================
@@ -65,21 +75,32 @@ int main(int argc, char** argv) {
         const std::string a = argv[i];
         if (a == "--map" && i + 1 < argc) mapFile = argv[++i];
         else if (a == "--g4" && i + 1 < argc) g4File = argv[++i];
+        else if (a.compare(0, 2, "--") == 0) return Usage();
         else args.push_back(a);
     }
-    if (args.size() < 4) {
-        std::printf("usage: strata_crystal <crystal> <u> <v> <w> [Z1] [energy MeV] [temperature K] "
-                    "[--map file.csv] [--g4 file.dat]\ncrystals:");
-        for (const G4String& n : CrystalStructure::BuiltinNames()) std::printf(" %s", n.c_str());
-        std::printf("\n");
-        return 2;
-    }
+    if (args.size() < 4 || args.size() > 7) return Usage();
     const CrystalStructure* crystal = CrystalStructure::Find(args[0]);
     if (crystal == nullptr) { std::printf("unknown crystal %s\n", args[0].c_str()); return 1; }
-    const G4int u = std::stoi(args[1]), v = std::stoi(args[2]), w = std::stoi(args[3]);
-    const G4int z1 = args.size() > 4 ? std::stoi(args[4]) : 2;
-    const G4double energy = (args.size() > 5 ? std::stod(args[5]) : 2.)*MeV;
-    const G4double temperature = (args.size() > 6 ? std::stod(args[6]) : 293.)*kelvin;
+    G4int u = 0, v = 0, w = 0, z1 = 2;
+    G4double energyMeV = 2., kelvins = 293.;
+    if (!ReadNumber(args[1], u) || !ReadNumber(args[2], v) || !ReadNumber(args[3], w)) {
+        std::printf("error: the axis has to be three whole numbers\n");
+        return 2;
+    }
+    if (args.size() > 4 && (!ReadNumber(args[4], z1) || z1 < 1 || z1 > 118)) {
+        std::printf("error: Z1 has to be an atomic number, not %s\n", args[4].c_str());
+        return 2;
+    }
+    if (args.size() > 5 && (!ReadNumber(args[5], energyMeV) || energyMeV <= 0.)) {
+        std::printf("error: the energy has to be more than 0 MeV, not %s\n", args[5].c_str());
+        return 2;
+    }
+    if (args.size() > 6 && (!ReadNumber(args[6], kelvins) || kelvins < 0.)) {
+        std::printf("error: the temperature has to be 0 K or more, not %s\n", args[6].c_str());
+        return 2;
+    }
+    const G4double energy = energyMeV*MeV;
+    const G4double temperature = kelvins*kelvin;
 
     std::printf("%s: %zu sites, shortest distance %.4f A, %.4g atoms/cm3\n", crystal->GetName().c_str(),
                 crystal->GetSites().size(), crystal->ShortestDistance()/angstrom,
@@ -122,6 +143,10 @@ int main(int argc, char** argv) {
     std::vector<G4double> force, rhoE;
     std::vector<std::vector<G4double>> rhoN(axis.GetElementZ().size());
     FILE* map = mapFile.empty() ? nullptr : std::fopen(mapFile.c_str(), "w");
+    if (map == nullptr && !mapFile.empty()) {
+        std::printf("cannot write %s\n", mapFile.c_str());
+        return 1;
+    }
     if (map) {
         std::fprintf(map, "x_A,y_A,U_eV,Fx_eV_per_A,Fy_eV_per_A,rho_e");
         for (G4int z : axis.GetElementZ()) std::fprintf(map, ",rho_n_Z%d", z);

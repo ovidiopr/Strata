@@ -425,6 +425,10 @@ void RBSDetector::PublishPartials(G4int aSlot, long aEvents) const {
     }
 }
 
+G4bool RBSDetector::HasSpectrum() {
+    return G4AnalysisManager::Instance()->GetH1(kStrataH1RBS, false) != nullptr;
+}
+
 G4bool RBSDetector::WritePartials(const G4String& aPath) const {
     auto* am = G4AnalysisManager::Instance();
     auto* h = am->GetH1(kStrataH1RBS, false);

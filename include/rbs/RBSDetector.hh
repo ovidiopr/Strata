@@ -72,6 +72,9 @@ public:
     // Publishes this thread's partial spectra to the live store
     void PublishPartials(G4int aSlot, long aEvents) const;
 
+    // False when h1[80] was not defined: there is no spectrum then
+    static G4bool HasSpectrum();
+
     // Writes energy, total and every partial spectrum as text columns
     G4bool WritePartials(const G4String& aPath) const;
 

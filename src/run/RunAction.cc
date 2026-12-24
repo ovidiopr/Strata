@@ -332,7 +332,11 @@ void RunAction::EndOfRunAction(const G4Run* aRun) {
         std::filesystem::path file{std::string(manager->GetFileName())};
         file.replace_extension();
         file += "_rbs.txt";
-        if (!fDetector->GetRBS()->WritePartials(file.string()))
+        if (!RBSDetector::HasSpectrum())
+            G4Exception("RunAction::EndOfRunAction", "Strata_RBS_0004", JustWarning,
+                        "The RBS detector is on, but its spectrum, h1[80], is not defined,"
+                        " so there is none to write. Define it with /analysis/h1/set 80.");
+        else if (!fDetector->GetRBS()->WritePartials(file.string()))
             G4Exception("RunAction::EndOfRunAction", "Strata_FILE_0002", JustWarning,
                         ("Could not write " + file.string()).c_str());
     }

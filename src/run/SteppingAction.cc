@@ -32,6 +32,8 @@
 
 #include "run/SteppingAction.hh"
 
+#include <algorithm>
+
 #include "geometry/DetectorConstruction.hh"
 #include "rbs/RBSDetector.hh"
 #include "run/RunAction.hh"
@@ -121,7 +123,8 @@ void SteppingAction::UserSteppingAction(const G4Step* aStep) {
 
     // Every step in the target counts, whether it deposits energy or not.  The
     // world is the only volume without a mother
-    if (prePoint->GetPhysicalVolume()->GetMotherLogical() != nullptr) {
+    const G4bool inTarget = prePoint->GetPhysicalVolume()->GetMotherLogical() != nullptr;
+    if (inTarget) {
         if (charged) {
             fEventAction->AddTrakLenCharg(aStep->GetStepLength());
             fEventAction->CountStepsCharg();
@@ -149,9 +152,10 @@ void SteppingAction::UserSteppingAction(const G4Step* aStep) {
     //Bragg curve (separated in ionizing and non-ionizing fractions)
     G4double xmax = fDetector->GetMultiLayerSizeX();
 
-    G4double x1 = prePoint->GetPosition().x() + xmax*0.5;
-    G4double x2 = postPoint->GetPosition().x() + xmax*0.5;
-    if (x1 >= 0.0 && x2 <= xmax) {
+    if (inTarget) {
+        // Rounding can leave the end of a step just outside the face it touches
+        const G4double x1 = std::min(std::max(prePoint->GetPosition().x() + xmax*0.5, 0.), xmax);
+        const G4double x2 = std::min(std::max(postPoint->GetPosition().x() + xmax*0.5, 0.), xmax);
         G4double x = x1 + G4UniformRand()*(x2 - x1);
         if (!charged) x = x2;
         G4AnalysisManager* analysisManager = G4AnalysisManager::Instance();

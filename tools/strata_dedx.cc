@@ -30,6 +30,8 @@
 /// rather than to stdout because Geant4 prints its banner there.
 //==============================================================================
 
+#include "ToolArguments.hh"
+
 #include "geometry/DetectorConstruction.hh"
 #include "physics/PhysicsList.hh"
 #include "physics/srim/SRIMStoppingData.hh"
@@ -95,21 +97,28 @@ int main(int argc, char** argv) {
     int points = 100;
     G4String preloadTable;
     {
-        int i = firstEnergyArg;
-        auto takeNumber = [&](G4double& target) {
-            if (i < argc && argv[i][0] != '-') { target = std::atof(argv[i]); ++i; }
-        };
-        G4double p = points;
-        takeNumber(eminKeV);
-        takeNumber(emaxKeV);
-        takeNumber(p);
-        points = static_cast<int>(p);
-        for (; i < argc; ++i)
-            if (std::string(argv[i]) == "--table" && i + 1 < argc)
+        int number = 0;
+        for (int i = firstEnergyArg; i < argc; ++i) {
+            const std::string a = argv[i];
+            if (a == "--table" && i + 1 < argc && mode == "--dump") {
                 preloadTable = argv[++i];
+                continue;
+            }
+            if (a.compare(0, 2, "--") == 0 || number > 2) {
+                Usage(argv[0]);
+                return 2;
+            }
+            const bool ok = (number == 0) ? ReadNumber(a, eminKeV)
+                          : (number == 1) ? ReadNumber(a, emaxKeV) : ReadNumber(a, points);
+            if (!ok) {
+                std::fprintf(stderr, "%s is not %s\n", a.c_str(), number == 2 ? "a number of points" : "an energy in keV");
+                return 2;
+            }
+            ++number;
+        }
     }
     if (points < 3 || eminKeV <= 0. || emaxKeV <= eminKeV) {
-        std::fprintf(stderr, "bad energy range\n");
+        std::fprintf(stderr, "bad energy range: it takes 0 < emin < emax, and 3 points or more\n");
         return 2;
     }
 

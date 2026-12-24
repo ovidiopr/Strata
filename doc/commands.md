@@ -69,6 +69,9 @@ how close to its atomic rows they pass (see [physics.md](physics.md#channeling))
 * Built-in crystals: `Si`, `Ge`, `C` (diamond), `W` and `quartz` (alpha);
   `none` makes the layer amorphous again. The axis is given in the indices of
   the crystal's cell vectors; for quartz [0 0 1] is the c axis, [0001].
+* Make a crystal one layer. Two crystal layers in contact are not in register,
+  and the beam loses part of its channeling between them, even if they are the
+  same crystal (see [physics.md](physics.md#channeling)).
 * The layer keeps its material, which gives the stopping power and the RBS
   composition; give it the crystal's composition and density.
 * Untilted, the axis is the layer normal. The tilt turns it away from the beam
@@ -527,6 +530,7 @@ part of h1[80] it scatters, filled with the same energies and weights, so
 the partial spectra add up to h1[80]. A batch run that writes histograms
 also writes them to `<name>_rbs.txt`, beside the histogram file: energy,
 total and one column per partial spectrum, headed `L<layer>:<element>`.
+Without h1[80] there is no spectrum, and a warning says so (Strata_RBS_0004).
 A front end reads them, during the run and after it, with
 `strata_rbs_partial_count`, `strata_get_rbs_partial_info` and
 `strata_get_rbs_partial`. Steps in the world volume around the target are

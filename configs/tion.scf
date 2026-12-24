@@ -13,7 +13,7 @@
   </voxels>
   <tracks cascades="no" primaries="no" cascadesFile="cascades.txt" primariesFile="primaries.txt"/>
   <random seed1="0" seed2="0" engine="ranecu" seeding="perRun"/>
-  <tracking cut="0.5" cutUnit="nm" stepMax="0.1" stepMaxUnit="um" killSecondaries="0"/>
+  <tracking cut="0.5" cutUnit="nm" stepMax="5" stepMaxUnit="nm" killSecondaries="0"/>
   <beam angle="0" energy="0.01" events="1000" radius="0" particle="ion" energyUnit="MeV">
     <ion a="19" z="9" charge="9"/>
   </beam>

@@ -122,9 +122,24 @@ public:
         G4MTRunManager::SetNumberOfThreads(n);
         fFixed = true;
     }
+    // In an interactive session a target that cannot be built is only
+    // reported, and can be completed; in batch it ends the macro
+    void KeepSession() { fKeepSession = true; }
+    void Initialize() override {
+        if (!fKeepSession) {
+            G4MTRunManager::Initialize();
+            return;
+        }
+        try {
+            G4MTRunManager::Initialize();
+        } catch (const TargetNotReady& e) {
+            G4cerr << "Strata: /run/initialize: " << e.what() << G4endl;
+        }
+    }
 
 private:
     G4bool fFixed = false;
+    G4bool fKeepSession = false;
 };
 #endif
 
@@ -237,6 +252,10 @@ int main(int argc, char** argv) {
            << runManager->GetNumberOfThreads() << " threads =====" << G4endl;
 #else
     auto* runManager = new G4RunManager;
+#endif
+
+#ifdef G4MULTITHREADED
+    if (ui) runManager->KeepSession();
 #endif
 
     UnitTypos::Install();

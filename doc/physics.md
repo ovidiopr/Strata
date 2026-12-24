@@ -53,7 +53,16 @@ binary-collision picture of TRIM, inside Geant4. Points to keep in mind:
 | `ionGasModels` | Adds effective-charge models for ions in gases | Ions in gas targets |
 
 None of these includes the screened nuclear recoil process, so the damage
-histograms stay empty; `standard_opt4` has no nuclear stopping at all.
+histograms stay empty. `standard_opt0`, `standard_opt1`, `standard_opt2`,
+`standardGS`, `lowenergy` and `ionGasModels` have no nuclear stopping at all.
+`standard_opt3`, `standard_opt4`, `livermore` and `penelope` take it from the
+ion along the step, without recoils.
+
+**Slow heavy ions.** With those last four, an ion that stops within one step
+can deposit more energy than it has, because the electronic and the nuclear
+losses of the step are taken separately: 10 keV F in water deposits 12.4 keV. The energy balance of the run summary shows it.
+A step limit well under the range avoids it (`/strata/stepMax`; 5 nm in that
+case, for a range of 20 nm), and so does `standardNR`.
 
 ## Hadronic physics
 
@@ -126,6 +135,12 @@ and grows faster than measured below that. For quartz irradiated with
 25 MeV Br (1 to 6 × 10^11 cm^-2), a uniform displaced fraction taken from each
 spectrum's surface yield reproduces the measured aligned to random ratio at
 depth within 0.08.
+
+Two crystal layers in contact are two crystals, not in register: an ion that
+goes from one to the other enters it at a new random place among its strings.
+Part of the channeled beam is lost there, even between layers of the same
+crystal and orientation. Cutting 1000 nm of aligned Si into two layers raises
+the RBS yield of 2 MeV He by about 50 %, so a crystal should be one layer.
 
 Limits: axial channeling only (planar channeling is not modelled); light
 ions; the potential of neutral Molière atoms; and the atoms knocked in

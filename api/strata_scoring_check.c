@@ -108,6 +108,8 @@ int main(void) {
     const char* const setup[] = {
         "/analysis/h1/set 11 100 0 1 MeV", "/analysis/h1/set 15 100 0 1 um", "/analysis/h1/set 16 100 0 1 um",
         "/analysis/h1/set 124 100 0 1 um", "/analysis/h1/set 125 100 0 1 um"};
+    const char* const thick[] = {"70 nm", "500 nm", "1300 nm", "2000 nm"};
+    char line[160];
     const char* data = getenv("STRATA_DATA");
     StrataSession* s;
     StrataRunStatsC a, b, g;
@@ -174,6 +176,21 @@ int main(void) {
     check(near(b.meanDensity, mix, 1e-6), "its density", b.meanDensity, mix);
     check(b.mscHighland > a.mscHighland && b.mscHighland < g.mscHighland, "its Highland angle lies between",
           b.mscHighland, a.mscHighland);
+
+    /* The depth profile holds all the energy, up to both faces. Rounding
+       at the faces depends on the thickness */
+    for (i = 0; i < sizeof(thick)/sizeof(thick[0]); i++) {
+        s = Open("1 mm", 1, &thick[i], silicon);
+        snprintf(line, sizeof line, "/analysis/h1/set 1 100 0 %s", thick[i]);
+        apply(s, line);
+        snprintf(line, sizeof line, "/analysis/h1/set 2 100 0 %s", thick[i]);
+        apply(s, line);
+        b = Beam(s, "alpha", "2 MeV", 1000);
+        all = (Sum(s, 1) + Sum(s, 2))*atof(thick[i])/100.;
+        snprintf(line, sizeof line, "energy in the depth profile of %s of Si (MeV)", thick[i]);
+        check(near(all, b.edep, 2e-3), line, all, b.edep);
+        strata_destroy(s);
+    }
 
     /* Fluorescence only when it is asked for */
     for (i = 0; i < 2; i++) {

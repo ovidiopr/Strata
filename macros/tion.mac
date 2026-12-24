@@ -35,9 +35,10 @@
 #/gun/energy 1.0 MeV
 /gun/energy 0.01 MeV
 #
-# step limit
+# Step limit. Without a short one an ion this slow stops in one step, and
+# loses its energy twice, to electrons and to nuclei: 12.4 keV out of 10
 /run/setCut 0.5 nm
-/strata/stepMax 0.1 um
+/strata/stepMax 5 nm
 #
 /run/printProgress 100
 #
