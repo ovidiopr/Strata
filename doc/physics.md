@@ -58,11 +58,11 @@ histograms stay empty. `standard_opt0`, `standard_opt1`, `standard_opt2`,
 `standard_opt3`, `standard_opt4`, `livermore` and `penelope` take it from the
 ion along the step, without recoils.
 
-**Slow heavy ions.** With those last four, an ion that stops within one step
-can deposit more energy than it has, because the electronic and the nuclear
-losses of the step are taken separately: 10 keV F in water deposits 10.4 keV. The energy balance of the run summary shows it.
-A step limit well under the range avoids it (`/strata/stepMax`; 5 nm in that
-case, for a range of 20 nm), and so does `standardNR`.
+**NIEL with those last four** depends on the length of the steps, because
+Geant4 takes the nuclear stopping once per step: 1 MeV protons stopped in Si
+leave 0.8 keV with `standard_opt4` and no step limit, 1.5 keV with steps of
+100 nm and 1.6 keV with 5 nm. Set `/strata/stepMax` well under the range, or
+use `standardNR`.
 
 ## Energy loss of heavy ions
 

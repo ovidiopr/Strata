@@ -154,6 +154,27 @@ int main(void) {
           b.stepsCharged, 5e4);
     strata_destroy(s);
 
+    /* Particles with the velocity of a proton of 5 MeV, also in the summary */
+    s = Open("1 mm", 1, one, silicon);
+    b = Beam(s, "proton", "5 MeV", 2000);
+    g = Beam(s, "deuteron", "10 MeV", 2000);
+    check(near(g.dedxFull, b.dedxFull, 0.01), "dE/dx of 10 MeV deuterons and 5 MeV protons in Si (MeV/mm)",
+          g.dedxFull, b.dedxFull);
+    g = Beam(s, "triton", "15 MeV", 2000);
+    check(near(g.dedxFull, b.dedxFull, 0.01), "and of 15 MeV tritons", g.dedxFull, b.dedxFull);
+    strata_destroy(s);
+
+    /* What stops in a field stays there, and a field against the beam lets it in */
+    thick[0] = "20 um";
+    s = Open("1 mm", 1, thick, silicon);
+    apply(s, "/strata/EField/setValue 10 0 0 megavolt/m");
+    b = Beam(s, "proton", "1 MeV", 100);
+    check(b.transmitPrimary == 0. && b.meanPrimarySteps < 200., "1 MeV protons stop in 20 um of Si in a field (%)",
+          b.transmitPrimary, 0.);
+    b = Beam(s, "e-", "20 keV", 200);
+    check(b.edep > 0.013, "20 keV electrons enter against it (MeV)", b.edep, 0.0155);
+    strata_destroy(s);
+
     /* Cutting a target into layers does not change it */
     s = Open("1 mm", 4, four, silicon);
     b = Beam(s, "proton", "2 MeV", 200);
@@ -179,6 +200,7 @@ int main(void) {
 
     /* The depth profile holds all the energy, up to both faces. Rounding
        at the faces depends on the thickness */
+    thick[0] = "70 nm";
     for (i = 0; i < sizeof(thick)/sizeof(thick[0]); i++) {
         s = Open("1 mm", 1, &thick[i], silicon);
         snprintf(line, sizeof line, "/analysis/h1/set 1 100 0 %s", thick[i]);

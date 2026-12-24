@@ -21,6 +21,7 @@
 #include "G4ProcessManager.hh"
 #include "G4ProductionCutsTable.hh"
 #include "G4SystemOfUnits.hh"
+#include "G4VEnergyLossProcess.hh"
 #include "G4VIonDEDXScalingAlgorithm.hh"
 #include "G4ionIonisation.hh"
 
@@ -343,8 +344,15 @@ G4double StrataElectronicDEDX(G4double energy, const G4ParticleDefinition* parti
 
     G4ionIonisation* process = (particle->GetParticleName() == "alpha") ? nullptr : IonIonisation(particle);
     const G4MaterialCutsCouple* couple = (process == nullptr) ? nullptr : calculator->FindCouple(material);
-    if (couple == nullptr || process->DEDXTable() == nullptr)
-        return calculator->ComputeElectronicDEDX(energy, particle, material, cut);
+    if (couple == nullptr || process->DEDXTable() == nullptr) {
+        // Deuterons, tritons and others take the value of the proton of the same velocity
+        const G4VEnergyLossProcess* loss = G4LossTableManager::Instance()->GetEnergyLossProcess(particle);
+        const G4ParticleDefinition* base = (process == nullptr && loss != nullptr) ? loss->BaseParticle() : nullptr;
+        if (base == nullptr) return calculator->ComputeElectronicDEDX(energy, particle, material, cut);
+        const G4double q = particle->GetPDGCharge()/base->GetPDGCharge();
+        return q*q*calculator->ComputeElectronicDEDX(energy*base->GetPDGMass()/particle->GetPDGMass(),
+                                                     base, material, cut);
+    }
 
     const G4double mass = particle->GetPDGMass();
     const G4double ratio = G4GenericIon::GenericIon()->GetPDGMass()/mass;

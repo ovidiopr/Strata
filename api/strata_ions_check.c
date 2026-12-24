@@ -179,6 +179,15 @@ int main(void) {
         strata_destroy(s);
     }
 
+    /* An ion that stops in one step leaves its energy, and no more */
+    for (i = 0; i < sizeof(lists)/sizeof(lists[0]); i++) {
+        s = Open(lists[i].name, "G4_Si", "0.5 um", "0.5 um");
+        a = Shoot(s, 18, 40, 18, "5 keV", 200);
+        snprintf(what, sizeof what, "%s: energy balance of 5 keV Ar (keV)", lists[i].name);
+        check(near(1e3*a.energyBalance, 5., 1e-3), what, 1e3*a.energyBalance, 5.);
+        strata_destroy(s);
+    }
+
     /* Chromium has no table: between those of titanium and iron */
     s = Open("standardNR", "G4_Cr", "20 nm", "20 nm");
     a = Shoot(s, 6, 12, 6, "12 MeV", 200);

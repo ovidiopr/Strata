@@ -53,6 +53,8 @@ class SteppingAction : public G4UserSteppingAction
   private:
     // Keeps the primary's charge state while it is in vacuum
     void HoldChargeState(const G4Step*);
+    // Ends a particle that has lost all its energy, with that energy and no more
+    void StopInMatter(const G4Step*);
 
     DetectorConstruction* fDetector;
     EventAction* fEventAction;

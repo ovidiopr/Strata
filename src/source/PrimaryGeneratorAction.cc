@@ -34,6 +34,8 @@
 #include "geometry/DetectorConstruction.hh"
 #include "source/PrimaryGeneratorMessenger.hh"
 
+#include "G4FieldManager.hh"
+#include "G4TransportationManager.hh"
 #include "G4Event.hh"
 #include "G4ParticleGun.hh"
 #include "G4ParticleTable.hh"
@@ -127,6 +129,10 @@ void PrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent) {
         back = std::min(back, (yHit + halfY)/sinA);
     else if (sinA < -1e-9)
         back = std::min(back, (halfY - yHit)/(-sinA));
+
+    // With a field, Geant4 can lose a track that starts on the very edge of the world
+    if (G4TransportationManager::GetTransportationManager()->GetFieldManager()->DoesFieldExist())
+        back *= 1. - 1.e-4;
 
     const G4double x0 = xHit - back*cosA;
     const G4double y0 = yHit - back*sinA;

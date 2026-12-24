@@ -45,7 +45,10 @@
 #include "G4RunManager.hh"
 #include "G4DynamicParticle.hh"
 #include "G4PrimaryParticle.hh"
+#include "G4EmParameters.hh"
 #include "G4Material.hh"
+#include "G4ProcessManager.hh"
+#include "G4VProcess.hh"
 #include "G4SystemOfUnits.hh"
 
 //==============================================================================
@@ -101,8 +104,39 @@ void SteppingAction::HoldChargeState(const G4Step* aStep) {
 
 //==============================================================================
 
+void SteppingAction::StopInMatter(const G4Step* aStep) {
+    G4Track* track = aStep->GetTrack();
+    const G4ParticleDefinition* particle = track->GetDefinition();
+    const G4double before = aStep->GetPreStepPoint()->GetKineticEnergy();
+    const G4double deposit = aStep->GetTotalEnergyDeposit();
+    if (particle->GetPDGCharge() == 0. || before <= 0. || deposit < before*(1. - 1.e-9)) return;
+
+    const G4VProcess* process = aStep->GetPostStepPoint()->GetProcessDefinedStep();
+    if (process != nullptr && (process->GetProcessType() == fHadronic || process->GetProcessType() == fDecay)) return;
+
+    // Geant4 takes the electronic and the nuclear loss of the last step separately
+    if (StrataIsIon(particle) && aStep->GetNumberOfSecondariesInCurrentStep() == 0) {
+        auto* step = const_cast<G4Step*>(aStep);
+        step->SetTotalEnergyDeposit(before);
+        step->SetNonIonizingEnergyDeposit(std::min(before, aStep->GetNonIonizingEnergyDeposit()));
+    }
+
+    // An electric field moves on a particle that has just stopped
+    const G4EmParameters* parameters = G4EmParameters::Instance();
+    const G4double lowest = StrataIsElectron(particle) ? parameters->LowestElectronEnergy()
+                                                       : parameters->LowestMuHadEnergy();
+    const G4double after = track->GetKineticEnergy();
+    if (track->GetTrackStatus() != fAlive || after <= 0. || after >= lowest) return;
+    track->SetKineticEnergy(0.);
+    const G4bool atRest = particle->GetProcessManager()->GetAtRestProcessVector()->entries() > 0;
+    track->SetTrackStatus(atRest ? fStopButAlive : fStopAndKill);
+}
+
+//==============================================================================
+
 void SteppingAction::UserSteppingAction(const G4Step* aStep) {
     HoldChargeState(aStep);
+    StopInMatter(aStep);
 
 //    if (aStep->GetPreStepPoint()->GetTouchableHandle()->GetVolume()
 //        != fDetector->GetAbsorber())

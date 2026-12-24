@@ -232,6 +232,18 @@ Changes
   with `/control/execute`, the window went on as if the engine was not ready.
 * **Importing a macro** joins lines that end in `\` or `_`, and of an electric
   and a magnetic field keeps the last one, as the engine does.
+* **Deuterons and tritons above 2 MeV/nucleon**: RBS and the lines *From
+  formulas* took a stopping power up to 1.7 times too high. A buried layer
+  came out too deep: the peak of Au under 20 µm of Si was 0.17 MeV too low with
+  10 MeV deuterons.
+* **Particles that stop in an electric field** stay where they stop. The field
+  moved them on, step by step, to the far face, where they counted as
+  transmitted, or the run did not end.
+* **Beams in a field** start just inside the world. Slow electrons in a field
+  against them were lost before the target.
+* **Slow heavy ions that stop in one step** deposited up to 20 % more energy
+  than they had with `standard_opt3`, `standard_opt4`, `livermore`,
+  `penelope`, `local` and `standardWVI`.
 
 ## 1.3.0 (2026-12-17)
 
