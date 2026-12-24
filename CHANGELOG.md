@@ -1,7 +1,7 @@
 Changes
 =======
 
-## Unreleased
+## 1.3.1 (2026-12-24)
 
 * **Channeling: the electronic energy loss was too high.** Straggling was
   added to each sub-step as a Gaussian cut at zero, which raised the mean
