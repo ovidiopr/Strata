@@ -32,7 +32,10 @@ void UnitTypos::Install() {
 
 G4bool UnitTypos::Notify(const char* origin, const char* code, G4ExceptionSeverity severity,
                          const char* description) {
-    if (std::strcmp(code, "InvalidUnit") == 0 && std::strcmp(origin, "G4UnitDefinition::GetCategory()") == 0) {
+    // GetValueOf() goes on with a value of zero
+    if (std::strcmp(code, "InvalidUnit") == 0
+        && (std::strcmp(origin, "G4UnitDefinition::GetCategory()") == 0
+            || std::strcmp(origin, "G4UnitDefinition::GetValueOf()") == 0)) {
         if (G4Threading::IsMasterThread()) G4cerr << description << G4endl;
         return false;
     }

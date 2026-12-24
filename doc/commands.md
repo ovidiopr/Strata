@@ -234,7 +234,8 @@ Production cuts and step limits:
 
 Atomic de-excitation (Auger electrons, fluorescence, PIXE) is off by
 default, with every physics list. Auger electrons and PIXE bring fluorescence
-with them. It is switched on **before** `/run/initialize`:
+with them. `auger` and `augerCascade` are one switch in Geant4: the last of
+the two decides. It is switched on **before** `/run/initialize`:
 
 ```
 /process/em/fluo true
@@ -561,7 +562,8 @@ secondary cascades to separate files:
 Each line is one step: event, step, track, parent, particle, time, position,
 momentum, kinetic energy and process. The last line, `# events N`, is the
 number of events of the run. The files are large (about 10 kB per
-event), so they are for looking at a few events.
+event), so they are for looking at a few events. With the same name for
+both, primaries and cascades go to one file.
 
 `strataSpecies.py` summarises them: which species are present, with what
 energy and angle, optionally only those past a plane:
@@ -574,6 +576,12 @@ Its yields are per event of the run. Files of earlier versions do not hold
 the number of events; give it with `--events N`.
 
 `plotHisto.py` plots histogram files.
+
+The projected range of the summary and h1[3] are the depth where the
+primaries stop; the ones that leave the target do not count.
+
+The number of threads is `-n N` in the command line, or else
+`/run/numberOfThreads` in the macro, or else up to four.
 
 ---
 

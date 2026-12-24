@@ -650,6 +650,19 @@ begin
     ref.EFieldOn := False;
     ref.FieldOn := True;
 
+    { --- Auger and its cascade are one switch in Geant4: the last command wins --- }
+    macro.Clear;
+    macro.Add('/process/em/auger true');
+    macro.Add('/process/em/augerCascade false');
+    macro.SaveToFile(macFile);
+    back := TStrataConfig.Create;
+    try
+      back.LoadFromMacro(macFile, nil);
+      Check('Auger switched off by its cascade is off', not (back.EmAuger or back.EmAugerCascade));
+    finally
+      back.Free;
+    end;
+
     { --- a macro without a list runs with the engine's own --- }
     macro.Clear;
     macro.Add('/run/initialize');

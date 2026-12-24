@@ -17,13 +17,13 @@
 #include "geometry/DetectorConstruction.hh"
 #include "physics/PhysicsList.hh"
 #include "run/ActionInitialization.hh"
+#include "run/RandomSetup.hh"
 #include "run/RunAction.hh"
 #include "run/StrataResults.hh"
 
 #include "G4RunManagerFactory.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4UImanager.hh"
-#include "Randomize.hh"
 
 #include <cmath>
 #include <cstdio>
@@ -66,10 +66,10 @@ void CheckStraggling(double aMean, double aSigma) {
 }
 
 // Energy deposited per event with the crystal turned aTilt from the beam, away from its planes
-double Deposited(const std::string& aTilt) {
+double Deposited(const std::string& aTilt, int aIons = 6000) {
     G4UImanager* ui = G4UImanager::GetUIpointer();
     ui->ApplyCommand("/strata/geometry/crystalOrientation 0 " + aTilt + " 22 deg");
-    ui->ApplyCommand("/run/beamOn 6000");
+    ui->ApplyCommand("/run/beamOn " + std::to_string(aIons));
     StrataRunStats stats;
     std::vector<StrataVoxelResult> voxels;
     return StrataResultStore::Instance().Get(stats, voxels) ? stats.edep : 0.;
@@ -79,7 +79,8 @@ double Deposited(const std::string& aTilt) {
 struct Damage { double niel = 0., dpa = 0.; };
 Damage Damaged(const std::string& aTilt, const std::string& aFraction) {
     G4UImanager::GetUIpointer()->ApplyCommand("/strata/geometry/crystalDefect 0 0 " + aFraction + " nm");
-    Deposited(aTilt);
+    // Most of the damage comes from a few violent collisions
+    Deposited(aTilt, 40000);
     StrataRunStats stats;
     std::vector<StrataVoxelResult> voxels;
     Damage d;
@@ -93,7 +94,9 @@ Damage Damaged(const std::string& aTilt, const std::string& aFraction) {
 }  // namespace
 
 int main() {
-    G4Random::setTheSeed(12345);
+    // The same seeds and so the same answers every time
+    RandomSetup::Instance()->SetSeeds(12345, 67890);
+    RandomSetup::Instance()->Apply();
 
     auto* runManager = G4RunManagerFactory::CreateRunManager(G4RunManagerType::SerialOnly);
     auto* detector = new DetectorConstruction();

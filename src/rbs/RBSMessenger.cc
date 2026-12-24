@@ -229,6 +229,12 @@ void RBSMessenger::SetNewValue(G4UIcommand* command, G4String newValue) {
         G4double thickness = 0.;
         std::istringstream is(newValue);
         is >> material >> thickness >> unit;
+        if (is.fail()) {
+            G4ExceptionDescription ed;
+            ed << "cannot read '" << newValue << "'; a material name has no blanks";
+            command->CommandFailed(ed);
+            return;
+        }
         thickness *= G4UIcommand::ValueOf(unit);
         if (!fRBS->SetDeadLayer(material, thickness)) {
             G4ExceptionDescription ed;

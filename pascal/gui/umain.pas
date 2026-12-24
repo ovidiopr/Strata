@@ -1068,7 +1068,6 @@ begin
   sbMain.Panels[2].Text := Format('%d/%d events', [ADone, ATotal]);
 end;
 
-// A command started without waiting, such as /run/initialize, is done
 // The engine process died: the window goes back to where a new one can start
 procedure TMainForm.HandleEngineLost(Sender: TObject; const AReason: String);
 begin
@@ -1086,6 +1085,7 @@ begin
              + 'The pages are kept. Start engine opens a new session.', mtError, [mbOK], 0);
 end;
 
+// A command started without waiting, such as /run/initialize, is done
 procedure TMainForm.HandleCommandFinished(Sender: TObject; AStatus: Integer);
 begin
   if FEditing then

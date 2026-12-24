@@ -1392,8 +1392,8 @@ begin
   // takes only one
   if ReadAsTyped(seFieldBz, sqField, FConfig.FieldBz, FConfig.FieldUnit) then
   begin
-    FConfig.FieldBx := ReadRef(seFieldBx, sqField, 0);
-    FConfig.FieldBy := ReadRef(seFieldBy, sqField, 0);
+    FConfig.FieldBx := ReadInUnit(seFieldBx, StrataSciUnitSpelling(FConfig.FieldUnit), 0);
+    FConfig.FieldBy := ReadInUnit(seFieldBy, StrataSciUnitSpelling(FConfig.FieldUnit), 0);
     FConfig.FieldOn := (FConfig.FieldBx <> 0) or (FConfig.FieldBy <> 0) or (FConfig.FieldBz <> 0);
   end
   else
@@ -1406,8 +1406,8 @@ begin
   // Likewise for the electric field, and only one of the two can be on
   if ReadAsTyped(seEFieldEz, sqEField, FConfig.EFieldEz, FConfig.EFieldUnit) then
   begin
-    FConfig.EFieldEx := ReadRef(seEFieldEx, sqEField, 0);
-    FConfig.EFieldEy := ReadRef(seEFieldEy, sqEField, 0);
+    FConfig.EFieldEx := ReadInUnit(seEFieldEx, StrataSciUnitSpelling(FConfig.EFieldUnit), 0);
+    FConfig.EFieldEy := ReadInUnit(seEFieldEy, StrataSciUnitSpelling(FConfig.EFieldUnit), 0);
     FConfig.EFieldOn := (not FConfig.FieldOn)
       and ((FConfig.EFieldEx <> 0) or (FConfig.EFieldEy <> 0) or (FConfig.EFieldEz <> 0));
   end
@@ -2950,8 +2950,8 @@ end;
 procedure TPanelsFrame.ApplyDeexcitation;
 begin
   FEngine.ApplyFmt('/process/em/fluo %s', [G4Bool(chkEmFluo.Checked)]);
-  FEngine.ApplyFmt('/process/em/auger %s', [G4Bool(chkEmAuger.Checked)]);
-  FEngine.ApplyFmt('/process/em/augerCascade %s', [G4Bool(chkEmAugerCascade.Checked)]);
+  // Geant4 has one switch for the two, and the last command would win
+  FEngine.ApplyFmt('/process/em/auger %s', [G4Bool(chkEmAuger.Checked or chkEmAugerCascade.Checked)]);
   FEngine.ApplyFmt('/process/em/pixe %s', [G4Bool(chkEmPixe.Checked)]);
   FEngine.ApplyFmt('/process/em/deexcitationIgnoreCut %s', [G4Bool(chkEmDeexIgnoreCut.Checked)]);
 end;

@@ -2362,10 +2362,17 @@ begin
         EmFluo := TrueWord(WordAt(w, 1))
 
       else if cmd = '/process/em/auger' then
-        EmAuger := TrueWord(WordAt(w, 1))
+      begin
+        // One switch in Geant4: off with either command is off for both
+        EmAuger := TrueWord(WordAt(w, 1));
+        if not EmAuger then EmAugerCascade := False;
+      end
 
       else if cmd = '/process/em/augerCascade' then
-        EmAugerCascade := TrueWord(WordAt(w, 1))
+      begin
+        EmAugerCascade := TrueWord(WordAt(w, 1));
+        if not EmAugerCascade then EmAuger := False;
+      end
 
       else if cmd = '/process/em/pixe' then
         EmPixe := TrueWord(WordAt(w, 1))

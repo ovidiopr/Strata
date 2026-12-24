@@ -290,9 +290,14 @@ void Run::EndOfRun() {
 
     G4cout.precision(4);
 
-    G4cout << "\n Projected Range = "
-           << G4BestUnit(fProjRange, "Length") << " +- "
-           << G4BestUnit(rmsProjRng, "Length") << G4endl;
+    if (fRange > 0)
+        G4cout << "\n Projected Range = "
+               << G4BestUnit(fProjRange, "Length") << " +- "
+               << G4BestUnit(rmsProjRng, "Length")
+               << " (" << 100.*fRange/TotNbofEvents << " % of the primaries, the ones that stay in the target)"
+               << G4endl;
+    else
+        G4cout << "\n Projected Range : no primary stayed in the target" << G4endl;
     G4cout << " Mean number of primary steps = " << nstep << G4endl;
 
     G4cout << "\n Total energy deposited per event = "

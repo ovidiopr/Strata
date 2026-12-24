@@ -304,6 +304,15 @@ void DetectorConstruction::DefineMaterials() {
 //==============================================================================
 
 G4VPhysicalVolume* DetectorConstruction::Construct() {
+    for (G4int i = 0; i < fLayerNumber; ++i) {
+        if (fLayerThickness[i] > 0. && fLayerMaterial[i] != nullptr) continue;
+        // As it was before Initialize, so that the layer can still be defined
+        G4StateManager::GetStateManager()->SetNewState(G4State_PreInit);
+        throw TargetNotReady("the target has " + std::to_string(fLayerNumber) + " layers, and layer "
+                             + std::to_string(i) + " has no "
+                             + (fLayerMaterial[i] == nullptr ? "material" : "thickness")
+                             + "; define it, or lower /strata/geometry/layerNumber");
+    }
 
     G4Colour color_white(1.0, 1.0, 1.0);
     G4Colour color_gray(0.5, 0.5, 0.5);

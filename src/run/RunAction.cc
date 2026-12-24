@@ -215,8 +215,9 @@ void RunAction::BeginOfRunAction(const G4Run* aRun) {
     }
 
     // Activate saving to file
+    fOneTrackFile = OneTrackFile();
     if (fSavePrim) OpenTrackFile(fPrimFile, fPrimName);
-    if (fSaveCasc) OpenTrackFile(fCascFile, fCascName);
+    if (fSaveCasc && !fOneTrackFile) OpenTrackFile(fCascFile, fCascName);
 }
 
 //==============================================================================
@@ -229,6 +230,13 @@ G4String RunAction::TrackPartName(const G4String& aName) {
     const G4int tid = G4Threading::G4GetThreadId();
     if (tid < 0) return "";                   // the master writes no steps
     return aName + ".strata-part" + std::to_string(tid);
+}
+
+G4bool RunAction::OneTrackFile() const {
+    if (!fSavePrim || !fSaveCasc) return false;
+    std::error_code ec;
+    return std::filesystem::absolute(std::string(fPrimName), ec).lexically_normal()
+           == std::filesystem::absolute(std::string(fCascName), ec).lexically_normal();
 }
 
 void RunAction::OpenTrackFile(std::ofstream& aFile, const G4String& aName) {
@@ -377,7 +385,8 @@ void RunAction::EndOfRunAction(const G4Run* aRun) {
     // exception out of here leaves Geant4's master waiting for ever
     if (isMaster) {
         try {
-            for (const G4String& name : {fSavePrim ? fPrimName : G4String(), fSaveCasc ? fCascName : G4String()}) {
+            for (const G4String& name : {fSavePrim ? fPrimName : G4String(),
+                                         fSaveCasc && !fOneTrackFile ? fCascName : G4String()}) {
                 if (name.empty()) continue;
                 MergeTrackFile(name);
                 // An event that left nothing in the file still happened
@@ -397,6 +406,8 @@ void RunAction::WriteToFiles(const G4Step* step) {
         G4cout << "No track - Exiting...\n";
         return;
     }
+    // With one name for both, both go to the same file
+    std::ofstream& cascades = fOneTrackFile ? fPrimFile : fCascFile;
     const int nstep = track->GetCurrentStepNumber();
     const int id = track->GetTrackID();
     const int parentID = track->GetParentID();
@@ -424,7 +435,7 @@ void RunAction::WriteToFiles(const G4Step* step) {
             }
         } else { // Cascades
             if (fSaveCasc) {
-                fCascFile << eventId << " " << nstep - 1 << " " << id << " "
+                cascades << eventId << " " << nstep - 1 << " " << id << " "
                           << parentID << " " << particleName << " ";
             }
         }
@@ -443,7 +454,7 @@ void RunAction::WriteToFiles(const G4Step* step) {
             }
         } else {   // Cascades
             if (fSaveCasc) {
-                fCascFile << dt_global << " "
+                cascades << dt_global << " "
                           << pos[0] << " " << pos[1] << " " << pos[2] << " "
                           << mom[0] << " " << mom[1] << " " << mom[2] << " "
                           << ekin << " " << processName << "\n";
@@ -460,7 +471,7 @@ void RunAction::WriteToFiles(const G4Step* step) {
             }
         } else { //ar cascades
             if (fSaveCasc) {
-                fCascFile << eventId << " " << nstep << " " << id << " "
+                cascades << eventId << " " << nstep << " " << id << " "
                           << parentID << " " << particleName << " ";
             }
         }
@@ -479,7 +490,7 @@ void RunAction::WriteToFiles(const G4Step* step) {
             }
         } else {   //ar cascades
             if (fSaveCasc) {
-                fCascFile << dt_global << " "
+                cascades << dt_global << " "
                           << pos[0] << " " << pos[1] << " " << pos[2] << " "
                           << mom[0] << " " << mom[1] << " " << mom[2] << " "
                           << ekin << " " << processName << "\n";

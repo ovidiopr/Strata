@@ -110,6 +110,10 @@ private:
     std::ofstream fPrimFile;    //ar  Primaries file
     std::ofstream fCascFile;    //ar  Cascades file
 
+    /// Both track files are wanted and have the same name
+    G4bool OneTrackFile() const;
+    G4bool fOneTrackFile = false;   // for the present run
+
     /// The per-thread part of a track file, empty when this thread writes
     /// the whole file itself
     static G4String TrackPartName(const G4String&);

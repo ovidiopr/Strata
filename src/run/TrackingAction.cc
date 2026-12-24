@@ -94,13 +94,6 @@ void TrackingAction::PostUserTrackingAction(const G4Track* aTrack) {
     G4double charge = aTrack->GetDefinition()->GetPDGCharge();
     G4double energy = aTrack->GetKineticEnergy();
 
-    // Extract Projected Range of primary particle
-    if (aTrack->GetTrackID() == 1) {
-        G4double x = position.x() + 0.5*fDetector->GetMultiLayerSizeX();
-        if (x > 0.0) run->AddProjRange(x);
-        fEventAction->SetProjRange(x);
-    }
-
     G4bool transmit = (((fDirX >= 0.0 && position.x() >= fXendAbs) ||
                         (fDirX < 0.0 && position.x() <= fXstartAbs))
                        && energy > 0.0);
@@ -112,6 +105,15 @@ void TrackingAction::PostUserTrackingAction(const G4Track* aTrack) {
     const G4bool side = !transmit && !reflect && energy > 0.0
                         && last != nullptr && last->GetStepStatus() == fWorldBoundary;
     G4bool notabsor = (transmit || reflect || side);
+
+    // Projected range of the primary, if it stays in the target
+    if (aTrack->GetTrackID() == 1 && !notabsor) {
+        const G4double x = position.x() + 0.5*fDetector->GetMultiLayerSizeX();
+        if (x > 0.0 && x < fDetector->GetMultiLayerSizeX()) {
+            run->AddProjRange(x);
+            fEventAction->SetProjRange(x);
+        }
+    }
 
     // transmitted + reflected particles counter
     G4int flag = 0;

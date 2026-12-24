@@ -107,6 +107,27 @@ fs::path MacrosDir(const char* argv0) {
     return "macros";
 }
 
+#ifdef G4MULTITHREADED
+// The number of threads of the command line is kept, whatever a macro asks for
+class StrataRunManager : public G4MTRunManager {
+public:
+    void SetNumberOfThreads(G4int n) override {
+        if (fFixed && n != GetNumberOfThreads())
+            G4cout << "Strata: /run/numberOfThreads " << n << " is ignored, -n "
+                   << GetNumberOfThreads() << " was given" << G4endl;
+        else
+            G4MTRunManager::SetNumberOfThreads(n);
+    }
+    void FixNumberOfThreads(G4int n) {
+        G4MTRunManager::SetNumberOfThreads(n);
+        fFixed = true;
+    }
+
+private:
+    G4bool fFixed = false;
+};
+#endif
+
 int main(int argc, char** argv) {
     enum mode_states {readMacros, readThreads};
 
@@ -130,7 +151,7 @@ int main(int argc, char** argv) {
                          "                   file-based driver (VRML2FILE, HepRepFile,\n"
                          "                   RayTracer, ...) without opening a window.\n" +
 #ifdef G4MULTITHREADED
-                         "            -n --> Define number of threads.\n" +
+                         "            -n --> Number of threads, also when a macro sets another.\n" +
 #endif
                          "                   All other arguments are interpreted as macro files.\n"
                          "The exit status is 0 when every macro ran to its end, 1 when one was not\n"
@@ -207,12 +228,11 @@ int main(int argc, char** argv) {
 
     // Construct the default run manager
 #ifdef G4MULTITHREADED
-    auto* runManager = new G4MTRunManager;
-    G4int nThreads = std::min(G4Threading::G4GetNumberOfCores(), 4);
+    auto* runManager = new StrataRunManager;
     if (numThreads > 0)
-        nThreads = numThreads;
-
-    runManager->SetNumberOfThreads(nThreads);
+        runManager->FixNumberOfThreads(numThreads);
+    else
+        runManager->SetNumberOfThreads(std::min(G4Threading::G4GetNumberOfCores(), 4));
     G4cout << "===== Strata is started with "
            << runManager->GetNumberOfThreads() << " threads =====" << G4endl;
 #else
@@ -277,7 +297,11 @@ int main(int argc, char** argv) {
         // that fails is the last
         G4String command = "/control/execute ";
         for (const auto& fileName : macroFiles) {
-            if (UImanager->ApplyCommand(command + fileName) == fCommandSucceeded) continue;
+            try {
+                if (UImanager->ApplyCommand(command + fileName) == fCommandSucceeded) continue;
+            } catch (const TargetNotReady& e) {
+                G4cerr << "Strata: /run/initialize: " << e.what() << G4endl;
+            }
             G4cerr << "Strata: " << fileName << " did not run to its end" << G4endl;
             status = 1;
             break;

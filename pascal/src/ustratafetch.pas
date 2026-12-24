@@ -104,7 +104,7 @@ function StrataDatasetPresent(const ABase: String;
 function StrataBytesText(ABytes: Int64): String;
 
 // Deletes a directory and all it holds, True when nothing is left.  A link is
-// removed, not followed
+// removed, not followed, ADir included
 function StrataDeleteTree(const ADir: String): Boolean;
 
 implementation
@@ -208,11 +208,31 @@ begin
     Result := Format('%d bytes', [ABytes]);
 end;
 
+// Whether APath itself is a link, also one that leads nowhere
+function IsLink(const APath: String): Boolean;
+var
+  found: TSearchRec;
+begin
+  Result := False;
+  if FindFirst(ExcludeTrailingPathDelimiter(APath), faAnyFile or faSymLink, found) = 0 then
+  begin
+    Result := (found.Attr and faSymLink) <> 0;
+    FindClose(found);
+  end;
+end;
+
 function StrataDeleteTree(const ADir: String): Boolean;
 var
   found: TSearchRec;
   base: String;
 begin
+  if IsLink(ADir) then
+  begin
+    base := ExcludeTrailingPathDelimiter(ADir);
+    if not DeleteFile(base) then RemoveDir(base);  // a link to a directory, on Windows
+    Exit(not IsLink(ADir));
+  end;
+
   base := IncludeTrailingPathDelimiter(ADir);
   if FindFirst(base + '*', faAnyFile or faSymLink, found) = 0 then
   begin
@@ -630,7 +650,8 @@ begin
     Fail(FArchive + ' does not hold ' + kStrataDatasets[FIndex].Directory);
     Exit;
   end;
-  if DirectoryExists(place) and (not StrataDeleteTree(place)) then
+  // Where the folder is a link, the files it leads to are somebody else's
+  if (DirectoryExists(place) or IsLink(place)) and (not StrataDeleteTree(place)) then
   begin
     Fail('Could not replace ' + place);
     Exit;

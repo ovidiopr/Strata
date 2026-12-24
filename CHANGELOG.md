@@ -151,6 +151,26 @@ Changes
   one. The uninstaller asks too.
 * **Output folder on Windows.** Strata started from its links wrote to its own
   program folder, where a user cannot write. It is now the documents folder.
+* **Electric field saved by the window.** Ex and Ey were written in V/m with
+  the unit of Ez, so 5 kV/m became 5000 kV/m in the saved configuration and
+  in the exported macro; runs from the window were right. Check the
+  configurations with a field in kV/m or MV/m that were saved by an earlier
+  version.
+* **Auger electrons without the cascade.** Geant4 has one switch for both, and
+  the window sent the cascade last, so Auger alone did nothing.
+* **Projected range.** The primaries that leave the target were counted, at
+  the edge of the world: 2 MeV He through 500 nm of Si had a range of 550 nm.
+  Only the ones that stop in the target count now, also in h1[3], and the
+  summary says how many they are.
+* **Datasets in a linked folder.** Downloading a dataset again removes the
+  link, not the files it leads to.
+* Primaries and cascades can go to one track file, with the same name for
+  both. Lines were lost.
+* `/run/initialize` with a layer that is not defined says which one, and no
+  longer ends the program. The same for a quoted name with a blank in a
+  command that takes a unit.
+* `Strata -n` is kept when the macro sets another number of threads, as the
+  exported ones do.
 
 ## 1.3.0 (2026-12-17)
 

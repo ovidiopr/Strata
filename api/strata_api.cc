@@ -255,6 +255,8 @@ struct StrataSession {
         try {
             fn();
             return true;
+        } catch (const TargetNotReady& e) {
+            SetError(e.what());
         } catch (const std::exception& e) {
             SetError(std::string("exception in the engine: ") + e.what());
         } catch (...) {

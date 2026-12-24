@@ -100,6 +100,12 @@ int main(int argc, char** argv) {
     /* running before initialising is a state error, not a crash */
     check(strata_beam_on(s, 10) == STRATA_ERR_STATE, "beam_on before initialize");
 
+    /* a layer that was never defined is told by name, and can be defined afterwards */
+    check(strata_apply(s, "/strata/geometry/layerNumber 3") == STRATA_OK, "one layer more than defined");
+    check(strata_initialize(s) != STRATA_OK && strstr(strata_last_error(s), "layer 2") != NULL,
+          "initialize names the missing layer");
+    check(strata_apply(s, "/strata/geometry/layerNumber 2") == STRATA_OK, "back to the two that are");
+
     /* a started command reports its result once it is done */
     check(strata_apply_start(s, "/strata/not/a/command 1") == STRATA_OK, "apply_start");
     check(strata_command_wait(s, -1) == STRATA_OK, "command_wait");
@@ -204,7 +210,10 @@ int main(int argc, char** argv) {
     printf("  Highland theta0     : %.4f mrad\n", stats.mscHighland * 1000.0);
 
     check(stats.edep > 0.0, "edep > 0");
-    check(stats.projRange > 0.0, "projRange > 0");
+    /* these protons go through; only the ones that stopped would have a range */
+    check(stats.transmitPrimary > 99.99 ? stats.projRange == 0.0
+                                        : stats.projRange > 0.0 && stats.projRange < 30.0,
+          "projected range only of the primaries that stay");
 
     /* --- abort ------------------------------------------------------------ */
     /* before Geant4 has begun the run, and twice; the next run is not touched */

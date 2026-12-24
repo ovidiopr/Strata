@@ -90,7 +90,10 @@ begin
   Put(5, 'Energy deposited/event', Pm(s.edep, s.edepRms, 'MeV'));
   Put(6, 'NIEL/event', Pm(s.niel, s.nielRms, 'MeV'));
   Put(7, 'Energy balance', Format('%.5g MeV', [s.energyBalance]));
-  Put(8, 'Projected range', Pm(s.projRange, s.projRangeRms, 'mm'));
+  if s.projRange > 0 then
+    Put(8, 'Projected range', Pm(s.projRange, s.projRangeRms, 'mm'))
+  else
+    Put(8, 'Projected range', 'no primary stayed in the target');
   Put(9, 'Primary steps/event', Format('%.4g', [s.meanPrimarySteps]));
   Put(10, 'Track length (charged)', Pm(s.trakLenCharged, s.trakLenChargedRms, 'mm'));
   Put(11, 'Track length (neutral)', Pm(s.trakLenNeutral, s.trakLenNeutralRms, 'mm'));

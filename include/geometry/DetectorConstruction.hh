@@ -39,6 +39,7 @@
 #include "G4ThreeVector.hh"
 #include "G4Colour.hh"
 
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -63,6 +64,11 @@ struct LayerCrystal {
 };
 
 //==============================================================================
+
+/// The target cannot be built as it is described; what() says why, for the user
+struct TargetNotReady : public std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
 
 class DetectorConstruction : public G4VUserDetectorConstruction
 {
@@ -106,6 +112,7 @@ public:
     void SetVoxelSize(G4int, const G4ThreeVector&);
     void SetVoxelPosition(G4int, const G4ThreeVector&);
 
+    /// Throws TargetNotReady, before anything is built, when a layer is missing
     virtual G4VPhysicalVolume* Construct();
     virtual void ConstructSDandField();
 
